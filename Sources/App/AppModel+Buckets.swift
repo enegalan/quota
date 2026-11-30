@@ -84,10 +84,7 @@ extension AppModel {
     /// if that too is missing, the call does not invent a refusal.
     func ensurePlannableBucket(id bucketID: String, providerID: String) async throws {
         if let snapshot = await fetchSnapshot(forProviderID: providerID) {
-            guard let bucket = snapshot.buckets.first(where: { $0.id == bucketID }) else {
-                throw QuotaDomainError.periodTooShort
-            }
-            guard bucket.isPlannable else {
+            guard let bucket = snapshot.buckets.first(where: { $0.id == bucketID }), bucket.isPlannable else {
                 throw QuotaDomainError.periodTooShort
             }
             return

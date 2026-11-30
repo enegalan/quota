@@ -32,7 +32,9 @@ public struct UsageBucket: Sendable, Hashable, Codable, Identifiable {
     ///
     /// Short windows (session allowances and similar) are still shown as
     /// limits; they are not offered when creating a quota.
-    public var isPlannable: Bool { period.isPlannable }
+    public var isPlannable: Bool {
+        period.isPlannable
+    }
 
     /// A human description of the limit, such as "$20 included". Informational
     /// only: it is never parsed and never used in arithmetic, because a

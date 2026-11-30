@@ -57,10 +57,8 @@ public enum ElectronSafeStorage {
 
     /// OSCrypt `v10` under the given Keychain password.
     public static func decrypt(_ value: String, password: String) throws -> String {
-        guard let encoded = osCryptBase64(in: value) else {
-            throw ElectronSafeStorageError.malformed
-        }
-        guard let blob = Data(base64Encoded: encoded),
+        guard let encoded = osCryptBase64(in: value),
+              let blob = Data(base64Encoded: encoded),
               blob.starts(with: versionPrefix),
               blob.count > versionPrefix.count
         else {
