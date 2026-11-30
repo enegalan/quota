@@ -141,6 +141,7 @@ extension QuotaCreationFlow {
         let loaded = await model.buckets(forProviderID: providerID)
         guard selected?.id == providerID else { return }
         buckets = loaded
+        bucketsLoaded = true
         bucketID = buckets.first { !takenBucketIDs.contains($0.id) }?.id ?? buckets.first?.id
     }
 
@@ -181,6 +182,7 @@ extension QuotaCreationFlow {
                 name = ""
                 selected = nil
                 buckets = []
+                bucketsLoaded = false
                 bucketID = nil
                 step = .chooseProvider
             }

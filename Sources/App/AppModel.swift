@@ -374,6 +374,14 @@ final class AppModel {
             // invalid is a view duplicating the domain's rules.
             let provider = try ProviderID(providerID)
             let resolved = try period ?? QuotaPeriod.month(containing: reference, calendar: userCalendar)
+            guard resolved.isPlannable else {
+                throw QuotaDomainError.periodTooShort
+            }
+            // A named limit must itself be plannable: a month-long fallback
+            // period must not smuggle a five-hour window into a quota.
+            if let bucketID {
+                try await ensurePlannableBucket(id: bucketID, providerID: providerID)
+            }
             let quota = try Quota(
                 name: name,
                 providerID: provider,

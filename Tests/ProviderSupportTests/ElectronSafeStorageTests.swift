@@ -25,6 +25,14 @@ struct ElectronSafeStorageTests {
         #expect(try ElectronSafeStorage.reveal(fixture, password: fixturePassword) == fixturePlain)
     }
 
+    @Test("A bare OSCrypt base64 blob opens the same way Claude desktop stores it")
+    func decryptsBareOSCryptBlob() throws {
+        let bare = String(fixture.dropFirst(ElectronSafeStorage.cursorValuePrefix.count))
+        #expect(try ElectronSafeStorage.decrypt(bare, password: fixturePassword) == fixturePlain)
+        #expect(try ElectronSafeStorage.reveal(bare, password: fixturePassword) == fixturePlain)
+        #expect(ElectronSafeStorage.isEncrypted(bare))
+    }
+
     @Test("A missing password on an encrypted value is a sign-in, not a bad response")
     func missingPassword() {
         #expect(throws: ElectronSafeStorageError.missingPassword) {

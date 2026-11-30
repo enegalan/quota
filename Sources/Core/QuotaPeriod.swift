@@ -11,6 +11,18 @@ public struct QuotaPeriod: Sendable, Hashable, Codable {
     public let start: Date
     public let end: Date
 
+    /// The shortest window that can still be paced across days.
+    ///
+    /// A limit that turns over inside a week has nothing meaningful to spread
+    /// across remaining days: today's share would be the whole remainder. One
+    /// week is the floor for creating a quota; shorter windows stay as limits.
+    public static let minimumPlannableDuration: TimeInterval = 7 * 24 * 60 * 60
+
+    /// Whether this window is long enough to plan as a quota.
+    public var isPlannable: Bool {
+        end.timeIntervalSince(start) >= Self.minimumPlannableDuration
+    }
+
     /// The calendar month containing `instant`, in the caller's calendar.
     ///
     /// On the period rather than in the interface because both the creation flow

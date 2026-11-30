@@ -30,15 +30,17 @@ enum TokenResolver {
         credential.accountLabel ?? credential.subscriptionType
     }
 
-    /// The sources Claude Code leaves on disk or in the keychain.
+    /// The sources Claude leaves on disk or in the keychain.
     ///
-    /// The credentials file is tried first: it holds the same JSON the keychain
-    /// does, and reading it never asks the OS for consent. The keychain is the
-    /// fallback for installations that only wrote there.
+    /// Claude Code's credentials file is tried first: it holds the same JSON
+    /// the keychain does, and reading it never asks the OS for consent. The
+    /// Claude Code keychain is next. Claude desktop's encrypted token cache is
+    /// last, for accounts signed into the app but not the CLI.
     private static func credentialSources() -> [(CredentialSource, () throws -> String?)] {
         [
             (.credentialsFile, { CredentialStore.fileCredentialJSON() }),
             (.keychain, { CredentialStore.keychainCredentialJSON() }),
+            (.desktopApp, { CredentialStore.desktopCredentialJSON() }),
         ]
     }
 

@@ -123,6 +123,28 @@ struct UsageBucketTests {
         #expect(bucket.period == window)
     }
 
+    @Test("A week-long window can be planned as a quota; a five-hour one cannot")
+    func plannableDuration() throws {
+        let week = try QuotaPeriod(
+            start: try quotaInstant(2026, 1, 1),
+            end: try quotaInstant(2026, 1, 1).addingTimeInterval(QuotaPeriod.minimumPlannableDuration)
+        )
+        let session = try QuotaPeriod(
+            start: try quotaInstant(2026, 1, 1),
+            end: try quotaInstant(2026, 1, 1).addingTimeInterval(5 * 60 * 60)
+        )
+        let weekly = try UsageBucket(
+            id: "week", displayName: "Weekly", usagePercentage: 10, period: week
+        )
+        let short = try UsageBucket(
+            id: "five_hour", displayName: "5h", usagePercentage: 10, period: session
+        )
+        #expect(weekly.isPlannable)
+        #expect(!short.isPlannable)
+        #expect(week.isPlannable)
+        #expect(!session.isPlannable)
+    }
+
     @Test("Decoding rejects an out-of-range percentage")
     func decodingValidates() throws {
         let json = """

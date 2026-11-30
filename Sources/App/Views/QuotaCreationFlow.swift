@@ -24,13 +24,18 @@ struct QuotaCreationFlow: View {
     /// when the picker moves. A typed name such as "Other Models" is not.
     @State var nameEditedByUser = false
 
-    /// The limits the chosen provider meters, once it has been connected and read.
+    /// The plannable limits the chosen provider meters, once connected and read.
     ///
-    /// Empty until then, and empty still if the read fails — which the flow treats
-    /// as "this provider does not name its limits" rather than as an error, because
-    /// a provider that meters one limit has nothing to choose between and should
-    /// not be asked.
+    /// Empty until then. After a read, empty means either the provider could not
+    /// be read or every limit is shorter than a week — neither is offered as a
+    /// quota. Short session limits stay on the menu bar only.
     @State var buckets: [UsageBucket] = []
+
+    /// Whether `loadBuckets` has finished for the current selection.
+    ///
+    /// Distinguishes "not read yet" from "read, nothing plannable", so Create
+    /// does not fall back to an unbound month-long quota on a five-hour limit.
+    @State var bucketsLoaded = false
 
     /// Which limit this quota will watch, `nil` for the provider's primary one.
     @State var bucketID: String?
@@ -179,19 +184,32 @@ struct QuotaCreationFlow: View {
         }
     }
 
-    /// Why Create is disabled when the only loaded limit already has a quota.
-    ///
-    /// Several limits already say this under the picker. An empty read is not
-    /// the same as every limit being taken, and neither is a selection that
-    /// has not been made yet.
+    /// Why Create is disabled for the loaded limits.
     var takenBucketsCaption: String? {
-        Self.takenBucketsCaption(bucketIDs: buckets.map(\.id), takenIDs: takenBucketIDs)
+        Self.creationCaption(
+            bucketsLoaded: bucketsLoaded,
+            bucketIDs: buckets.map(\.id),
+            takenIDs: takenBucketIDs
+        )
+    }
+
+    /// The disabled-Create caption after limits have been read.
+    static func creationCaption(
+        bucketsLoaded: Bool,
+        bucketIDs: [String],
+        takenIDs: Set<String>
+    ) -> String? {
+        guard bucketsLoaded else { return nil }
+        if bucketIDs.isEmpty {
+            return "None of this provider's limits last long enough to plan as a quota."
+        }
+        guard bucketIDs.count == 1, takenIDs.isSuperset(of: bucketIDs) else { return nil }
+        return "Every limit this provider meters already has a quota."
     }
 
     /// The disabled-Create caption when the only loaded limit already has a quota.
     static func takenBucketsCaption(bucketIDs: [String], takenIDs: Set<String>) -> String? {
-        guard bucketIDs.count == 1, takenIDs.isSuperset(of: bucketIDs) else { return nil }
-        return "Every limit this provider meters already has a quota."
+        creationCaption(bucketsLoaded: true, bucketIDs: bucketIDs, takenIDs: takenIDs)
     }
 
     /// The limits of this provider that already have a quota of their own.
@@ -208,16 +226,14 @@ struct QuotaCreationFlow: View {
     ///
     /// The chosen limit's own window, so the calendar the user is allocating
     /// against is the provider's rather than an assumption the first refresh will
-    /// contradict. `monthAround` is the fallback for a provider that could not be
-    /// read: the plan has to span something, and the month is at least a span the
-    /// app can defend.
+    /// contradict. A month around today is only used before a read succeeds;
+    /// after a read that found nothing plannable there is no period to plan.
     var chosenPeriod: QuotaPeriod? {
         if let bucket = buckets.first(where: { $0.id == bucketID }) {
             return bucket.period
         }
-        return buckets.isEmpty
-            ? (try? QuotaPeriod.month(containing: model.reference, calendar: model.userCalendar))
-            : nil
+        guard buckets.isEmpty, !bucketsLoaded else { return nil }
+        return try? QuotaPeriod.month(containing: model.reference, calendar: model.userCalendar)
     }
 
     private var providerChoices: some View {
@@ -237,6 +253,7 @@ struct QuotaCreationFlow: View {
                 // Drop the previous provider's limits so a stale full set
                 // cannot keep Next disabled for a freshly chosen provider.
                 buckets = []
+                bucketsLoaded = false
                 bucketID = nil
             }
         )
@@ -315,10 +332,10 @@ struct QuotaCreationFlow: View {
     /// the picker is still pointing at a limit that already has a quota.
     private var canCreate: Bool {
         guard let selected, !model.hasUnboundQuota(forProviderID: selected.id) else { return false }
-        // Empty means the provider could not be read, which is not the same as
-        // every limit being taken: there is then nothing to have ruled out.
+        // Before the read, Next still has to move into install/connect. After
+        // the read, an empty list means nothing plannable — Create stays off.
         if buckets.isEmpty {
-            return true
+            return !bucketsLoaded
         }
         guard let bucketID else { return false }
         return !takenBucketIDs.contains(bucketID)

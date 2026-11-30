@@ -14,13 +14,25 @@ struct QuotaCreationPoolTests {
 
         let buckets = await model.buckets(forProviderID: QuotaCreationFixture.providerID)
 
-        #expect(buckets.map(\.id) == ["five_hour", "week"])
-        // Two limits that reset at different instants is the arrangement this
-        // whole path exists for, so the picker is handed two windows rather than
-        // one window twice.
-        let first = try #require(buckets.first)
-        let second = try #require(buckets.last)
-        #expect(first.period != second.period)
+        // The five-hour session is a limit, not a quota: only windows that last
+        // at least a week are offered when creating one.
+        #expect(buckets.map(\.id) == ["week"])
+        let week = try #require(buckets.first)
+        #expect(week.period.isPlannable)
+    }
+
+    @Test("A five-hour limit cannot be created as a quota")
+    func shortWindowRefusedAsQuota() async throws {
+        let model = try await QuotaCreationFixture.modelWithTwoPools()
+        let created = await model.createQuota(
+            named: "Session",
+            providerID: QuotaCreationFixture.providerID,
+            bucketID: "five_hour",
+            period: nil,
+            policy: .even
+        )
+        #expect(!created)
+        #expect(model.presentations.isEmpty)
     }
 
     @Test("A quota is created over the window the provider reports for that pool")

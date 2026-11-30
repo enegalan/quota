@@ -178,7 +178,9 @@ struct MenuBarLabel: View {
             labels.append("\(limit.menuBarLabel) \(values(used: nil, remaining: nil))")
         }
         let daily = provider.presentation.map { dailyLines(for: $0) } ?? []
-        return (daily + labels).joined(separator: "  ")
+        // En dash between figures of one integration; "|" already separates
+        // integrations from each other.
+        return (daily + labels).joined(separator: " – ")
     }
 
     /// Today's allowance for every quota of this integration the user chose.

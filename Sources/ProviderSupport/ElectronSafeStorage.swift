@@ -24,10 +24,11 @@ public enum ElectronSafeStorageError: Error, Equatable, ProviderFailure {
 }
 
 /// Chromium / Electron `safeStorage` on macOS: OSCrypt `v10` AES-128-CBC
-/// under a Keychain password, wrapped as `<app>-safe-storage:v1:<base64>`.
+/// under a Keychain password.
 ///
-/// Cursor now writes `cursorAuth/accessToken` this way. A plaintext JWT is
-/// returned unchanged so older installs keep working.
+/// Cursor wraps the blob as `cursor-safe-storage:v1:<base64>`. Claude's
+/// desktop app stores the same OSCrypt bytes as bare base64. A plaintext
+/// value is returned unchanged so older installs keep working.
 public enum ElectronSafeStorage {
     /// Chromium's fixed PBKDF2 salt for OSCrypt on desktop.
     private static let salt = Data("saltysalt".utf8)
@@ -45,7 +46,7 @@ public enum ElectronSafeStorage {
         _ value: String,
         password: String?
     ) throws -> String {
-        guard value.hasPrefix(cursorValuePrefix) else {
+        guard isEncrypted(value) else {
             return value
         }
         guard let password, !password.isEmpty else {
@@ -56,10 +57,9 @@ public enum ElectronSafeStorage {
 
     /// OSCrypt `v10` under the given Keychain password.
     public static func decrypt(_ value: String, password: String) throws -> String {
-        guard value.hasPrefix(cursorValuePrefix) else {
+        guard let encoded = osCryptBase64(in: value) else {
             throw ElectronSafeStorageError.malformed
         }
-        let encoded = String(value.dropFirst(cursorValuePrefix.count))
         guard let blob = Data(base64Encoded: encoded),
               blob.starts(with: versionPrefix),
               blob.count > versionPrefix.count
@@ -74,6 +74,25 @@ public enum ElectronSafeStorage {
             throw ElectronSafeStorageError.decryptFailed
         }
         return text
+    }
+
+    /// Whether `value` is an OSCrypt blob rather than a plaintext secret.
+    public static func isEncrypted(_ value: String) -> Bool {
+        osCryptBase64(in: value) != nil
+    }
+
+    /// The base64 OSCrypt payload, or nil when the value is not encrypted.
+    private static func osCryptBase64(in value: String) -> String? {
+        if value.hasPrefix(cursorValuePrefix) {
+            return String(value.dropFirst(cursorValuePrefix.count))
+        }
+        guard let blob = Data(base64Encoded: value),
+              blob.starts(with: versionPrefix),
+              blob.count > versionPrefix.count
+        else {
+            return nil
+        }
+        return value
     }
 
     /// Chromium's OSCrypt key: PBKDF2-SHA1, 1003 rounds, the fixed salt.

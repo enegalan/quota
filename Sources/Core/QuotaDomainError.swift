@@ -16,6 +16,9 @@ public enum QuotaDomainError: Error, Equatable, Sendable {
     /// A period ended before it began.
     case invalidPeriod(start: Date, end: Date)
 
+    /// A period shorter than a week cannot be paced as a quota.
+    case periodTooShort
+
     /// A snapshot carried no buckets. A snapshot with nothing to report is not
     /// a valid measurement.
     case emptyBuckets
@@ -48,6 +51,8 @@ extension QuotaDomainError: CustomStringConvertible {
             "\(year)-\(month)-\(day) is not a valid calendar date"
         case .invalidPeriod(let start, let end):
             "period end \(end) precedes period start \(start)"
+        case .periodTooShort:
+            "a limit shorter than a week cannot be planned as a quota"
         case .emptyBuckets:
             "a usage snapshot must carry at least one bucket"
         case .duplicateBucketID(let id):

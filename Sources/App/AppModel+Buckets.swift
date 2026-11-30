@@ -34,7 +34,9 @@ extension AppModel {
                 localDate: LocalDate(date: reference, calendar: userCalendar)
             )
             guard case .success(let snapshot) = outcome.result else { return [] }
-            return snapshot.buckets
+            // Short windows stay as menu-bar limits; only periods that last at
+            // least a week can be paced across days as a quota.
+            return snapshot.buckets.filter(\.isPlannable)
         } catch {
             return []
         }
@@ -73,5 +75,44 @@ extension AppModel {
     /// reading the provider.
     func isWatched(providerID: String, bucketID: String) -> Bool {
         isWatched(providerID: providerID, bucketID: .some(bucketID))
+    }
+
+    /// Refuses a named limit that is shorter than a week.
+    ///
+    /// Prefers a fresh reading; falls back to the newest stored snapshot when
+    /// the provider cannot be asked, so a short window already on disk cannot
+    /// become a quota through a month-long fallback period.
+    func ensurePlannableBucket(id bucketID: String, providerID: String) async throws {
+        let plannable = await buckets(forProviderID: providerID)
+        if !plannable.isEmpty {
+            guard plannable.contains(where: { $0.id == bucketID }) else {
+                throw QuotaDomainError.periodTooShort
+            }
+            return
+        }
+        if let stored = await storedBucket(id: bucketID, providerID: providerID),
+           !stored.isPlannable
+        {
+            throw QuotaDomainError.periodTooShort
+        }
+    }
+
+    /// The named bucket on the newest stored reading for this provider, if any.
+    private func storedBucket(id bucketID: String, providerID: String) async -> UsageBucket? {
+        let quotaIDs = Set(
+            presentations
+                .filter { $0.summary.quota.providerID.rawValue == providerID }
+                .map(\.id)
+        )
+        guard !quotaIDs.isEmpty else { return nil }
+        do {
+            let records = try await environment.snapshots.all()
+            return records
+                .filter { quotaIDs.contains($0.quotaID) }
+                .max { $0.snapshot.updatedAt < $1.snapshot.updatedAt }?
+                .snapshot.bucket(id: bucketID)
+        } catch {
+            return nil
+        }
     }
 }

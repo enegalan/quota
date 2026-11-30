@@ -6,7 +6,7 @@ enum ClaudeConstants {
     static let providerID = "claude"
     static let displayName = "Claude Code"
     static let description =
-        "The usage your Claude Code subscription reports."
+        "The usage your Claude subscription reports, via Claude Code or the Claude app."
 
     /// The macOS keychain service Claude Code writes its sign-in under.
     ///
@@ -21,6 +21,18 @@ enum ClaudeConstants {
 
     /// Claude Code's own configuration file, which names the signed-in account.
     static let configurationFileRelativePath = ".claude.json"
+
+    /// Claude desktop's config, which holds the encrypted OAuth token cache.
+    static let desktopConfigRelativePath =
+        "Library/Application Support/Claude/config.json"
+
+    /// Encrypted token-cache keys in Claude desktop's config, newest first.
+    static let desktopTokenCacheKeys = ["oauth:tokenCacheV2", "oauth:tokenCache"]
+
+    /// Electron `safeStorage` Keychain item that unlocks Claude desktop's
+    /// token cache (bare OSCrypt `v10` base64).
+    static let safeStorageKeychainService = "Claude Safe Storage"
+    static let safeStorageKeychainAccount = "Claude Key"
 
     /// The endpoint Claude Code reads its own limits from.
     ///
@@ -102,5 +114,6 @@ enum ClaudeConstants {
 
     // Test overrides — never log their values
     static let credentialsFileEnvironment = "QUOTA_CLAUDE_CREDENTIALS"
+    static let desktopConfigEnvironment = "QUOTA_CLAUDE_DESKTOP_CONFIG"
     static let fixtureUsageEnvironment = "QUOTA_CLAUDE_USAGE_FIXTURE"
 }
