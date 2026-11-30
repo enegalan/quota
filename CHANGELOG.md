@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Menu bar "Show values" option "Used and remaining" is now "Used and total".
+  Available limits show used over 100%, matching today's quota which already
+  showed used over the day's plan.
+
 ## [1.4.13] - 2026-11-08
 
 ### Changed

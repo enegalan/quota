@@ -214,10 +214,8 @@ struct MenuBarLabel: View {
 
     /// Today's spend against the day's plan — not against what remains.
     ///
-    /// Limits use used/remaining because the period total is fixed at 100 and
-    /// remaining is the complement. Today's allowance is a budget: the second
-    /// figure has to be that budget (`suggested`), or "2% / 6%" is read as a
-    /// share of leftovers rather than of the day.
+    /// Used and total shows spend over the day's plan (`suggested`). Used
+    /// only and remaining only show one side; remaining is plan minus spend.
     private func dailyValues(for allowance: TodayAllowance?) -> String {
         switch options.valueMode {
         case .both:
@@ -282,14 +280,17 @@ struct MenuBarLabel: View {
         }
     }
 
-    /// Used, remaining, or both. A figure that was not read is a dash, not zero.
+    /// Used, remaining, or used over the period total (100%).
+    ///
+    /// A figure that was not read is a dash, not zero. Used and total keeps
+    /// the period ceiling even when used is unknown, matching today's plan.
     private func values(used: Double?, remaining: Double?) -> String {
         let usedText = used.map { formatter.preciseString($0) } ?? PercentageFormatter.unknown
         let remainingText = remaining.map { formatter.preciseString($0) } ?? PercentageFormatter.unknown
         switch options.valueMode {
         case .used: return usedText
         case .remaining: return remainingText
-        case .both: return "\(usedText) / \(remainingText)"
+        case .both: return "\(usedText) / \(formatter.preciseString(100))"
         }
     }
 
