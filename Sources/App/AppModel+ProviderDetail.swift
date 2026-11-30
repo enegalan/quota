@@ -11,8 +11,9 @@ import PluginKit
 extension AppModel {
     func providerDetail(for listing: ProviderListing) async -> ProviderDetail {
         let record = try? await environment.providers.provider(ProviderID(listing.id))
-        let pools = await pools(reading: listing.id)
-        let plannable = await plannablePools(reading: listing.id)
+        let buckets = await latestBuckets(reading: listing.id)
+        let pools = poolRows(from: buckets)
+        let plannable = poolRows(from: buckets, plannableOnly: true)
         // A quota that names no limit closes the provider. It matches none of
         // the pools, so counting watched pools would still recommend another
         // quota the repository will refuse. Short session limits are shown in
@@ -36,13 +37,10 @@ extension AppModel {
         )
     }
 
-    /// The limits a provider meters, as its most recent reading described them.
-    ///
-    /// From the stored reading rather than a fresh one: a page about a provider
-    /// that asks the provider for its numbers turns a click into a request, and
-    /// shows figures that may disagree with the ones beside it.
-    private func pools(reading providerID: String) async -> [ProviderPool] {
-        (await latestBuckets(reading: providerID)).map { bucket in
+    /// Maps buckets from one reading into provider-page rows.
+    private func poolRows(from buckets: [UsageBucket], plannableOnly: Bool = false) -> [ProviderPool] {
+        let source = plannableOnly ? buckets.filter(\.isPlannable) : buckets
+        return source.map { bucket in
             ProviderPool(
                 id: bucket.id,
                 name: bucket.displayName,
@@ -52,22 +50,6 @@ extension AppModel {
                 )
             )
         }
-    }
-
-    /// Limits long enough to plan as a quota, from the same reading as `pools`.
-    private func plannablePools(reading providerID: String) async -> [ProviderPool] {
-        (await latestBuckets(reading: providerID))
-            .filter(\.isPlannable)
-            .map { bucket in
-                ProviderPool(
-                    id: bucket.id,
-                    name: bucket.displayName,
-                    usagePercentage: bucket.usagePercentage,
-                    resetCaption: ResetCaption.caption(
-                        for: bucket.period, asOf: reference, calendar: userCalendar
-                    )
-                )
-            }
     }
 
     /// The buckets on the newest stored reading for this provider's quotas.

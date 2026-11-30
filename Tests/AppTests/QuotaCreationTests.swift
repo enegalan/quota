@@ -278,11 +278,12 @@ struct QuotaCreationTests {
             QuotaCreationFlow.takenBucketsCaption(bucketIDs: [], takenIDs: [])
                 == "None of this provider's limits last long enough to plan as a quota."
         )
-        // Before a read finishes there is nothing to explain.
+        // Before a read finishes, or after a failed read, there is nothing to explain.
         #expect(
-            QuotaCreationFlow.creationCaption(
-                bucketsLoaded: false, bucketIDs: [], takenIDs: []
-            ) == nil
+            QuotaCreationFlow.creationCaption(discovery: .pending, takenIDs: []) == nil
+        )
+        #expect(
+            QuotaCreationFlow.creationCaption(discovery: .failed, takenIDs: []) == nil
         )
         #expect(QuotaCreationFlow.takenBucketsCaption(bucketIDs: ["models"], takenIDs: []) == nil)
         // More than one limit already says this under the picker.

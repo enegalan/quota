@@ -30,6 +30,9 @@ enum DesktopTokenCache {
         if let subscriptionType = record["subscriptionType"] as? String, !subscriptionType.isEmpty {
             payload[ClaudeCredentialReader.subscriptionTypeKey] = subscriptionType
         }
+        if let email = record[ClaudeCredentialReader.emailKey] as? String, !email.isEmpty {
+            payload[ClaudeCredentialReader.emailKey] = email
+        }
         guard let encoded = try? JSONSerialization.data(withJSONObject: payload),
               let json = String(data: encoded, encoding: .utf8)
         else {
@@ -39,9 +42,15 @@ enum DesktopTokenCache {
     }
 
     /// The token record whose scopes best match Claude Code usage.
+    ///
+    /// Records without a usable access token are dropped before the scope walk,
+    /// so an empty Claude Code entry cannot hide a good inference token.
     private static func preferredRecord(in object: [String: Any]) -> [String: Any]? {
         let entries: [(key: String, value: [String: Any])] = object.compactMap { key, value in
-            guard let record = value as? [String: Any] else { return nil }
+            guard let record = value as? [String: Any],
+                  let token = record["token"] as? String,
+                  !token.isEmpty
+            else { return nil }
             return (key, record)
         }
         if let match = entries.first(where: { $0.key.contains(claudeCodeScope) }) {

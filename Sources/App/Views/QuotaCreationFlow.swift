@@ -26,16 +26,13 @@ struct QuotaCreationFlow: View {
 
     /// The plannable limits the chosen provider meters, once connected and read.
     ///
-    /// Empty until then. After a read, empty means either the provider could not
-    /// be read or every limit is shorter than a week — neither is offered as a
-    /// quota. Short session limits stay on the menu bar only.
+    /// Empty until a successful discovery. A failed read leaves this empty and
+    /// sets `bucketDiscovery` to `.failed` instead of looking like "nothing
+    /// plannable".
     @State var buckets: [UsageBucket] = []
 
-    /// Whether `loadBuckets` has finished for the current selection.
-    ///
-    /// Distinguishes "not read yet" from "read, nothing plannable", so Create
-    /// does not fall back to an unbound month-long quota on a five-hour limit.
-    @State var bucketsLoaded = false
+    /// Outcome of the latest limit discovery for the current selection.
+    @State var bucketDiscovery: CreationBucketDiscovery = .pending
 
     /// Which limit this quota will watch, `nil` for the provider's primary one.
     @State var bucketID: String?
@@ -147,7 +144,17 @@ struct QuotaCreationFlow: View {
                 if buckets.count > 1 {
                     bucketChoice
                 }
-                if let takenBucketsCaption {
+                if bucketDiscovery == .failed {
+                    HStack(alignment: .firstTextBaseline, spacing: LayoutMetrics.rowSpacing) {
+                        Caption(text: Self.readFailedCaption)
+                        Button("Retry") {
+                            guard let selected else { return }
+                            beginPolicy(afterLoadingBucketsFor: selected.id)
+                        }
+                        .buttonStyle(.link)
+                        .disabled(isWorking)
+                    }
+                } else if let takenBucketsCaption {
                     Caption(text: takenBucketsCaption)
                 }
                 if let period = chosenPeriod {
@@ -184,32 +191,30 @@ struct QuotaCreationFlow: View {
         }
     }
 
-    /// Why Create is disabled for the loaded limits.
+    /// Why Create is disabled after a successful discovery with nothing left.
     var takenBucketsCaption: String? {
-        Self.creationCaption(
-            bucketsLoaded: bucketsLoaded,
-            bucketIDs: buckets.map(\.id),
-            takenIDs: takenBucketIDs
-        )
+        Self.creationCaption(discovery: bucketDiscovery, takenIDs: takenBucketIDs)
     }
 
-    /// The disabled-Create caption after limits have been read.
+    static let readFailedCaption =
+        "Could not read this provider's limits. Check the connection and try again."
+
+    /// The disabled-Create caption after limits have been discovered.
     static func creationCaption(
-        bucketsLoaded: Bool,
-        bucketIDs: [String],
+        discovery: CreationBucketDiscovery,
         takenIDs: Set<String>
     ) -> String? {
-        guard bucketsLoaded else { return nil }
+        guard case .succeeded(let bucketIDs) = discovery else { return nil }
         if bucketIDs.isEmpty {
             return "None of this provider's limits last long enough to plan as a quota."
         }
-        guard bucketIDs.count == 1, takenIDs.isSuperset(of: bucketIDs) else { return nil }
+        guard bucketIDs.count == 1, takenIDs.isSuperset(of: Set(bucketIDs)) else { return nil }
         return "Every limit this provider meters already has a quota."
     }
 
     /// The disabled-Create caption when the only loaded limit already has a quota.
     static func takenBucketsCaption(bucketIDs: [String], takenIDs: Set<String>) -> String? {
-        creationCaption(bucketsLoaded: true, bucketIDs: bucketIDs, takenIDs: takenIDs)
+        creationCaption(discovery: .succeeded(bucketIDs), takenIDs: takenIDs)
     }
 
     /// The limits of this provider that already have a quota of their own.
@@ -226,14 +231,13 @@ struct QuotaCreationFlow: View {
     ///
     /// The chosen limit's own window, so the calendar the user is allocating
     /// against is the provider's rather than an assumption the first refresh will
-    /// contradict. A month around today is only used before a read succeeds;
-    /// after a read that found nothing plannable there is no period to plan.
+    /// contradict. No period is offered until discovery succeeds with a
+    /// plannable limit — a failed or short-only read must not invent a month.
     var chosenPeriod: QuotaPeriod? {
         if let bucket = buckets.first(where: { $0.id == bucketID }) {
             return bucket.period
         }
-        guard buckets.isEmpty, !bucketsLoaded else { return nil }
-        return try? QuotaPeriod.month(containing: model.reference, calendar: model.userCalendar)
+        return nil
     }
 
     private var providerChoices: some View {
@@ -253,7 +257,7 @@ struct QuotaCreationFlow: View {
                 // Drop the previous provider's limits so a stale full set
                 // cannot keep Next disabled for a freshly chosen provider.
                 buckets = []
-                bucketsLoaded = false
+                bucketDiscovery = .pending
                 bucketID = nil
             }
         )
@@ -332,14 +336,27 @@ struct QuotaCreationFlow: View {
     /// the picker is still pointing at a limit that already has a quota.
     private var canCreate: Bool {
         guard let selected, !model.hasUnboundQuota(forProviderID: selected.id) else { return false }
-        // Before the read, Next still has to move into install/connect. After
-        // the read, an empty list means nothing plannable — Create stays off.
-        if buckets.isEmpty {
-            return !bucketsLoaded
+        switch bucketDiscovery {
+        case .pending:
+            // Next still has to move into install/connect before limits are known.
+            return true
+        case .failed:
+            return false
+        case .succeeded:
+            guard !buckets.isEmpty, let bucketID else { return false }
+            return !takenBucketIDs.contains(bucketID)
         }
-        guard let bucketID else { return false }
-        return !takenBucketIDs.contains(bucketID)
     }
+}
+
+/// Limit discovery for the creation flow.
+enum CreationBucketDiscovery: Equatable {
+    /// Limits have not been asked for yet.
+    case pending
+    /// The provider could not be read.
+    case failed
+    /// A reading arrived; the ids are the plannable limits (possibly none).
+    case succeeded([String])
 }
 
 /// Height of the creation flow's middle column.

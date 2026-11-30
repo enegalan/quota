@@ -36,12 +36,41 @@ enum TokenResolver {
     /// the keychain does, and reading it never asks the OS for consent. The
     /// Claude Code keychain is next. Claude desktop's encrypted token cache is
     /// last, for accounts signed into the app but not the CLI.
+    ///
+    /// Claude Code sources are annotated with the configuration-file email.
+    /// Desktop credentials are not: that email belongs to Claude Code's config
+    /// and must not label a desktop-only sign-in.
     private static func credentialSources() -> [(CredentialSource, () throws -> String?)] {
         [
-            (.credentialsFile, { CredentialStore.fileCredentialJSON() }),
-            (.keychain, { CredentialStore.keychainCredentialJSON() }),
+            (.credentialsFile, { annotatedClaudeCodeJSON(CredentialStore.fileCredentialJSON()) }),
+            (.keychain, { annotatedClaudeCodeJSON(CredentialStore.keychainCredentialJSON()) }),
             (.desktopApp, { CredentialStore.desktopCredentialJSON() }),
         ]
+    }
+
+    /// Claude Code JSON with the configuration account email merged in when known.
+    private static func annotatedClaudeCodeJSON(_ json: String?) -> String? {
+        guard let json else { return nil }
+        guard let label = CredentialStore.accountLabel(),
+              let data = json.data(using: .utf8),
+              var object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else {
+            return json
+        }
+        if var block = object[ClaudeCredentialReader.oauthKey] as? [String: Any] {
+            if block[ClaudeCredentialReader.emailKey] == nil {
+                block[ClaudeCredentialReader.emailKey] = label
+                object[ClaudeCredentialReader.oauthKey] = block
+            }
+        } else if object[ClaudeCredentialReader.emailKey] == nil {
+            object[ClaudeCredentialReader.emailKey] = label
+        }
+        guard let encoded = try? JSONSerialization.data(withJSONObject: object),
+              let annotated = String(data: encoded, encoding: .utf8)
+        else {
+            return json
+        }
+        return annotated
     }
 
     /// Reads one source's JSON into a credential, or refuses it.
@@ -49,12 +78,10 @@ enum TokenResolver {
     /// The expiry is checked here rather than at the call site because a token
     /// that has expired is not a credential: presenting it would be answered
     /// with a rejection that says nothing about which of the two problems it
-    /// was.
+    /// was. Account labels come only from the JSON (Claude Code annotation or
+    /// desktop subscription metadata), never from a cross-source overlay here.
     private static func validate(_ json: String, now: Date) throws -> ClaudeCredential {
-        guard let credential = ClaudeCredentialReader.credential(
-            in: json,
-            accountLabel: CredentialStore.accountLabel()
-        ) else {
+        guard let credential = ClaudeCredentialReader.credential(in: json) else {
             throw ClaudeCredentialError.missingAccessToken
         }
         if credential.isExpired(now: now) {

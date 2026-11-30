@@ -378,9 +378,13 @@ final class AppModel {
                 throw QuotaDomainError.periodTooShort
             }
             // A named limit must itself be plannable: a month-long fallback
-            // period must not smuggle a five-hour window into a quota.
+            // period must not smuggle a five-hour window into a quota. An
+            // unbound quota watches the provider's primary, so that primary
+            // must also be long enough to plan.
             if let bucketID {
                 try await ensurePlannableBucket(id: bucketID, providerID: providerID)
+            } else {
+                try await ensurePlannableUnboundQuota(providerID: providerID)
             }
             let quota = try Quota(
                 name: name,

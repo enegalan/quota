@@ -138,11 +138,18 @@ extension QuotaCreationFlow {
     /// started for one provider must not overwrite buckets after another was
     /// chosen.
     func loadBuckets(for providerID: String) async {
-        let loaded = await model.buckets(forProviderID: providerID)
+        let discovery = await model.discoverBuckets(forProviderID: providerID)
         guard selected?.id == providerID else { return }
-        buckets = loaded
-        bucketsLoaded = true
-        bucketID = buckets.first { !takenBucketIDs.contains($0.id) }?.id ?? buckets.first?.id
+        switch discovery {
+        case .failed:
+            buckets = []
+            bucketDiscovery = .failed
+            bucketID = nil
+        case .succeeded(let plannable):
+            buckets = plannable
+            bucketDiscovery = .succeeded(plannable.map(\.id))
+            bucketID = buckets.first { !takenBucketIDs.contains($0.id) }?.id ?? buckets.first?.id
+        }
     }
 
     /// The current state of one provider, read from the live listings.
@@ -182,7 +189,7 @@ extension QuotaCreationFlow {
                 name = ""
                 selected = nil
                 buckets = []
-                bucketsLoaded = false
+                bucketDiscovery = .pending
                 bucketID = nil
                 step = .chooseProvider
             }

@@ -143,4 +143,23 @@ struct CredentialTests {
         #expect(DesktopTokenCache.credentialJSON(from: "{}") == nil)
         #expect(DesktopTokenCache.credentialJSON(from: #"{"x":{"token":""}}"#) == nil)
     }
+
+    @Test("An empty Claude Code scoped token does not hide a usable inference token")
+    func desktopCacheSkipsEmptyPreferredScope() throws {
+        let plain = """
+        {
+          "acct:a|b:c:https://api.anthropic.com:user:sessions:claude_code": {
+            "token": "",
+            "expiresAt": 2000
+          },
+          "acct:a|b:c:https://api.anthropic.com:user:inference": {
+            "token": "sk-ant-inference",
+            "expiresAt": 3000
+          }
+        }
+        """
+        let json = try #require(DesktopTokenCache.credentialJSON(from: plain))
+        let credential = try #require(ClaudeCredentialReader.credential(in: json))
+        #expect(credential.accessToken == "sk-ant-inference")
+    }
 }
