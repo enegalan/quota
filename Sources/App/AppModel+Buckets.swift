@@ -76,6 +76,23 @@ extension AppModel {
         isWatched(providerID: providerID, bucketID: .some(bucketID))
     }
 
+    /// Refuses a quota whose period or watched limit is too short to plan.
+    ///
+    /// A named limit must itself be plannable: a month-long fallback period
+    /// must not smuggle a five-hour window into a quota. An unbound quota
+    /// watches the provider's primary, so that primary must also be long
+    /// enough to plan.
+    func ensurePlannable(period: QuotaPeriod, bucketID: String?, providerID: String) async throws {
+        guard period.isPlannable else {
+            throw QuotaDomainError.periodTooShort
+        }
+        if let bucketID {
+            try await ensurePlannableBucket(id: bucketID, providerID: providerID)
+        } else {
+            try await ensurePlannableUnboundQuota(providerID: providerID)
+        }
+    }
+
     /// Refuses a named limit that is shorter than a week.
     ///
     /// On a successful reading, the bucket is checked in the unfiltered snapshot
@@ -101,7 +118,7 @@ extension AppModel {
         guard let snapshot = await fetchSnapshot(forProviderID: providerID) else {
             return
         }
-        if snapshot.buckets.filter(\.isPlannable).isEmpty {
+        if !snapshot.buckets.contains(where: \.isPlannable) {
             throw QuotaDomainError.periodTooShort
         }
         if let primary = snapshot.primaryBucket, !primary.isPlannable {
