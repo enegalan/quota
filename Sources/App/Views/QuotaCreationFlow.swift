@@ -321,10 +321,22 @@ struct QuotaCreationFlow: View {
 
     private var canAdvance: Bool {
         switch step {
-        case .chooseProvider: selected != nil && canCreate && !isWorking
+        case .chooseProvider: canLeaveProviderChoice && !isWorking
         case .install, .connect: !isWorking
         case .policy: false
         }
+    }
+
+    /// Whether Next may leave the provider step.
+    ///
+    /// A failed discovery keeps Create disabled but must not trap the user: Next
+    /// on the provider step is how the limits are read again.
+    private var canLeaveProviderChoice: Bool {
+        guard let selected else { return false }
+        if bucketDiscovery == .failed {
+            return !model.hasUnboundQuota(forProviderID: selected.id)
+        }
+        return canCreate
     }
 
     /// Whether the chosen provider can still take a quota on the selected limit.

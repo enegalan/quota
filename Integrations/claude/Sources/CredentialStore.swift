@@ -58,7 +58,7 @@ enum CredentialStore {
     /// Nil when the app is not signed in, the Safe Storage password is missing,
     /// or the cache cannot be opened — those are sources that are not there,
     /// and Claude Code's own sources may still answer.
-    static func desktopCredentialJSON() -> String? {
+    static func desktopCredentialJSON(now: Date = Date()) -> String? {
         guard let encrypted = desktopEncryptedTokenCache(),
               let password = KeychainReader.password(
                   service: ClaudeConstants.safeStorageKeychainService,
@@ -68,7 +68,7 @@ enum CredentialStore {
         else {
             return nil
         }
-        return DesktopTokenCache.credentialJSON(from: plain)
+        return DesktopTokenCache.credentialJSON(from: plain, now: now)
     }
 
     /// The account's email, as Claude Code's configuration file names it.

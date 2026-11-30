@@ -16,7 +16,7 @@ enum TokenResolver {
     /// a failed one.
     static func resolve(now: Date = Date()) throws -> ResolvedCredential<ClaudeCredential> {
         try CredentialResolver.resolve(
-            sources: credentialSources(),
+            sources: credentialSources(now: now),
             validate: { try validate($0, now: now) }
         )
     }
@@ -40,11 +40,11 @@ enum TokenResolver {
     /// Claude Code sources are annotated with the configuration-file email.
     /// Desktop credentials are not: that email belongs to Claude Code's config
     /// and must not label a desktop-only sign-in.
-    private static func credentialSources() -> [(CredentialSource, () throws -> String?)] {
+    private static func credentialSources(now: Date) -> [(CredentialSource, () throws -> String?)] {
         [
             (.credentialsFile, { annotatedClaudeCodeJSON(CredentialStore.fileCredentialJSON()) }),
             (.keychain, { annotatedClaudeCodeJSON(CredentialStore.keychainCredentialJSON()) }),
-            (.desktopApp, { CredentialStore.desktopCredentialJSON() }),
+            (.desktopApp, { CredentialStore.desktopCredentialJSON(now: now) }),
         ]
     }
 
@@ -58,11 +58,11 @@ enum TokenResolver {
             return json
         }
         if var block = object[ClaudeCredentialReader.oauthKey] as? [String: Any] {
-            if block[ClaudeCredentialReader.emailKey] == nil {
+            if !hasEmail(block) {
                 block[ClaudeCredentialReader.emailKey] = label
                 object[ClaudeCredentialReader.oauthKey] = block
             }
-        } else if object[ClaudeCredentialReader.emailKey] == nil {
+        } else if !hasEmail(object) {
             object[ClaudeCredentialReader.emailKey] = label
         }
         guard let encoded = try? JSONSerialization.data(withJSONObject: object),
@@ -71,6 +71,13 @@ enum TokenResolver {
             return json
         }
         return annotated
+    }
+
+    /// Whether the object carries a nonempty email string; null, non-string and
+    /// empty values count as missing.
+    private static func hasEmail(_ object: [String: Any]) -> Bool {
+        guard let email = object[ClaudeCredentialReader.emailKey] as? String else { return false }
+        return !email.isEmpty
     }
 
     /// Reads one source's JSON into a credential, or refuses it.

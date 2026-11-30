@@ -13,10 +13,10 @@ enum DesktopTokenCache {
     private static let inferenceScope = "inference"
 
     /// A Claude Code-shaped credential JSON string, or nil when none usable.
-    static func credentialJSON(from plain: String) -> String? {
+    static func credentialJSON(from plain: String, now: Date = Date()) -> String? {
         guard let data = plain.data(using: .utf8),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let record = preferredRecord(in: object),
+              let record = preferredRecord(in: object, now: now),
               let token = record["token"] as? String,
               !token.isEmpty
         else {
@@ -43,14 +43,18 @@ enum DesktopTokenCache {
 
     /// The token record whose scopes best match Claude Code usage.
     ///
-    /// Records without a usable access token are dropped before the scope walk,
-    /// so an empty Claude Code entry cannot hide a good inference token.
-    private static func preferredRecord(in object: [String: Any]) -> [String: Any]? {
+    /// Records without a usable access token, or already expired under the
+    /// rule `TokenResolver` validates with, are dropped before the scope walk,
+    /// so an empty or expired Claude Code entry cannot hide a good inference token.
+    private static func preferredRecord(in object: [String: Any], now: Date) -> [String: Any]? {
         let entries: [(key: String, value: [String: Any])] = object.compactMap { key, value in
             guard let record = value as? [String: Any],
                   let token = record["token"] as? String,
                   !token.isEmpty
             else { return nil }
+            if let expiry = ClaudeCredentialReader.expiry(from: record["expiresAt"]), expiry <= now {
+                return nil
+            }
             return (key, record)
         }
         if let match = entries.first(where: { $0.key.contains(claudeCodeScope) }) {

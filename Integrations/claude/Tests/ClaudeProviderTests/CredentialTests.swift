@@ -112,7 +112,7 @@ struct CredentialTests {
           }
         }
         """
-        let json = try #require(DesktopTokenCache.credentialJSON(from: plain))
+        let json = try #require(DesktopTokenCache.credentialJSON(from: plain, now: Date(timeIntervalSince1970: 0)))
         let credential = try #require(ClaudeCredentialReader.credential(in: json))
         #expect(credential.accessToken == "sk-ant-claude-code")
         #expect(credential.subscriptionType == "team")
@@ -133,7 +133,7 @@ struct CredentialTests {
           }
         }
         """
-        let json = try #require(DesktopTokenCache.credentialJSON(from: plain))
+        let json = try #require(DesktopTokenCache.credentialJSON(from: plain, now: Date(timeIntervalSince1970: 0)))
         let credential = try #require(ClaudeCredentialReader.credential(in: json))
         #expect(credential.accessToken == "sk-ant-inference")
     }
@@ -142,6 +142,26 @@ struct CredentialTests {
     func desktopCacheEmpty() {
         #expect(DesktopTokenCache.credentialJSON(from: "{}") == nil)
         #expect(DesktopTokenCache.credentialJSON(from: #"{"x":{"token":""}}"#) == nil)
+    }
+
+    @Test("An expired Claude Code scoped token does not hide an unexpired inference token")
+    func desktopCacheSkipsExpiredPreferredScope() throws {
+        let plain = """
+        {
+          "acct:a|b:c:https://api.anthropic.com:user:sessions:claude_code": {
+            "token": "sk-ant-claude-code",
+            "expiresAt": 2000
+          },
+          "acct:a|b:c:https://api.anthropic.com:user:inference": {
+            "token": "sk-ant-inference",
+            "expiresAt": 3000
+          }
+        }
+        """
+        let now = Date(timeIntervalSince1970: 2500)
+        let json = try #require(DesktopTokenCache.credentialJSON(from: plain, now: now))
+        let credential = try #require(ClaudeCredentialReader.credential(in: json))
+        #expect(credential.accessToken == "sk-ant-inference")
     }
 
     @Test("An empty Claude Code scoped token does not hide a usable inference token")
@@ -158,7 +178,7 @@ struct CredentialTests {
           }
         }
         """
-        let json = try #require(DesktopTokenCache.credentialJSON(from: plain))
+        let json = try #require(DesktopTokenCache.credentialJSON(from: plain, now: Date(timeIntervalSince1970: 0)))
         let credential = try #require(ClaudeCredentialReader.credential(in: json))
         #expect(credential.accessToken == "sk-ant-inference")
     }
