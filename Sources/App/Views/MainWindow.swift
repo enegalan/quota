@@ -183,6 +183,9 @@ struct MainWindow: View {
                     reference: model.reference,
                     model: model
                 )
+                // One detail per quota: otherwise switching the selection keeps
+                // the previous Usage chart and selected day on the wrong quota.
+                .id(presentation.id)
                 .padding(LayoutMetrics.windowPadding)
             }
         } else {

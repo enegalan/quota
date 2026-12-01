@@ -65,6 +65,7 @@ struct CacheKeyingTests {
                 timelines: TimelineRepository(store: store),
                 providers: ProviderRepository(store: store),
                 plans: AllocationPlanRepository(store: store),
+                dailyUsage: DailyUsageRepository(store: store),
                 engine: AllocationEngine(calendar: calendar),
                 fetcher: StaticFetcher(),
                 calendar: calendar,

@@ -138,6 +138,10 @@ extension AppModel {
                 try await self.environment.preferences.save(current.withNotificationsEnabled(enabled))
             }
         }
+        if enabled {
+            await requestSystemNotificationPermissionIfNeeded()
+        }
+        await evaluateNotifications()
     }
 
     /// A diagnostic dump of local state with no credentials.

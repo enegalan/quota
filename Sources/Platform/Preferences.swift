@@ -42,6 +42,9 @@ public struct Preferences: Codable, Sendable, Equatable {
     /// Whether quota alerts are delivered as notifications.
     public let notificationsEnabled: Bool
 
+    /// Which kinds of alerts the user wants, and at what thresholds.
+    public let notificationSettings: NotificationSettings
+
     /// Whether the app asks GitHub for a newer release on its own.
     public let automaticUpdateChecksEnabled: Bool
 
@@ -66,6 +69,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         disabledProviders: Set<String> = [],
         menuBarQuotaID: UUID? = nil,
         notificationsEnabled: Bool = PreferenceConstants.defaultNotificationsEnabled,
+        notificationSettings: NotificationSettings = PreferenceConstants.defaultNotificationSettings,
         automaticUpdateChecksEnabled: Bool = PreferenceConstants.defaultAutomaticUpdateChecksEnabled,
         lastUpdateCheckAt: Date? = nil,
         announcedUpdateVersion: String? = nil,
@@ -78,6 +82,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         self.disabledProviders = disabledProviders
         self.menuBarQuotaID = menuBarQuotaID
         self.notificationsEnabled = notificationsEnabled
+        self.notificationSettings = notificationSettings
         self.automaticUpdateChecksEnabled = automaticUpdateChecksEnabled
         self.lastUpdateCheckAt = lastUpdateCheckAt
         self.announcedUpdateVersion = announcedUpdateVersion
@@ -99,6 +104,10 @@ public struct Preferences: Codable, Sendable, Equatable {
         menuBarQuotaID = try container.decodeIfPresent(UUID.self, forKey: .menuBarQuotaID)
         notificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .notificationsEnabled)
             ?? PreferenceConstants.defaultNotificationsEnabled
+        notificationSettings = try container.decodeIfPresent(
+            NotificationSettings.self,
+            forKey: .notificationSettings
+        ) ?? PreferenceConstants.defaultNotificationSettings
         automaticUpdateChecksEnabled = try container.decodeIfPresent(
             Bool.self,
             forKey: .automaticUpdateChecksEnabled
@@ -124,6 +133,11 @@ public struct Preferences: Codable, Sendable, Equatable {
     /// The same preferences with notifications toggled.
     public func withNotificationsEnabled(_ enabled: Bool) -> Preferences {
         copy(notificationsEnabled: enabled)
+    }
+
+    /// The same preferences with different per-kind notification settings.
+    public func withNotificationSettings(_ settings: NotificationSettings) -> Preferences {
+        copy(notificationSettings: settings)
     }
 
     /// The same preferences with automatic update checks toggled.
@@ -185,6 +199,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         disabledProviders: Set<String>? = nil,
         menuBarQuotaID: UUID?? = nil,
         notificationsEnabled: Bool? = nil,
+        notificationSettings: NotificationSettings? = nil,
         automaticUpdateChecksEnabled: Bool? = nil,
         lastUpdateCheckAt: Date?? = nil,
         announcedUpdateVersion: String?? = nil,
@@ -199,6 +214,7 @@ public struct Preferences: Codable, Sendable, Equatable {
             disabledProviders: disabledProviders ?? self.disabledProviders,
             menuBarQuotaID: menuBarQuotaID ?? self.menuBarQuotaID,
             notificationsEnabled: notificationsEnabled ?? self.notificationsEnabled,
+            notificationSettings: notificationSettings ?? self.notificationSettings,
             automaticUpdateChecksEnabled: automaticUpdateChecksEnabled
                 ?? self.automaticUpdateChecksEnabled,
             lastUpdateCheckAt: lastUpdateCheckAt ?? self.lastUpdateCheckAt,

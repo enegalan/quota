@@ -18,7 +18,7 @@ import Platform
 /// second copy of the truth to fall out of step.
 @Observable
 @MainActor
-final class AppModel {
+final class AppModel { // swiftlint:disable:this type_body_length
     /// Every quota the app knows about, ready to render.
     private(set) var presentations: [QuotaPresentation] = []
     private(set) var unplannedIntegrations: [UnplannedIntegration] = []
@@ -64,6 +64,12 @@ final class AppModel {
 
     /// Whether an update check is already in flight.
     var isCheckingForUpdates = false
+
+    /// Conditions currently holding, shown in the popover without Notification Centre.
+    var activeNotifications: [NotificationEvent] = []
+
+    /// Whether the system channel refused or is unavailable in this build.
+    var systemNotificationsUnavailable = false
 
     /// The user's calendar, resolved once.
     let userCalendar: Calendar
@@ -184,6 +190,7 @@ final class AppModel {
             unplannedIntegrations = unplanned
             unplannedAttempts = unplannedAttempts.filter { key, _ in unplanned.contains { $0.orderKey == key } }
             lastError = nil
+            await evaluateNotifications()
         } catch {
             report(error)
         }
@@ -421,6 +428,27 @@ final class AppModel {
                   existing.name != trimmed else { return }
             let now = self.environment.now()
             try await self.environment.quotas.save(existing.withName(trimmed, updatedAt: now))
+        }
+    }
+
+    /// Points a quota at another limit of the same provider.
+    ///
+    /// Used when the watched limit disappeared or was renamed at the provider.
+    /// Refused when another quota already watches that bucket.
+    func repointQuota(_ id: UUID, toBucketID bucketID: String, period: QuotaPeriod) async {
+        await perform {
+            guard let existing = try await self.environment.quotas.quota(id: id) else { return }
+            let taken = try await self.environment.quotas.all().contains {
+                $0.id != id
+                    && $0.providerID == existing.providerID
+                    && $0.bucketID == bucketID
+            }
+            guard !taken else { return }
+            let now = self.environment.now()
+            let updated = existing
+                .withBucketID(bucketID, updatedAt: now)
+                .withPeriod(period, updatedAt: now)
+            try await self.environment.quotas.save(updated)
         }
     }
 }

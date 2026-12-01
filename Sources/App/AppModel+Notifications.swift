@@ -1,0 +1,128 @@
+import Core
+import Foundation
+import Platform
+
+extension AppModel {
+    /// Evaluates notification policy against the presentations just loaded.
+    ///
+    /// Updates the in-app channel always. Delivers through the system channel
+    /// only when the master switch is on and the channel is available.
+    func evaluateNotifications() async {
+        let preferences = await (try? environment.preferences.load()) ?? .default
+        guard preferences.notificationsEnabled else {
+            activeNotifications = []
+            return
+        }
+
+        let request = await notificationRequest(preferences: preferences)
+        let visible = NotificationPolicy.visible(request)
+        activeNotifications = visible
+        await deliverNotifications(request: request, visible: visible)
+    }
+
+    /// Loads notification settings for the settings surface.
+    func notificationSettings() async -> NotificationSettings {
+        let preferences = await (try? environment.preferences.load()) ?? .default
+        return preferences.notificationSettings
+    }
+
+    /// Replaces per-kind notification settings.
+    func setNotificationSettings(_ settings: NotificationSettings) async {
+        await perform {
+            try await self.savePreferences {
+                let current = try await self.environment.preferences.load()
+                try await self.environment.preferences.save(current.withNotificationSettings(settings))
+            }
+        }
+        await evaluateNotifications()
+    }
+
+    /// Turns a kind on or off.
+    func setNotificationKind(_ kind: NotificationKind, enabled: Bool) async {
+        var settings = await notificationSettings()
+        if enabled {
+            settings.enabledKinds.insert(kind)
+        } else {
+            settings.enabledKinds.remove(kind)
+        }
+        await setNotificationSettings(settings)
+    }
+
+    /// Asks the system for notification permission when the user turns alerts on.
+    func requestSystemNotificationPermissionIfNeeded() async {
+        guard let system = environment.notificationDeliverer as? SystemNotificationDeliverer else {
+            return
+        }
+        let granted = await system.requestAuthorization()
+        systemNotificationsUnavailable = !granted
+    }
+
+    /// Builds the shared policy request for the current presentations.
+    private func notificationRequest(
+        preferences: Preferences
+    ) async -> NotificationPolicy.Request {
+        let already = await (try? environment.notifications.alreadyAnnounced()) ?? [:]
+        let conditions = await providerConditions(disabled: preferences.disabledProviders)
+        return NotificationPolicy.Request(
+            summaries: presentations.map(\.summary),
+            conditions: conditions,
+            settings: preferences.notificationSettings,
+            alreadyAnnounced: already,
+            now: reference,
+            calendar: userCalendar
+        )
+    }
+
+    /// Delivers pending events and records what was shown.
+    private func deliverNotifications(
+        request: NotificationPolicy.Request,
+        visible: [NotificationEvent]
+    ) async {
+        let pending = NotificationPolicy.events(request)
+        guard !pending.isEmpty else {
+            try? await environment.notifications.record(
+                delivered: [],
+                visible: visible,
+                at: reference
+            )
+            return
+        }
+
+        let available = await environment.notificationDeliverer.isAvailable
+        systemNotificationsUnavailable = !available
+        let delivered = available
+            ? await environment.notificationDeliverer.deliver(pending)
+            : []
+        try? await environment.notifications.record(
+            delivered: delivered,
+            visible: visible,
+            at: reference
+        )
+    }
+
+    /// Maps provider records into the policy's vocabulary.
+    private func providerConditions(disabled: Set<String>) async -> [ProviderCondition] {
+        var result: [ProviderCondition] = []
+        for presentation in presentations {
+            let providerID = presentation.summary.quota.providerID
+            let record = try? await environment.providers.provider(providerID)
+            let need: ProviderCondition.Need = switch record?.lastFailure?.code {
+            case .notAuthenticated:
+                .authenticationRequired
+            case .authenticationFailed:
+                .authenticationExpired
+            default:
+                .none
+            }
+            result.append(
+                ProviderCondition(
+                    quotaID: presentation.id,
+                    providerID: providerID.rawValue,
+                    need: need,
+                    isEnabled: !disabled.contains(providerID.rawValue)
+                )
+            )
+        }
+        return result
+    }
+}

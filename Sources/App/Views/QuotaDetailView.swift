@@ -22,6 +22,15 @@ struct QuotaDetailView: View {
 
     @State private var selectedDate: LocalDate?
     @State private var isConfirmingDelete = false
+    @State private var repointBucketID: String?
+    @State private var usageHistory = UsageHistoryPresentation(
+        bars: [],
+        averagePercentage: nil,
+        measuredDayCount: 0,
+        unmeasuredDayCount: 0,
+        watchingSince: nil,
+        scaleMaximum: UsageConstants.percentageScale
+    )
 
     private let formatter = PercentageFormatter()
 
@@ -35,6 +44,7 @@ struct QuotaDetailView: View {
                     showsTitle: false
                 )
             }
+            UsageHistorySection(history: usageHistory, selectedDate: $selectedDate)
             outlook
             PeriodCalendarSection(
                 presenter: calendar,
@@ -52,6 +62,41 @@ struct QuotaDetailView: View {
             removal
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: "\(presentation.id)-\(model.loadGeneration)") {
+            await reloadUsageHistory()
+        }
+    }
+
+    private func reloadUsageHistory() async {
+        let quotaID = presentation.id
+        let bucketID = presentation.summary.quota.bucketID
+            ?? presentation.summary.usage?.id
+            ?? ""
+        let account = presentation.accountLabel ?? ""
+        let timeline = presentation.timeline
+        let period = presentation.summary.usage?.period ?? presentation.summary.quota.period
+        let plan = presentation.summary.plan
+        let records: [DailyUsageRecord] = if account.isEmpty || bucketID.isEmpty {
+            []
+        } else {
+            await (try? model.environment.dailyUsage.records(
+                quotaID: quotaID,
+                bucketID: bucketID,
+                accountLabel: account
+            )) ?? []
+        }
+        guard !Task.isCancelled else { return }
+        usageHistory = UsageHistoryPresenter.present(
+            UsageHistoryPresenter.Source(
+                records: records,
+                timeline: timeline,
+                bucketID: bucketID.isEmpty ? nil : bucketID,
+                period: period,
+                plan: plan
+            ),
+            reference: reference,
+            calendar: calendarGrid
+        )
     }
 
     // MARK: Figures
@@ -94,9 +139,42 @@ struct QuotaDetailView: View {
                 )
                 if let unavailable {
                     Caption(text: unavailable, isWarning: true)
+                    if !repointCandidates.isEmpty {
+                        Picker("Watch instead", selection: $repointBucketID) {
+                            Text("Choose a limit").tag(String?.none)
+                            ForEach(repointCandidates, id: \.id) { bucket in
+                                Text(bucket.displayName).tag(String?.some(bucket.id))
+                            }
+                        }
+                        .onChange(of: repointBucketID) { _, newValue in
+                            guard let newValue,
+                                  let bucket = repointCandidates.first(where: { $0.id == newValue })
+                            else { return }
+                            Task {
+                                await model.repointQuota(
+                                    presentation.id,
+                                    toBucketID: bucket.id,
+                                    period: bucket.period
+                                )
+                                repointBucketID = nil
+                            }
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private var repointCandidates: [UsageBucket] {
+        let taken = Set(
+            model.presentations
+                .filter {
+                    $0.id != presentation.id
+                        && $0.summary.quota.providerID == presentation.summary.quota.providerID
+                }
+                .compactMap(\.summary.quota.bucketID)
+        )
+        return (presentation.summary.snapshot?.buckets ?? []).filter { !taken.contains($0.id) }
     }
 
     /// What to say when the provider has stopped reporting this quota's limit.
@@ -225,158 +303,5 @@ struct PeriodCalendarSection: View {
                 }
             }
         }
-    }
-}
-
-/// Rename an existing quota.
-///
-/// Reads as the title until the pencil is pressed; only then does the name
-/// become a field, with a tick to keep the draft and a cross to discard it.
-/// Keeping the draft off-screen until asked means a stray keystroke cannot
-/// rewrite the label the list and the menu bar are already showing.
-struct NameEditor: View {
-    let presentation: QuotaPresentation
-    let model: AppModel
-
-    @State private var name: String
-    @State private var isEditing = false
-    @State private var isSaving = false
-    @FocusState private var isFocused: Bool
-
-    init(presentation: QuotaPresentation, model: AppModel) {
-        self.presentation = presentation
-        self.model = model
-        _name = State(initialValue: presentation.summary.quota.name)
-    }
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: LayoutMetrics.actionSpacing) {
-            if isEditing {
-                TextField("Quota name", text: $name)
-                    .font(.title2.weight(.semibold))
-                    .textFieldStyle(.roundedBorder)
-                    .focused($isFocused)
-                    .disabled(isSaving)
-                    .onSubmit { Task { await save() } }
-            } else {
-                Text(presentation.summary.quota.name)
-                    .font(.title2.weight(.semibold))
-            }
-            if isEditing {
-                Button {
-                    Task { await save() }
-                } label: {
-                    Image(systemName: "checkmark")
-                }
-                .buttonStyle(.borderless)
-                .disabled(isSaving || !canSave)
-                .help("Save name")
-                Button {
-                    cancel()
-                } label: {
-                    Image(systemName: "xmark")
-                }
-                .buttonStyle(.borderless)
-                .disabled(isSaving)
-                .help("Cancel")
-            } else {
-                Button {
-                    beginEditing()
-                } label: {
-                    Image(systemName: "pencil")
-                }
-                .buttonStyle(.borderless)
-                .help("Rename")
-            }
-        }
-        .onChange(of: presentation.summary.quota.name) { _, newValue in
-            if !isEditing {
-                name = newValue
-            }
-        }
-    }
-
-    /// Whether the draft is a real rename rather than the same label again.
-    private var canSave: Bool {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmed.isEmpty && trimmed != presentation.summary.quota.name
-    }
-
-    /// Starts a rename from the name on screen, and moves focus to the field.
-    private func beginEditing() {
-        name = presentation.summary.quota.name
-        isEditing = true
-        isFocused = true
-    }
-
-    /// Drops the draft and leaves the stored name in place.
-    private func cancel() {
-        name = presentation.summary.quota.name
-        isEditing = false
-        isFocused = false
-    }
-
-    /// Writes the draft when it is a real rename, then leaves the field.
-    private func save() async {
-        guard canSave else { return }
-        isSaving = true
-        await model.renameQuota(presentation.id, to: name)
-        isSaving = false
-        isEditing = false
-        isFocused = false
-    }
-}
-
-/// Edit the allocation policy for an existing quota.
-struct PolicySection: View {
-    let presentation: QuotaPresentation
-    let calendar: Calendar
-    let reference: Date
-    let model: AppModel
-
-    @State private var policy: AllocationPolicy
-    @State private var isSaving = false
-
-    init(presentation: QuotaPresentation, calendar: Calendar, reference: Date, model: AppModel) {
-        self.presentation = presentation
-        self.calendar = calendar
-        self.reference = reference
-        self.model = model
-        _policy = State(initialValue: presentation.summary.quota.policy)
-    }
-
-    var body: some View {
-        SectionCard("Policy") {
-            VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
-                PolicyEditor(
-                    policy: $policy,
-                    period: presentation.summary.quota.period,
-                    calendar: calendar,
-                    reference: reference
-                )
-                HStack {
-                    Caption(text: policyCaption)
-                    Spacer(minLength: 0)
-                    Button(isSaving ? "Saving…" : "Save Policy") {
-                        isSaving = true
-                        Task {
-                            await model.updatePolicy(quotaID: presentation.id, policy: policy)
-                            isSaving = false
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(isSaving || policy == presentation.summary.quota.policy)
-                }
-            }
-        }
-        .onChange(of: presentation.summary.quota.policy) { _, newValue in
-            policy = newValue
-        }
-    }
-
-    /// What the policy will do, in one line, so the segmented control's choice is
-    /// not the only thing the user has to go on.
-    private var policyCaption: String {
-        policy.summary
     }
 }

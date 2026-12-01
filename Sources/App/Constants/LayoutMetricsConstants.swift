@@ -30,6 +30,21 @@ enum LayoutMetrics {
     /// Below a section title.
     static let titleSpacing: CGFloat = 6
 
+    /// Height of the usage-history bar chart.
+    static let usageHistoryChartHeight: CGFloat = 96
+
+    /// Width of one day's used/planned column in the usage chart.
+    static let usageHistoryBarWidth: CGFloat = 28
+
+    /// Minimum drawn height so a small day's use stays visible and clickable.
+    static let usageHistoryBarMinimumHeight: CGFloat = 12
+
+    /// Horizontal space between day columns in the usage chart.
+    static let usageHistoryBarSpacing: CGFloat = 10
+
+    /// Width of the clickable day column, including padding around the bar.
+    static let usageHistoryColumnWidth: CGFloat = 44
+
     /// Between the month selector and the days it selects.
     ///
     /// Wider than a section's own spacing: the selector is a control row and

@@ -96,6 +96,21 @@ public struct Quota: Sendable, Hashable, Codable, Identifiable {
         Quota(copying: self, name: name, period: period, policy: policy, updatedAt: updatedAt)
     }
 
+    /// The same quota watching a different limit of the same provider.
+    ///
+    /// Used when a provider renames or replaces a pool id: the quota stays, and
+    /// only the watched bucket moves, so history and policy are not discarded.
+    public func withBucketID(_ bucketID: String?, updatedAt: Date) -> Quota {
+        Quota(
+            copying: self,
+            name: name,
+            bucketID: bucketID,
+            period: period,
+            policy: policy,
+            updatedAt: updatedAt
+        )
+    }
+
     /// A copy of a quota that is already valid, with fields replaced.
     ///
     /// Skips the initializer's checks because there is nothing to check: every
@@ -106,6 +121,7 @@ public struct Quota: Sendable, Hashable, Codable, Identifiable {
     private init(
         copying source: Quota,
         name: String,
+        bucketID: String? = nil,
         period: QuotaPeriod,
         policy: AllocationPolicy,
         updatedAt: Date
@@ -113,7 +129,7 @@ public struct Quota: Sendable, Hashable, Codable, Identifiable {
         id = source.id
         self.name = name
         providerID = source.providerID
-        bucketID = source.bucketID
+        self.bucketID = bucketID ?? source.bucketID
         self.period = period
         self.policy = policy
         createdAt = source.createdAt

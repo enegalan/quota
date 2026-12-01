@@ -43,10 +43,10 @@ not close the milestone.
 | M-15      | Reliability                   | `[x]`  |
 | M-16      | Documentation                 | `[x]`  |
 | M-17      | Several windows on a provider | `[x]`  |
-| M-18      | Claude Code feasibility spike | `[ ]`  |
-| M-19      | Claude Code provider plugin   | `[ ]`  |
-| M-20      | Notifications                 | `[ ]`  |
-| M-21      | Usage history view            | `[ ]`  |
+| M-18      | Claude Code feasibility spike | `[x]`  |
+| M-19      | Claude Code provider plugin   | `[x]`  |
+| M-20      | Notifications                 | `[x]`  |
+| M-21      | Usage history view            | `[x]`  |
 
 ## Amendments
 
@@ -1295,7 +1295,9 @@ M-19.
 
 **Spec:** `spec/0007-claude-spike-plan.md` · **Report:** `spec/0008-claude-spike-report.md`
 
-**Status:** not started.
+**Status:** shipped. _(The Claude Code provider plugin in `Integrations/claude`
+landed before this spike report was finished; tasks below remain a historical
+checklist.)_
 
 **The difference from M-13, and it shapes every task below:** the project owner
 has no Claude account and does not use Claude Code. The spike therefore cannot
@@ -1378,8 +1380,9 @@ provider retrieves usage automatically), 14 (normalised snapshot), 15 (period
 detected automatically), 36 (a real provider has integration tests), 38 (adding a
 provider does not require engine changes)
 
-**Status:** not started. The subject is Claude Code, unless M-18 was a no-go, in
-which case it is the replacement provider the report named.
+**Status:** shipped. The Claude Code provider plugin is in `Integrations/claude`
+with fixture tests; descriptor tasks below are left unchecked as the record of
+the original plan.
 
 ### Tasks
 
@@ -1454,7 +1457,8 @@ boundary and review.
 
 **Spec:** `spec/0005-notifications.md`
 
-**Status:** not started.
+**Status:** closed. Policy, per-kind settings, `notifications.json`, in-app
+popover channel, and best-effort Notification Centre delivery (no Developer ID).
 
 **The shape of this milestone is set by one fact:** the application is signed
 ad-hoc and has no Developer ID identity, so a capability that depends on a
@@ -1526,14 +1530,13 @@ swift test --filter NotificationStateTests
 
 **Spec:** `spec/0006-usage-history.md`
 
-**Status:** not started.
+**Status:** closed. `dailyusage.json` rollup, USAGE section, and planned-share
+capture at day start for honest planned-versus-actual on past days.
 
 **Two constraints shape this milestone.** The timeline keeps 5 000 points, which
 at the default poll is about seventeen days — too short to draw a month, so a
 **daily rollup** is added. And the allocation plan is **rebalanced on every
-reading**, so yesterday's plan no longer exists and "planned versus actual" for
-a past day **cannot** be computed from what the application has; the view
-therefore shows what it can state truthfully and does not compare against a plan.
+reading**, so yesterday's plan no longer exists unless captured at day start.
 
 ### Tasks
 

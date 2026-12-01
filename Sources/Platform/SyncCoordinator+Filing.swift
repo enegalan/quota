@@ -59,6 +59,16 @@ extension SyncCoordinator {
             asOf: instant
         )
         try await plans.save(plan, accountLabel: accountLabel)
+        let today = LocalDate(date: instant, calendar: calendar)
+        if let share = plan.allocation(on: today)?.percentage {
+            try await dailyUsage.capturePlanned(
+                quotaID: quota.id,
+                bucketID: bucket.id,
+                accountLabel: accountLabel,
+                date: today,
+                plannedPercentage: share
+            )
+        }
     }
 
     /// Extends a bucket's timeline with this reading.
@@ -82,14 +92,78 @@ extension SyncCoordinator {
             bucketID: bucketID,
             usagePercentage: bucket.usagePercentage
         )
+        let updated = UsageTimeline(points: existing.points + [point])
         try await timelines.append(
             TimelineRecord(
                 quotaID: quota.id,
                 bucketID: bucketID,
                 accountLabel: accountLabel,
-                timeline: UsageTimeline(points: existing.points + [point])
+                timeline: updated
             ),
             keepingAtMost: RefreshConstants.timelineRetention
         )
+        try await rollUpCompletedDays(
+            timeline: updated,
+            quota: quota,
+            bucketID: bucketID,
+            accountLabel: accountLabel,
+            asOf: instant
+        )
+    }
+
+    /// Writes one permanent row per completed day the timeline can now measure.
+    ///
+    /// A day is written once, when it has ended. Today's row waits until tomorrow.
+    /// Captures the plan's share for that day when a plan still carries it — on
+    /// the first roll-up after the day ends the plan has usually already dropped
+    /// past days, so planned shares are captured separately at day start when
+    /// available on the stored plan.
+    func rollUpCompletedDays(
+        timeline: UsageTimeline,
+        quota: Quota,
+        bucketID: String,
+        accountLabel: String,
+        asOf instant: Date
+    ) async throws {
+        guard let yesterdayDate = calendar.date(
+            byAdding: .day,
+            value: -1,
+            to: calendar.startOfDay(for: instant)
+        ) else { return }
+        let yesterday = LocalDate(date: yesterdayDate, calendar: calendar)
+        let periodStart = LocalDate(date: quota.period.start, calendar: calendar)
+        guard periodStart <= yesterday else { return }
+
+        let plan = try await plans.plan(quotaID: quota.id, accountLabel: accountLabel)
+        let existing = try await dailyUsage.records(
+            quotaID: quota.id,
+            bucketID: bucketID,
+            accountLabel: accountLabel
+        )
+        let plannedByDate = Dictionary(
+            uniqueKeysWithValues: existing.compactMap { record -> (LocalDate, Double)? in
+                guard let planned = record.plannedPercentage else { return nil }
+                return (record.date, planned)
+            }
+        )
+        let days = timeline.dailyUsage(
+            bucketID: bucketID,
+            from: periodStart,
+            to: yesterday,
+            reference: instant,
+            calendar: calendar
+        )
+        let records = days.map { day in
+            DailyUsageRecord(
+                quotaID: quota.id,
+                bucketID: bucketID,
+                accountLabel: accountLabel,
+                date: day.date,
+                measurement: day.measurement,
+                plannedPercentage: plannedByDate[day.date]
+                    ?? plan?.allocation(on: day.date)?.percentage
+            )
+        }
+        try await dailyUsage.finalizeDays(records)
     }
 }

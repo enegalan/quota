@@ -41,3 +41,13 @@ public func allocationPlanRepository(_ store: any QuotaStore) -> AllocationPlanR
 public func installedProviderRepository(_ store: any QuotaStore) -> InstalledProviderRepository {
     InstalledProviderRepository(store: store)
 }
+
+/// The notification-state accessor, for what has already been announced.
+public func notificationStateRepository(_ store: any QuotaStore) -> NotificationStateRepository {
+    NotificationStateRepository(store: store)
+}
+
+/// The daily-usage accessor, for permanent day rollups.
+public func dailyUsageRepository(_ store: any QuotaStore) -> DailyUsageRepository {
+    DailyUsageRepository(store: store)
+}

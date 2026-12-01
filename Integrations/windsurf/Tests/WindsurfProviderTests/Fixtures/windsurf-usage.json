@@ -1,0 +1,8 @@
+{
+  "planStart": "2026-04-01T00:00:00Z",
+  "planEnd": "2026-04-30T23:59:59Z",
+  "dailyQuotaRemainingPercent": 70,
+  "weeklyQuotaRemainingPercent": 55,
+  "dailyResetAt": 1775692800,
+  "weeklyResetAt": 1776168000
+}
