@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.14] - 2026-12-01
+
 ### Added
 
 - Claude integration reads the Claude desktop app's signed-in OAuth token when Claude Code CLI credentials are absent, so a Claude.app login is enough to connect.
