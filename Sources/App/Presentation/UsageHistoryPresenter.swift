@@ -7,6 +7,8 @@ struct UsageHistoryPresentation: Sendable, Equatable {
     /// Days with a measurement, oldest first. Empty days are omitted.
     let bars: [UsageHistoryBar]
     let averagePercentage: Double?
+    /// Whether the average includes a floor day, so it is a lower bound.
+    var averageIsLowerBound = false
     let measuredDayCount: Int
     /// Days in the period before watching started, or with no usable reading.
     let unmeasuredDayCount: Int
@@ -90,6 +92,7 @@ enum UsageHistoryPresenter {
         return UsageHistoryPresentation(
             bars: measuredBars,
             averagePercentage: average,
+            averageIsLowerBound: measuredBars.contains(where: \.isFloor),
             measuredDayCount: measuredBars.count,
             unmeasuredDayCount: all.count - measuredBars.count,
             watchingSince: watching,

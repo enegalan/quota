@@ -434,14 +434,15 @@ final class AppModel { // swiftlint:disable:this type_body_length
     /// Points a quota at another limit of the same provider.
     ///
     /// Used when the watched limit disappeared or was renamed at the provider.
-    /// Refused when another quota already watches that bucket.
+    /// Refused on the same terms as `create`: another quota on this provider
+    /// already watches that bucket, or watches the provider unbound.
     func repointQuota(_ id: UUID, toBucketID bucketID: String, period: QuotaPeriod) async {
         await perform {
             guard let existing = try await self.environment.quotas.quota(id: id) else { return }
             let taken = try await self.environment.quotas.all().contains {
                 $0.id != id
                     && $0.providerID == existing.providerID
-                    && $0.bucketID == bucketID
+                    && ($0.bucketID == nil || $0.bucketID == bucketID)
             }
             guard !taken else { return }
             let now = self.environment.now()

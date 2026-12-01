@@ -74,9 +74,35 @@ public struct NotificationStateRepository: Sendable {
     }
 
     /// Records successful deliveries and clears kinds whose condition no longer holds.
+    ///
+    /// `unverifiable` names quotas whose reading could not back a usage claim
+    /// (stale or missing). Their `limitReached` state is kept: the limit's
+    /// absence from `visible` says nothing about whether it still holds.
+    ///
+    /// The whole read-modify-write runs behind one gate, so two overlapping
+    /// evaluations cannot read the same state and overwrite each other.
     public func record(
         delivered: [NotificationEvent],
         visible: [NotificationEvent],
+        unverifiable: Set<UUID> = [],
+        at date: Date
+    ) async throws {
+        try await Self.gate.run {
+            try await recordUnserialized(
+                delivered: delivered,
+                visible: visible,
+                unverifiable: unverifiable,
+                at: date
+            )
+        }
+    }
+
+    private static let gate = SerialGate()
+
+    private func recordUnserialized(
+        delivered: [NotificationEvent],
+        visible: [NotificationEvent],
+        unverifiable: Set<UUID>,
         at date: Date
     ) async throws {
         var byQuota = await Dictionary(uniqueKeysWithValues: try all().map { ($0.quotaID, $0) })
@@ -99,6 +125,9 @@ public struct NotificationStateRepository: Sendable {
                 let key = NotificationPolicy.announcementKey(quotaID: quotaID, kind: kind)
                 guard record.announced[kind.rawValue] != nil else { continue }
                 if visibleByKey[key] == nil {
+                    if kind == .limitReached, unverifiable.contains(quotaID) {
+                        continue
+                    }
                     record = record.clearing(kind)
                 } else if let visible = visibleByKey[key],
                           record.announced[kind.rawValue]?.condition != visible.condition
@@ -110,5 +139,24 @@ public struct NotificationStateRepository: Sendable {
         }
 
         try await store.saveNotificationStates(Array(byQuota.values))
+    }
+}
+
+/// Runs async operations one at a time, in the order they were submitted.
+///
+/// An actor alone is not enough: it is reentrant across `await`, so two
+/// read-modify-writes could still interleave. Each operation waits for the one
+/// before it to finish.
+private actor SerialGate {
+    private var tail: Task<Void, Never>?
+
+    func run(_ operation: @escaping @Sendable () async throws -> Void) async throws {
+        let previous = tail
+        let task = Task {
+            await previous?.value
+            try await operation()
+        }
+        tail = Task { _ = try? await task.value }
+        try await task.value
     }
 }

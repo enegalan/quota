@@ -284,7 +284,7 @@ public struct SyncCoordinator: Sendable {
             // them would erase the baseline of the day over a change of
             // precision. Dropped before the new point is added so the timeline
             // is never briefly a mix.
-            try await timelines.prune(quotaID: quota.id, before: bucket.period.start)
+            try await closeOutPeriod(of: quota, bucketID: bucketID, accountLabel: accountLabel, until: bucket.period)
         }
         try await appendToTimeline(
             bucket,

@@ -36,6 +36,6 @@ Status:
 | ------------------ | ----------------------------------- | ----------- | --------------------------------------------- |
 | Claude Code        | https://claude.com/code             | Implemented | Claude subscription or API usage while coding |
 | OpenAI Codex CLI   | https://openai.com/codex            | Implemented | Codex plan usage and limits                   |
-| Gemini CLI         | https://gemini.google.com           | Implemented | Gemini usage for terminal development         |
+| Gemini CLI         | https://gemini.google.com           | Candidate   | Gemini usage for terminal development         |
 | GitHub Copilot CLI | https://github.com/features/copilot | Planned     | Copilot usage from terminal                   |
 | Amazon Q Developer | https://aws.amazon.com/q/developer  | Planned     | Per-user and per-team quotas                  |

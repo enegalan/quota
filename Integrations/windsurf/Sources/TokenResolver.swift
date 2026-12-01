@@ -10,8 +10,28 @@ enum TokenResolver {
         )
     }
 
+    /// The first nonempty account label any valid source carries.
+    ///
+    /// Starts with the credential that resolved, then walks the remaining
+    /// sources: a session marker without an email does not mean the editor has
+    /// no account name cached elsewhere.
     static func accountLabel(for credential: WindsurfCredential) -> String? {
-        credential.accountLabel
+        if let label = nonEmpty(credential.accountLabel) {
+            return label
+        }
+        for (_, read) in credentialSources() {
+            guard let json = try? read(), !json.isEmpty,
+                  let candidate = try? validate(json),
+                  let label = nonEmpty(candidate.accountLabel)
+            else { continue }
+            return label
+        }
+        return nil
+    }
+
+    private static func nonEmpty(_ value: String?) -> String? {
+        guard let value, !value.isEmpty else { return nil }
+        return value
     }
 
     private static func credentialSources() -> [(CredentialSource, () throws -> String?)] {

@@ -15,9 +15,10 @@ struct UsageHistoryPresenterTests {
     @Test func chartOmitsUnmeasuredDays() throws {
         let start = try LocalDate(year: 2024, month: 6, day: 1)
         let end = try LocalDate(year: 2024, month: 6, day: 3)
+        let endDay = try #require(end.date(calendar: calendar))
         let period = try QuotaPeriod(
             start: try #require(start.date(calendar: calendar)),
-            end: try #require(calendar.date(byAdding: .day, value: 1, to: try #require(end.date(calendar: calendar))))
+            end: try #require(calendar.date(byAdding: .day, value: 1, to: endDay))
         )
         let quotaID = UUID()
         let records = [
@@ -48,9 +49,10 @@ struct UsageHistoryPresenterTests {
 
     @Test func historyKeepsPlannedShareAndDetectsOveruse() throws {
         let day = try LocalDate(year: 2024, month: 6, day: 10)
+        let dayStart = try #require(day.date(calendar: calendar))
         let period = try QuotaPeriod(
-            start: try #require(day.date(calendar: calendar)),
-            end: try #require(calendar.date(byAdding: .day, value: 2, to: try #require(day.date(calendar: calendar))))
+            start: dayStart,
+            end: try #require(calendar.date(byAdding: .day, value: 2, to: dayStart))
         )
         let records = [
             DailyUsageRecord(

@@ -39,13 +39,37 @@ extension AppModel {
 
     /// Turns a kind on or off.
     func setNotificationKind(_ kind: NotificationKind, enabled: Bool) async {
-        var settings = await notificationSettings()
-        if enabled {
-            settings.enabledKinds.insert(kind)
-        } else {
-            settings.enabledKinds.remove(kind)
+        await updateNotificationSettings { settings in
+            if enabled {
+                settings.enabledKinds.insert(kind)
+            } else {
+                settings.enabledKinds.remove(kind)
+            }
         }
-        await setNotificationSettings(settings)
+    }
+
+    /// Changes the daily-share warning threshold.
+    func setDailyShareThreshold(_ threshold: Double) async {
+        await updateNotificationSettings { $0.dailyShareThreshold = threshold }
+    }
+
+    /// Applies one change to the settings read inside the serialized write.
+    ///
+    /// Read there rather than before it, so two quick edits — a toggle and a
+    /// threshold, or two toggles — each apply to what the other saved instead
+    /// of to a snapshot taken before either.
+    private func updateNotificationSettings(
+        _ change: @escaping @Sendable (inout NotificationSettings) -> Void
+    ) async {
+        await perform {
+            try await self.savePreferences {
+                let current = try await self.environment.preferences.load()
+                var settings = current.notificationSettings
+                change(&settings)
+                try await self.environment.preferences.save(current.withNotificationSettings(settings))
+            }
+        }
+        await evaluateNotifications()
     }
 
     /// Asks the system for notification permission when the user turns alerts on.
@@ -68,7 +92,9 @@ extension AppModel {
             conditions: conditions,
             settings: preferences.notificationSettings,
             alreadyAnnounced: already,
-            now: reference,
+            // The clock at decision time, not `reference`: a load can start
+            // before a quiet hour begins and reach delivery inside it.
+            now: environment.now(),
             calendar: userCalendar
         )
     }
@@ -79,24 +105,18 @@ extension AppModel {
         visible: [NotificationEvent]
     ) async {
         let pending = NotificationPolicy.events(request)
-        guard !pending.isEmpty else {
-            try? await environment.notifications.record(
-                delivered: [],
-                visible: visible,
-                at: reference
-            )
-            return
-        }
-
+        let unverifiable = NotificationPolicy.unverifiableQuotaIDs(request)
+        // Checked even with nothing to send, so Settings reflects the channel.
         let available = await environment.notificationDeliverer.isAvailable
         systemNotificationsUnavailable = !available
-        let delivered = available
+        let delivered = available && !pending.isEmpty
             ? await environment.notificationDeliverer.deliver(pending)
             : []
         try? await environment.notifications.record(
             delivered: delivered,
             visible: visible,
-            at: reference
+            unverifiable: unverifiable,
+            at: request.now
         )
     }
 

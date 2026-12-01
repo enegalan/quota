@@ -106,6 +106,14 @@ struct UsageHistorySection: View {
                     width: LayoutMetrics.usageHistoryBarWidth,
                     height: usedHeight
                 )
+            // Over plan the fill covers the track, so the day's share is drawn
+            // as a line across the fill to keep the boundary visible.
+            if bar.isOverPlan, bar.plannedPercentage != nil {
+                Rectangle()
+                    .fill(Color.primary.opacity(0.7))
+                    .frame(width: LayoutMetrics.usageHistoryBarWidth + 4, height: 1.5)
+                    .offset(y: -(plannedHeight - 0.75))
+            }
         }
         .frame(
             width: LayoutMetrics.usageHistoryColumnWidth,
@@ -139,6 +147,7 @@ struct UsageHistorySection: View {
             if let average = history.averagePercentage {
                 Caption(
                     text: """
+                    \(history.averageIsLowerBound ? "At least " : "")\
                     \(formatter.string(average)) a day · \
                     \(history.measuredDayCount) measured
                     """

@@ -51,6 +51,19 @@ public enum NotificationPolicy {
         evaluate(request, forDelivery: true)
     }
 
+    /// Quotas whose usage claims were withheld because the reading cannot back
+    /// them: out of date, or not there at all.
+    ///
+    /// A usage condition missing from `visible` for one of these is unknown,
+    /// not resolved, so what was announced about it must be kept.
+    public static func unverifiableQuotaIDs(_ request: Request) -> Set<UUID> {
+        Set(
+            request.summaries
+                .filter { $0.snapshot == nil || $0.isOutOfDate(asOf: request.now) }
+                .map(\.quota.id)
+        )
+    }
+
     /// Key under which a condition is remembered for one quota and kind.
     public static func announcementKey(quotaID: UUID, kind: NotificationKind) -> String {
         "\(quotaID.uuidString).\(kind.rawValue)"
@@ -194,7 +207,10 @@ public enum NotificationPolicy {
             quotaID: summary.quota.id,
             title: "\(name) · \(pool)",
             body: "The allowance for \(pool) is used up. It resets on \(reset.description).",
-            condition: "limit:\(bucket.id)"
+            // The period's reset instant is part of the condition, so a limit
+            // exhausted again after a reset is a new condition, while repeated
+            // readings within one period keep the same one.
+            condition: "limit:\(bucket.id):\(Int(bucket.period.end.timeIntervalSince1970))"
         )
     }
 

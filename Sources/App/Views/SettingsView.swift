@@ -217,9 +217,7 @@ struct SettingsView: View {
                 guard reload.isReady else { return }
                 notificationSettings.dailyShareThreshold = value
                 reload.noteUserEdit()
-                var settings = notificationSettings
-                settings.dailyShareThreshold = value
-                Task { await model.setNotificationSettings(settings) }
+                Task { await model.setDailyShareThreshold(value) }
             }
         )
     }

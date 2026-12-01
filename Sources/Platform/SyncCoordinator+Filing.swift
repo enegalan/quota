@@ -51,6 +51,10 @@ extension SyncCoordinator {
         // validated percentages, so it cannot be negative. Catching it here
         // would mean a plan silently not existing for a quota whose usage is
         // perfectly readable, which is the failure is most concerned with.
+        let today = LocalDate(date: instant, calendar: calendar)
+        // Read before the new plan replaces it: the stored plan is the one that
+        // was in effect when the day began.
+        let previousPlan = try await plans.plan(quotaID: quota.id, accountLabel: accountLabel)
         let plan = try engine.plan(
             quotaID: quota.id,
             policy: quota.policy,
@@ -58,9 +62,14 @@ extension SyncCoordinator {
             totalRemaining: remaining,
             asOf: instant
         )
+        let dayStartShare = try await dayStartShare(
+            for: quota,
+            bucket: bucket,
+            at: instant,
+            accountLabel: accountLabel
+        ) ?? previousPlan?.allocation(on: today)?.percentage
         try await plans.save(plan, accountLabel: accountLabel)
-        let today = LocalDate(date: instant, calendar: calendar)
-        if let share = plan.allocation(on: today)?.percentage {
+        if let share = dayStartShare ?? plan.allocation(on: today)?.percentage {
             try await dailyUsage.capturePlanned(
                 quotaID: quota.id,
                 bucketID: bucket.id,
@@ -69,6 +78,64 @@ extension SyncCoordinator {
                 plannedPercentage: share
             )
         }
+    }
+
+    /// Today's share as planned from the last reading before the day began.
+    ///
+    /// The plan just computed spreads what is left *now*, after today's usage so
+    /// far, so its share for today is smaller than the allowance the day started
+    /// with. nil when no reading from before today exists in this period.
+    private func dayStartShare(
+        for quota: Quota,
+        bucket: UsageBucket,
+        at instant: Date,
+        accountLabel: String
+    ) async throws -> Double? {
+        guard let timeline = try await timelines.timeline(
+                  quotaID: quota.id, bucketID: bucket.id, accountLabel: accountLabel
+              )?.timeline,
+              let baseline = timeline.baselinePoint(bucketID: bucket.id, onOrBefore: instant, calendar: calendar),
+              baseline.recordedAt >= bucket.period.start
+        else { return nil }
+        let dayStart = calendar.startOfDay(for: instant)
+        let remaining = max(
+            UsageConstants.percentageScale - baseline.usagePercentage,
+            UsageConstants.minimumPercentage
+        )
+        let plan = try engine.plan(
+            quotaID: quota.id,
+            policy: quota.policy,
+            period: bucket.period,
+            totalRemaining: remaining,
+            asOf: max(dayStart, bucket.period.start)
+        )
+        return plan.allocation(on: LocalDate(date: instant, calendar: calendar))?.percentage
+    }
+
+    /// Finishes the old cycle on the first reading of a new period.
+    ///
+    /// The old cycle's completed days are rolled up against the old period
+    /// while their points still exist, and only then is the timeline pruned to
+    /// the new window: pruning first would leave the last days of the cycle
+    /// with nothing to measure them.
+    func closeOutPeriod(
+        of quota: Quota,
+        bucketID: String,
+        accountLabel: String,
+        until newPeriod: QuotaPeriod
+    ) async throws {
+        if let existing = try await timelines.timeline(
+            quotaID: quota.id, bucketID: bucketID, accountLabel: accountLabel
+        )?.timeline {
+            try await rollUpCompletedDays(
+                timeline: existing,
+                quota: quota,
+                bucketID: bucketID,
+                accountLabel: accountLabel,
+                asOf: newPeriod.start
+            )
+        }
+        try await timelines.prune(quotaID: quota.id, before: newPeriod.start)
     }
 
     /// Extends a bucket's timeline with this reading.

@@ -10,10 +10,10 @@ enum UsageNormaliser {
     ) throws -> UsageResult {
         var quotas: [ProviderUsage] = []
 
-        if let daily = dailyBucket(from: json, updatedAtDay: updatedAtDay) {
+        if let daily = try dailyBucket(from: json, updatedAtDay: updatedAtDay) {
             quotas.append(daily)
         }
-        if let weekly = weeklyBucket(from: json, updatedAtDay: updatedAtDay) {
+        if let weekly = try weeklyBucket(from: json, updatedAtDay: updatedAtDay) {
             quotas.append(weekly)
         }
         if quotas.isEmpty, let prompt = promptBucket(from: json, updatedAtDay: updatedAtDay) {
@@ -29,7 +29,7 @@ enum UsageNormaliser {
     private static func dailyBucket(
         from json: [String: Any],
         updatedAtDay: String
-    ) -> ProviderUsage? {
+    ) throws -> ProviderUsage? {
         guard let utilization = utilization(
             from: json,
             remainingKeys: ["dailyQuotaRemainingPercent", "daily_quota_remaining_percent"],
@@ -40,7 +40,7 @@ enum UsageNormaliser {
             in: json,
             keys: ["dailyResetAt", "daily_reset_at", "dailyReset", "daily_reset"]
         )
-        let window = rollingWindow(endingAt: reset, duration: WindsurfConstants.dayWindow, now: Date())
+        let window = try rollingWindow(endingAt: reset, duration: WindsurfConstants.dayWindow, resetKey: "dailyResetAt")
         return makeUsage(
             bucketID: WindsurfConstants.dailyBucketID,
             displayName: WindsurfConstants.dailyDisplayName,
@@ -53,7 +53,7 @@ enum UsageNormaliser {
     private static func weeklyBucket(
         from json: [String: Any],
         updatedAtDay: String
-    ) -> ProviderUsage? {
+    ) throws -> ProviderUsage? {
         guard let utilization = utilization(
             from: json,
             remainingKeys: ["weeklyQuotaRemainingPercent", "weekly_quota_remaining_percent"],
@@ -64,7 +64,11 @@ enum UsageNormaliser {
             in: json,
             keys: ["weeklyResetAt", "weekly_reset_at", "weeklyReset", "weekly_reset"]
         )
-        let window = rollingWindow(endingAt: reset, duration: WindsurfConstants.weekWindow, now: Date())
+        let window = try rollingWindow(
+            endingAt: reset,
+            duration: WindsurfConstants.weekWindow,
+            resetKey: "weeklyResetAt"
+        )
         return makeUsage(
             bucketID: WindsurfConstants.weeklyBucketID,
             displayName: WindsurfConstants.weeklyDisplayName,
@@ -132,12 +136,19 @@ enum UsageNormaliser {
         return nil
     }
 
+    /// The window ending at the meter's reset.
+    ///
+    /// A missing or unparseable reset is a failure rather than a window ending
+    /// now: a period whose end is the reading's own instant has already ended,
+    /// and the host would refuse it as a cycle that is over.
     private static func rollingWindow(
         endingAt reset: Date?,
         duration: TimeInterval,
-        now: Date
-    ) -> (start: String, end: String) {
-        let end = reset ?? now
+        resetKey: String
+    ) throws -> (start: String, end: String) {
+        guard let end = reset else {
+            throw UsageDataError.missingField(resetKey)
+        }
         let start = end.addingTimeInterval(-duration)
         return (
             DayFormat.instantString(from: start),
