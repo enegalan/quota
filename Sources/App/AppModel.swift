@@ -241,30 +241,6 @@ final class AppModel {
         return result
     }
 
-    /// What to say about a quota that cannot be refreshed at all.
-    ///
-    /// Every branch ends by promising that the last known data is still on
-    /// screen, because that is the user's actual question when a refresh
-    /// stops happening, and an interface that says only "unable to
-    /// synchronise" leaves them guessing whether their history is gone.
-    ///
-    /// Disabled and missing are named as specific states; `notInstalled` is
-    /// not, because a provider that can be installed again is a different
-    /// situation from one that will never answer. The default covers the
-    /// states that arrive later rather than naming each one.
-    private func continuityMessage(for state: ProviderState) -> String {
-        switch state {
-        case .disabled:
-            "This integration was disabled. Last known data is still shown."
-        case .missing:
-            "This integration is no longer installed. Last known data is still shown."
-        case .notInstalled:
-            "Unable to synchronise. The integration is not installed."
-        default:
-            "Unable to synchronise. Last known data is still shown."
-        }
-    }
-
     /// Reads every quota, and reloads what the readings changed.
     ///
     /// Guarded rather than merely sequential: a user who clicks refresh twice
@@ -374,6 +350,7 @@ final class AppModel {
             // invalid is a view duplicating the domain's rules.
             let provider = try ProviderID(providerID)
             let resolved = try period ?? QuotaPeriod.month(containing: reference, calendar: userCalendar)
+            try await ensurePlannable(period: resolved, bucketID: bucketID, providerID: providerID)
             let quota = try Quota(
                 name: name,
                 providerID: provider,
@@ -444,6 +421,32 @@ final class AppModel {
                   existing.name != trimmed else { return }
             let now = self.environment.now()
             try await self.environment.quotas.save(existing.withName(trimmed, updatedAt: now))
+        }
+    }
+}
+
+extension AppModel {
+    /// What to say about a quota that cannot be refreshed at all.
+    ///
+    /// Every branch ends by promising that the last known data is still on
+    /// screen, because that is the user's actual question when a refresh
+    /// stops happening, and an interface that says only "unable to
+    /// synchronise" leaves them guessing whether their history is gone.
+    ///
+    /// Disabled and missing are named as specific states; `notInstalled` is
+    /// not, because a provider that can be installed again is a different
+    /// situation from one that will never answer. The default covers the
+    /// states that arrive later rather than naming each one.
+    private func continuityMessage(for state: ProviderState) -> String {
+        switch state {
+        case .disabled:
+            "This integration was disabled. Last known data is still shown."
+        case .missing:
+            "This integration is no longer installed. Last known data is still shown."
+        case .notInstalled:
+            "Unable to synchronise. The integration is not installed."
+        default:
+            "Unable to synchronise. Last known data is still shown."
         }
     }
 }

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Claude integration reads the Claude desktop app's signed-in OAuth token when Claude Code CLI credentials are absent, so a Claude.app login is enough to connect.
+
+### Fixed
+
+- Integrations in the usage overview popover can be reordered by dragging the whole card (not only the header), so dropping onto another integration works.
+- Reordering in the popover uses an open-hand cursor on hover and a closed-hand cursor while dragging.
+
+### Changed
+
+- Menu bar figures within one integration are separated with an en dash (`–`); `|` still separates integrations.
+- Only limits whose window lasts at least a week can be created as quotas. Shorter windows (such as Claude's 5-hour session) stay as menu-bar limits.
+- Menu bar "Show values" option "Used and remaining" is now "Used and total". Available limits show used over 100%, matching today's quota which already showed used over the day's plan.
+
 ## [1.4.13] - 2026-11-08
 
 ### Changed
@@ -15,33 +30,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- GitHub release creation no longer passes `--verify-tag`, which failed
-  because the release job does not check out the repository.
+- GitHub release creation no longer passes `--verify-tag`, which failed because the release job does not check out the repository.
 
 ## [1.4.12] - 2026-11-08
 
 ### Added
 
-- Connected integrations can show their usage in the menu bar without opening
-  the popover.
+- Connected integrations can show their usage in the menu bar without opening the popover.
 - Drag to reorder items in the usage overview popover.
 
 ### Fixed
 
-- A quota still named for a limit the provider renamed follows onto the new
-  name on refresh when that name matched the previous reading. A name the
-  user typed is left alone.
-- A packaged provider whose bytes changed without a version bump replaces the
-  installed binary on launch, so a local rebuild no longer leaves yesterday's
-  plugin answering under today's version number.
+- A quota still named for a limit the provider renamed follows onto the new name on refresh when that name matched the previous reading. A name the user typed is left alone.
+- A packaged provider whose bytes changed without a version bump replaces the installed binary on launch, so a local rebuild no longer leaves yesterday's plugin answering under today's version number.
 - Stop leaking a plugin process on every usage read.
-- Integration overview, refresh, and close behaviour follow the current menu
-  settings.
+- Integration overview, refresh, and close behaviour follow the current menu settings.
 
 ### Changed
 
-- A new quota is seeded with the integration's name, not the limit's. The
-  watched limit still shows beside it in the list and the popover.
+- A new quota is seeded with the integration's name, not the limit's. The watched limit still shows beside it in the list and the popover.
 - Cursor's plan limit is named Included Models (formerly Cursor Models).
 - Limits are off by default, so the menu bar starts with today's allowance and
   stays compact. A new Show available limits switch turns them on, and each

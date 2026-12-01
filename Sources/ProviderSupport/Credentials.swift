@@ -18,6 +18,7 @@ public struct CredentialSource: Hashable, Sendable {
     public static let keychain = CredentialSource(rawValue: "keychain")
     public static let credentialsFile = CredentialSource(rawValue: "credentialsFile")
     public static let environment = CredentialSource(rawValue: "environment")
+    public static let desktopApp = CredentialSource(rawValue: "desktopApp")
 }
 
 /// One credential, resolved: what it is, where it came from, and the token as

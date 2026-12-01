@@ -11,15 +11,18 @@ import PluginKit
 extension AppModel {
     func providerDetail(for listing: ProviderListing) async -> ProviderDetail {
         let record = try? await environment.providers.provider(ProviderID(listing.id))
-        let pools = await pools(reading: listing.id)
+        let buckets = await latestBuckets(reading: listing.id)
+        let pools = poolRows(from: buckets)
+        let plannable = poolRows(from: buckets, plannableOnly: true)
         // A quota that names no limit closes the provider. It matches none of
         // the pools, so counting watched pools would still recommend another
-        // quota the repository will refuse.
+        // quota the repository will refuse. Short session limits are shown in
+        // the pool list but do not count toward quota advice.
         let limitAdvice = hasUnboundQuota(forProviderID: listing.id)
             ? nil
             : LimitAdvice.caption(
-                total: pools.count,
-                taken: pools.filter { isWatched(providerID: listing.id, bucketID: $0.id) }.count
+                total: plannable.count,
+                taken: plannable.filter { isWatched(providerID: listing.id, bucketID: $0.id) }.count
             )
         return await ProviderDetail(
             listing: listing,
@@ -34,19 +37,10 @@ extension AppModel {
         )
     }
 
-    /// The limits a provider meters, as its most recent reading described them.
-    ///
-    /// From the stored reading rather than a fresh one: a page about a provider
-    /// that asks the provider for its numbers turns a click into a request, and
-    /// shows figures that may disagree with the ones beside it.
-    private func pools(reading providerID: String) async -> [ProviderPool] {
-        let ids = Set(quotas(reading: providerID))
-        let records = await storedSnapshots()
-        let latest = records
-            .filter { ids.contains($0.quotaID) }
-            .max { $0.snapshot.updatedAt < $1.snapshot.updatedAt }?
-            .snapshot
-        return (latest?.buckets ?? []).map { bucket in
+    /// Maps buckets from one reading into provider-page rows.
+    private func poolRows(from buckets: [UsageBucket], plannableOnly: Bool = false) -> [ProviderPool] {
+        let source = plannableOnly ? buckets.filter(\.isPlannable) : buckets
+        return source.map { bucket in
             ProviderPool(
                 id: bucket.id,
                 name: bucket.displayName,
@@ -56,6 +50,16 @@ extension AppModel {
                 )
             )
         }
+    }
+
+    /// The buckets on the newest stored reading for this provider's quotas.
+    private func latestBuckets(reading providerID: String) async -> [UsageBucket] {
+        let ids = Set(quotas(reading: providerID))
+        let records = await storedSnapshots()
+        return records
+            .filter { ids.contains($0.quotaID) }
+            .max { $0.snapshot.updatedAt < $1.snapshot.updatedAt }?
+            .snapshot.buckets ?? []
     }
 
     /// The quotas that read from one provider.

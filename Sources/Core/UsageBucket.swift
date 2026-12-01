@@ -12,8 +12,8 @@ import Foundation
 /// clock. Some do not: a short session allowance and a weekly one reset at
 /// different instants, and pacing a short limit over a week — or refusing to
 /// serve it hours in — is not a rounding difference, it is the wrong number.
-/// One period per bucket is what lets those be two quotas rather than one
-/// compromise.
+/// One period per bucket keeps those windows distinct: only periods long
+/// enough to plan become quotas; shorter ones stay as limits.
 public struct UsageBucket: Sendable, Hashable, Codable, Identifiable {
     public let id: String
     public let displayName: String
@@ -27,6 +27,14 @@ public struct UsageBucket: Sendable, Hashable, Codable, Identifiable {
     /// cannot be paced against, and guessing one would produce a plan against
     /// days the limit does not cover.
     public let period: QuotaPeriod
+
+    /// Whether this limit can be the basis of a quota.
+    ///
+    /// Short windows (session allowances and similar) are still shown as
+    /// limits; they are not offered when creating a quota.
+    public var isPlannable: Bool {
+        period.isPlannable
+    }
 
     /// A human description of the limit, such as "$20 included". Informational
     /// only: it is never parsed and never used in arithmetic, because a

@@ -178,7 +178,9 @@ struct MenuBarLabel: View {
             labels.append("\(limit.menuBarLabel) \(values(used: nil, remaining: nil))")
         }
         let daily = provider.presentation.map { dailyLines(for: $0) } ?? []
-        return (daily + labels).joined(separator: "  ")
+        // En dash between figures of one integration; "|" already separates
+        // integrations from each other.
+        return (daily + labels).joined(separator: " – ")
     }
 
     /// Today's allowance for every quota of this integration the user chose.
@@ -206,13 +208,25 @@ struct MenuBarLabel: View {
         }
         let named = ordered.count > 1 || ordered.first?.id != presentation.id
         return ordered.map { quota in
-            let allowance = quota.summary.todayAllowance
+            let figures = dailyValues(for: quota.summary.todayAllowance)
+            guard named else { return "Today \(figures)" }
+            return "Today \(quota.dailyMenuTitle(among: siblings)) \(figures)"
+        }
+    }
+
+    /// Today's spend against the day's plan — not against what remains.
+    ///
+    /// Used and total shows spend over the day's plan (`suggested`). Used
+    /// only and remaining only show one side; remaining is plan minus spend.
+    private func dailyValues(for allowance: TodayAllowance?) -> String {
+        switch options.valueMode {
+        case .both:
+            return Self.figures(for: allowance, formatter: formatter)
+        case .used, .remaining:
             let remaining = allowance.flatMap { value in
                 value.usedToday.map { max(0, value.suggested - $0) }
             }
-            let figures = values(used: allowance?.usedToday, remaining: remaining)
-            guard named else { return "Today \(figures)" }
-            return "Today \(quota.dailyMenuTitle(among: siblings)) \(figures)"
+            return values(used: allowance?.usedToday, remaining: remaining)
         }
     }
 
@@ -268,14 +282,17 @@ struct MenuBarLabel: View {
         }
     }
 
-    /// Used, remaining, or both. A figure that was not read is a dash, not zero.
+    /// Used, remaining, or used over the period total (100%).
+    ///
+    /// A figure that was not read is a dash, not zero. Used and total keeps
+    /// the period ceiling even when used is unknown, matching today's plan.
     private func values(used: Double?, remaining: Double?) -> String {
         let usedText = used.map { formatter.preciseString($0) } ?? PercentageFormatter.unknown
         let remainingText = remaining.map { formatter.preciseString($0) } ?? PercentageFormatter.unknown
         switch options.valueMode {
         case .used: return usedText
         case .remaining: return remainingText
-        case .both: return "\(usedText) / \(remainingText)"
+        case .both: return "\(usedText) / \(formatter.preciseString(100))"
         }
     }
 

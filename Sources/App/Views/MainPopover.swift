@@ -19,6 +19,12 @@ struct MainPopover: View {
     @State private var draftItemOrder: [String: [String]] = [:]
     @State private var draftIntegrationOrder: [String]?
     @State private var rowFrames: [String: CGRect] = [:]
+    /// How many reorderable regions currently contain the pointer.
+    ///
+    /// Nested rows and integration headers each report hover; counting stops a
+    /// child leaving from forcing the arrow while the pointer is still on the
+    /// parent card.
+    @State private var reorderHoverCount = 0
     private let formatter = PercentageFormatter()
 
     var body: some View {
@@ -110,70 +116,93 @@ struct MainPopover: View {
             > LayoutMetrics.popoverScrollRowThreshold
     }
 
-    /// One integration's limits and quotas, with drag handles for reordering.
+    /// One integration's limits and quotas.
+    ///
+    /// The whole card is the integration reorder target: dropping onto another
+    /// card's body must count, not only its thin header. Rows inside keep a
+    /// higher-priority gesture so limits and quotas still reorder on their own.
     private func integrationCard( // swiftlint:disable:this function_body_length
         _ group: PopoverIntegrationGroup
     ) -> some View {
         let rows = items(for: group)
-        return VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
-            reorderable(HStack(spacing: LayoutMetrics.rowSpacing) {
-                ProviderMark(providerID: group.integrationID, size: 20)
-                Text(model.sections.all.first { $0.id == group.integrationID }?.displayName ?? group.integrationID)
-                    .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
-                Spacer()
-                Caption(text: group.accountLabel ?? QuotaPresentation.disconnectedAccountCaption)
-                    .lineLimit(1)
-            }, id: group.orderKey, ids: groups.map(\.orderKey), scope: nil)
-
-            if rows.isEmpty {
-                Caption(text: "No usage reading available.")
-            }
-            ForEach(rows) { item in
-                let ids = rows.map(\.id)
-                reorderable(VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
-                    switch item {
-                    case .bucket(let bucket):
-                        bucketRow(bucket)
-                        ForEach(group.quotas(for: bucket.id)) { presentation in
-                            quotaDetails(presentation, in: group)
-                        }
-                    case .quota(let presentation):
-                        quotaDetails(presentation, in: group)
-                    }
-                }, id: item.id, ids: ids, scope: group.orderKey)
-            }
-            if let latest = group.latestPresentation {
-                Caption(
-                    text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
-                    isWarning: latest.syncIsWarning(asOf: model.reference)
-                )
-            } else if let provider = group.unplanned {
-                if provider.failed {
-                    Caption(
-                        text: provider
-                            .snapshot == nil ? "Unable to refresh usage." :
-                            "Refresh failed. Showing the last available reading.",
-                        isWarning: true
+        return reorderable(
+            VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
+                // Hover is attached here: SwiftUI delivers it to the leaf under
+                // the pointer, so the card-level handler alone never sees the
+                // header and the open-hand cursor only appeared once a drag began.
+                HStack(spacing: LayoutMetrics.rowSpacing) {
+                    ProviderMark(providerID: group.integrationID, size: 20)
+                    Text(
+                        model.sections.all.first { $0.id == group.integrationID }?.displayName
+                            ?? group.integrationID
                     )
-                } else if let snapshot = provider.snapshot {
-                    Caption(
-                        text: "Updated \(RelativeTime(calendar: model.userCalendar).describe(since: snapshot.updatedAt, now: model.reference))."
+                    .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
+                    Spacer()
+                    Caption(text: group.accountLabel ?? QuotaPresentation.disconnectedAccountCaption)
+                        .lineLimit(1)
+                }
+                .contentShape(Rectangle())
+                .onHover(perform: updateReorderHover)
+
+                if rows.isEmpty {
+                    Caption(text: "No usage reading available.")
+                }
+                ForEach(rows) { item in
+                    let ids = rows.map(\.id)
+                    reorderable(
+                        VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+                            switch item {
+                            case .bucket(let bucket):
+                                bucketRow(bucket)
+                                ForEach(group.quotas(for: bucket.id)) { presentation in
+                                    quotaDetails(presentation, in: group, nestedUnderLimit: true)
+                                }
+                            case .quota(let presentation):
+                                quotaDetails(presentation, in: group, nestedUnderLimit: false)
+                            }
+                        },
+                        id: item.id,
+                        ids: ids,
+                        scope: group.orderKey,
+                        prioritised: true
                     )
                 }
+                if let latest = group.latestPresentation {
+                    Caption(
+                        text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
+                        isWarning: latest.syncIsWarning(asOf: model.reference)
+                    )
+                } else if let provider = group.unplanned {
+                    if provider.failed {
+                        Caption(
+                            text: provider
+                                .snapshot == nil ? "Unable to refresh usage." :
+                                "Refresh failed. Showing the last available reading.",
+                            isWarning: true
+                        )
+                    } else if let snapshot = provider.snapshot {
+                        Caption(
+                            text: "Updated \(RelativeTime(calendar: model.userCalendar).describe(since: snapshot.updatedAt, now: model.reference))."
+                        )
+                    }
+                }
             }
-        }
-        .padding(LayoutMetrics.inset)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor))
-        .clipShape(RoundedRectangle(cornerRadius: LayoutMetrics.cardRadius))
+            .padding(LayoutMetrics.inset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(nsColor: .controlBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: LayoutMetrics.cardRadius)),
+            id: group.orderKey,
+            ids: groups.map(\.orderKey),
+            scope: nil
+        )
     }
 
-    /// A limit's name, bar, and reset caption.
+    /// A period limit's name, bar, and reset caption.
     private func bucketRow(_ bucket: UsageBucket) -> some View {
         VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
             HStack(alignment: .firstTextBaseline) {
                 Text(bucket.displayName)
-                    .font(.system(size: LayoutMetrics.footnoteSize, weight: .medium))
+                    .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
                 Spacer(minLength: LayoutMetrics.rowSpacing)
                 Text("\(formatter.string(bucket.usagePercentage)) used")
                     .font(.system(size: LayoutMetrics.footnoteSize, weight: .semibold))
@@ -200,13 +229,19 @@ struct MainPopover: View {
         .padding(.vertical, LayoutMetrics.lineSpacing)
     }
 
-    /// One quota under its limit, with today's plan and a pin control.
-    private func quotaDetails(_ presentation: QuotaPresentation, in group: PopoverIntegrationGroup) -> some View {
+    /// One day's plan for a quota, nested under its limit when that limit is known.
+    private func quotaDetails(
+        _ presentation: QuotaPresentation,
+        in group: PopoverIntegrationGroup,
+        nestedUnderLimit: Bool
+    ) -> some View {
         VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
+            SectionTitle("Today")
             HStack(alignment: .firstTextBaseline) {
-                Text("Quota: \(presentation.summary.quota.name)")
+                Text(presentation.summary.quota.name)
                     .font(.system(size: LayoutMetrics.footnoteSize, weight: .medium))
-                if !isPinned(presentation) {
+                    .foregroundStyle(.secondary)
+                if !isShownInMenuBar(presentation) {
                     Button("Show") {
                         Task { await model.showInMenuBar(presentation) }
                     }
@@ -221,7 +256,8 @@ struct MainPopover: View {
                 }
             }
             todayAllowance(presentation)
-            if let bucketID = presentation.summary.quota.bucketID ?? presentation.summary.snapshot?.primaryBucket?.id,
+            if !nestedUnderLimit,
+               let bucketID = presentation.summary.quota.bucketID ?? presentation.summary.snapshot?.primaryBucket?.id,
                let bucket = group.snapshot?.buckets.first(where: { $0.id == bucketID })
             {
                 Caption(text: "Limit: \(bucket.displayName)")
@@ -230,13 +266,22 @@ struct MainPopover: View {
                 Caption(text: "This quota's limit is unavailable.", isWarning: true)
             }
         }
-        .padding(.vertical, LayoutMetrics.lineSpacing)
+        .padding(.vertical, LayoutMetrics.unit)
+        .padding(.horizontal, LayoutMetrics.rowSpacing)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: LayoutMetrics.cornerRadius)
+                .fill(Color.primary.opacity(LayoutMetrics.barTrackOpacity))
+        )
     }
 
-    /// The quota the menu bar item currently speaks for.
-    private func isPinned(_ presentation: QuotaPresentation) -> Bool {
-        presentation.id == (model.menuBarQuotaID ?? model.primaryPresentation?.id)
+    /// Whether Show would leave the menu bar speaking for the same quota.
+    ///
+    /// Compared to `primaryPresentation`, not only the stored pin: with no pin
+    /// yet the first quota is already what the item draws, and offering Show
+    /// on it is a button that writes an id and changes nothing on screen.
+    private func isShownInMenuBar(_ presentation: QuotaPresentation) -> Bool {
+        presentation.id == model.primaryPresentation?.id
     }
 
     /// Used over today's plan, for the trailing figure on a quota row.
@@ -264,14 +309,23 @@ struct MainPopover: View {
     }
 
     /// Drag and move-up/down for one row in a shared order list.
+    ///
+    /// - Parameter prioritised: when true, the gesture beats a parent reorder
+    ///   (item rows inside an integration card).
     private func reorderable(
-        _ content: some View, id: String, ids: [String], scope: String?
+        _ content: some View,
+        id: String,
+        ids: [String],
+        scope: String?,
+        prioritised: Bool = false
     ) -> some View {
         let index = ids.firstIndex(of: id) ?? 0
         let frameID = PopoverReorder.frameID(id: id, scope: scope)
+        let gesture = reorderGesture(id: id, ids: ids, scope: scope)
+        let isDragging = draggedItem?.id == id && draggedItem?.scope == scope
         return content
             .contentShape(Rectangle())
-            .opacity(draggedItem?.id == id && draggedItem?.scope == scope ? 0.55 : 1)
+            .opacity(isDragging ? 0.55 : 1)
             .background {
                 GeometryReader { geometry in
                     Color.clear.preference(
@@ -299,7 +353,23 @@ struct MainPopover: View {
                     commitMove(id, to: ids[index + 1], ids: ids, scope: scope)
                 }
             }
-            .gesture(reorderGesture(id: id, ids: ids, scope: scope))
+            .onHover(perform: updateReorderHover)
+            .modifier(PopoverReorderGesture(gesture: gesture, prioritised: prioritised))
+    }
+
+    /// Open-hand while the pointer rests on something that can be reordered.
+    private func updateReorderHover(_ hovering: Bool) {
+        if hovering {
+            reorderHoverCount += 1
+        } else {
+            reorderHoverCount = max(0, reorderHoverCount - 1)
+        }
+        guard draggedItem == nil else { return }
+        if reorderHoverCount > 0 {
+            NSCursor.openHand.set()
+        } else {
+            NSCursor.arrow.set()
+        }
     }
 
     /// Long-press then drag so a ScrollView can still scroll on a short flick.
@@ -309,19 +379,32 @@ struct MainPopover: View {
                 before: DragGesture(minimumDistance: 1, coordinateSpace: .named(PopoverReorder.space))
             )
             .onChanged { value in
-                guard case .second(true, let drag?) = value else { return }
-                if draggedItem == nil {
-                    draggedItem = PopoverDrag(id: id, scope: scope)
+                switch value {
+                case .first(true):
+                    // Long-press recognized: show the grab before the drag moves.
+                    NSCursor.closedHand.set()
+                case .second(true, let drag?):
+                    if draggedItem == nil {
+                        draggedItem = PopoverDrag(id: id, scope: scope)
+                        NSCursor.closedHand.set()
+                    }
+                    guard draggedItem?.id == id, draggedItem?.scope == scope else { return }
+                    let order = liveOrder(ids: ids, scope: scope)
+                    guard let target = hitTarget(at: drag.location, dragging: id, scope: scope, ids: order),
+                          target != id
+                    else { return }
+                    draftMove(id, to: target, ids: order, scope: scope)
+                default:
+                    break
                 }
-                guard draggedItem?.id == id, draggedItem?.scope == scope else { return }
-                let order = liveOrder(ids: ids, scope: scope)
-                guard let target = hitTarget(at: drag.location, dragging: id, scope: scope, ids: order),
-                      target != id
-                else { return }
-                draftMove(id, to: target, ids: order, scope: scope)
             }
             .onEnded { _ in
-                guard draggedItem?.id == id, draggedItem?.scope == scope else { return }
+                guard draggedItem?.id == id, draggedItem?.scope == scope else {
+                    if draggedItem == nil {
+                        NSCursor.arrow.set()
+                    }
+                    return
+                }
                 commitDraft()
             }
     }
@@ -396,6 +479,11 @@ struct MainPopover: View {
         draggedItem = nil
         draftIntegrationOrder = nil
         draftItemOrder = [:]
+        if reorderHoverCount > 0 {
+            NSCursor.openHand.set()
+        } else {
+            NSCursor.arrow.set()
+        }
         guard integrationOrder != nil || !itemOrder.isEmpty else { return }
         model.updateMenuBarPreferences { preferences in
             if let integrationOrder {
@@ -447,6 +535,20 @@ struct MainPopover: View {
 private struct PopoverDrag {
     let id: String
     let scope: String?
+}
+
+/// Applies a reorder gesture, optionally above a parent card's gesture.
+private struct PopoverReorderGesture<G: Gesture>: ViewModifier {
+    let gesture: G
+    let prioritised: Bool
+
+    func body(content: Content) -> some View {
+        if prioritised {
+            content.highPriorityGesture(gesture)
+        } else {
+            content.gesture(gesture)
+        }
+    }
 }
 
 /// Local reorder hit-testing for the menu-bar popover.

@@ -187,7 +187,7 @@ struct SettingsView: View {
             }
             HStack(alignment: .firstTextBaseline) {
                 Picker("Show values", selection: menuBarBinding(\.valueMode)) {
-                    Text("Used and remaining").tag(MenuBarPreferences.ValueMode.both)
+                    Text("Used and total").tag(MenuBarPreferences.ValueMode.both)
                     Text("Used only").tag(MenuBarPreferences.ValueMode.used)
                     Text("Remaining only").tag(MenuBarPreferences.ValueMode.remaining)
                 }
@@ -231,9 +231,10 @@ struct SettingsView: View {
     """
 
     private static let valuesExplanation = """
-    The figures drawn beside each limit. Used and remaining shows both; \
-    used only and remaining only show one of them. A figure that has not \
-    been read yet is a dash.
+    The figures drawn for each limit and today's quota. Used and total shows \
+    spend over the period (100%) for limits, and spend over the day's plan \
+    for today's quota. Used only and remaining only show one figure. A \
+    figure that has not been read yet is a dash.
     """
 
     /// A binding that writes one menu-bar preference through the model.

@@ -2,6 +2,35 @@ import Core
 import Foundation
 import Platform
 
+/// The result of asking a provider which limits can become quotas.
+///
+/// A failed read is not the same as a successful read that found only short
+/// session windows: the creation flow has to explain them differently, and
+/// Create must stay off until the outcome is known.
+enum ProviderBucketDiscovery: Equatable, Sendable {
+    /// The provider could not be read (missing account, fetch failure, …).
+    case failed
+    /// A reading arrived; `plannable` may be empty when every limit is too short.
+    case succeeded(plannable: [UsageBucket])
+}
+
+/// Why a quota could not be created against the limit that was chosen.
+///
+/// Not a `QuotaDomainError`: the chosen limit was well formed when it was
+/// offered; the provider simply no longer reports it, so the fix is to read
+/// the provider again, not to pick a longer window.
+enum QuotaCreationError: Error, Equatable, Sendable, LocalizedError {
+    /// The provider's fresh reading carries no limit with this identifier.
+    case bucketNoLongerReported(bucketID: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .bucketNoLongerReported(let bucketID):
+            "The provider no longer reports the limit \(bucketID). Its limits have changed; choose the provider again to see the current ones."
+        }
+    }
+}
+
 /// The limits a provider meters, and which of them are already spoken for.
 ///
 /// Its own file because this is the one reading the app takes before a quota
@@ -9,35 +38,24 @@ import Platform
 /// and it is the only place the interface is told that two limits on one provider
 /// may each have a quota of their own.
 extension AppModel {
-    /// The limits a connected provider meters, each with the window it resets
-    /// over.
-    ///
-    /// Empty when the provider cannot be read, which is not the same as metering
-    /// nothing: the creation flow falls back to the provider's primary limit and
-    /// says nothing about which, rather than a picker with an empty list in it
-    /// looking like an answer.
-    ///
-    /// Asked for before the quota exists, so this is the only reading a provider
-    /// gets that is not filed against a quota. The snapshot it produces is thrown
-    /// away rather than stored, because storing a reading against no quota would
-    /// put a figure on disk that no panel explains and the next refresh cannot
-    /// attribute.
-    func buckets(forProviderID providerID: String) async -> [UsageBucket] {
-        do {
-            let provider = try ProviderID(providerID)
-            guard let account = try await environment.providers.provider(provider)?
-                .authenticatedAccountLabel
-            else { return [] }
-            let outcome = await environment.fetcher.fetchUsage(
-                providerID: provider,
-                accountLabel: account,
-                localDate: LocalDate(date: reference, calendar: userCalendar)
-            )
-            guard case .success(let snapshot) = outcome.result else { return [] }
-            return snapshot.buckets
-        } catch {
-            return []
+    /// Asks the provider which limits it meters, distinguishing failure from
+    /// a successful reading with nothing long enough to plan.
+    func discoverBuckets(forProviderID providerID: String) async -> ProviderBucketDiscovery {
+        guard let snapshot = await fetchSnapshot(forProviderID: providerID) else {
+            return .failed
         }
+        return .succeeded(plannable: snapshot.buckets.filter(\.isPlannable))
+    }
+
+    /// The plannable limits a connected provider meters.
+    ///
+    /// Empty when the provider cannot be read *or* when every limit is shorter
+    /// than a week. Prefer `discoverBuckets` when those outcomes must differ.
+    func buckets(forProviderID providerID: String) async -> [UsageBucket] {
+        if case .succeeded(let plannable) = await discoverBuckets(forProviderID: providerID) {
+            return plannable
+        }
+        return []
     }
 
     /// Whether a provider already has a quota that was not tied to a named pool.
@@ -73,5 +91,96 @@ extension AppModel {
     /// reading the provider.
     func isWatched(providerID: String, bucketID: String) -> Bool {
         isWatched(providerID: providerID, bucketID: .some(bucketID))
+    }
+
+    /// Refuses a quota whose period or watched limit is too short to plan.
+    ///
+    /// A named limit must itself be plannable: a month-long fallback period
+    /// must not smuggle a five-hour window into a quota. An unbound quota
+    /// watches the provider's primary, so that primary must also be long
+    /// enough to plan.
+    func ensurePlannable(period: QuotaPeriod, bucketID: String?, providerID: String) async throws {
+        guard period.isPlannable else {
+            throw QuotaDomainError.periodTooShort
+        }
+        if let bucketID {
+            try await ensurePlannableBucket(id: bucketID, providerID: providerID)
+        } else {
+            try await ensurePlannableUnboundQuota(providerID: providerID)
+        }
+    }
+
+    /// Refuses a named limit that is shorter than a week.
+    ///
+    /// On a successful reading, the bucket is checked in the unfiltered snapshot
+    /// so a known short limit (five_hour) is rejected even when no plannable
+    /// limits remain. A failed reading falls back to the newest stored snapshot;
+    /// if that too is missing, the call does not invent a refusal.
+    func ensurePlannableBucket(id bucketID: String, providerID: String) async throws {
+        if let snapshot = await fetchSnapshot(forProviderID: providerID) {
+            guard let bucket = snapshot.buckets.first(where: { $0.id == bucketID }) else {
+                throw QuotaCreationError.bucketNoLongerReported(bucketID: bucketID)
+            }
+            guard bucket.isPlannable else {
+                throw QuotaDomainError.periodTooShort
+            }
+            return
+        }
+        if let stored = await storedBucket(id: bucketID, providerID: providerID),
+           !stored.isPlannable
+        {
+            throw QuotaDomainError.periodTooShort
+        }
+    }
+
+    /// Refuses creating an unbound quota whose primary limit is too short to plan.
+    func ensurePlannableUnboundQuota(providerID: String) async throws {
+        guard let snapshot = await fetchSnapshot(forProviderID: providerID) else {
+            return
+        }
+        if !snapshot.buckets.contains(where: \.isPlannable) {
+            throw QuotaDomainError.periodTooShort
+        }
+        if let primary = snapshot.primaryBucket, !primary.isPlannable {
+            throw QuotaDomainError.periodTooShort
+        }
+    }
+
+    /// A fresh usage snapshot for the provider, or nil when it cannot be read.
+    private func fetchSnapshot(forProviderID providerID: String) async -> UsageSnapshot? {
+        do {
+            let provider = try ProviderID(providerID)
+            guard let account = try await environment.providers.provider(provider)?
+                .authenticatedAccountLabel
+            else { return nil }
+            let outcome = await environment.fetcher.fetchUsage(
+                providerID: provider,
+                accountLabel: account,
+                localDate: LocalDate(date: reference, calendar: userCalendar)
+            )
+            guard case .success(let snapshot) = outcome.result else { return nil }
+            return snapshot
+        } catch {
+            return nil
+        }
+    }
+
+    /// The named bucket on the newest stored reading for this provider, if any.
+    private func storedBucket(id bucketID: String, providerID: String) async -> UsageBucket? {
+        let quotaIDs = Set(
+            presentations
+                .filter { $0.summary.quota.providerID.rawValue == providerID }
+                .map(\.id)
+        )
+        guard !quotaIDs.isEmpty else { return nil }
+        do {
+            let records = try await environment.snapshots.all()
+            return records
+                .filter { quotaIDs.contains($0.quotaID) }
+                .max { $0.snapshot.updatedAt < $1.snapshot.updatedAt }?
+                .snapshot.bucket(id: bucketID)
+        } catch {
+            return nil
+        }
     }
 }

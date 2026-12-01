@@ -204,32 +204,28 @@ struct ProviderDetailTests {
         #expect(detail.pools.count == 2)
     }
 
-    @Test("The page recommends a quota for each limit still without one")
-    func severalLimitsRecommendAQuotaEach() async throws {
+    @Test("A short session limit is listed but not recommended as a quota")
+    func shortLimitExcludedFromQuotaAdvice() async throws {
         let (model, _) = try await ProviderDetailFixture.model()
         let detail = await model.providerDetail(for: ProviderDetailFixture.listing())
 
-        // The page is where a user goes to find out what a provider meters, so
-        // it has to say that the second limit is not covered by the first quota.
-        #expect(
-            detail.limitAdvice
-                == "1 of 2 limits still need a quota. Create one per limit you want to track."
-        )
+        // five_hour stays on the page as a limit; only week is plannable and it
+        // already has a quota, so there is nothing left to recommend creating.
+        #expect(detail.pools.map(\.id).contains("five_hour"))
+        #expect(detail.limitAdvice == nil)
     }
 
-    @Test("The page stops recommending once every limit has a quota")
-    func everyLimitCoveredDropsTheRecommendation() async throws {
+    @Test("Creating a quota on a short session limit is refused")
+    func shortLimitCannotBecomeAQuota() async throws {
         let (model, _) = try await ProviderDetailFixture.model()
-        _ = await model.createQuota(
+        let created = await model.createQuota(
             named: "Five hours",
             providerID: ProviderDetailFixture.providerID,
             bucketID: "five_hour",
             period: nil,
             policy: .even
         )
-        let detail = await model.providerDetail(for: ProviderDetailFixture.listing())
-
-        #expect(detail.limitAdvice == "Every limit this provider meters already has a quota.")
+        #expect(!created)
     }
 
     @Test("An unbound quota draws no advice about the limits it did not name")

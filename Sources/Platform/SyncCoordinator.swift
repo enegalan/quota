@@ -323,6 +323,12 @@ public struct SyncCoordinator: Sendable {
             next = next.withName(alignedName, updatedAt: date)
         }
         if periodChanged {
+            // An unbound quota watches the provider's primary. Adopting a short
+            // primary period would leave it unplannable; named buckets keep
+            // updating their own windows as before.
+            if quota.bucketID == nil, !bucket.period.isPlannable {
+                return alignedName == nil ? next.withUpdatedAt(date) : next
+            }
             return next.withPeriod(bucket.period, updatedAt: date)
         }
         return alignedName == nil ? next.withUpdatedAt(date) : next

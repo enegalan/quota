@@ -268,15 +268,23 @@ struct QuotaCreationTests {
         #expect(model.isWatched(providerID: QuotaCreationFixture.providerID, bucketID: "models"))
     }
 
-    @Test("One taken limit is explained, and an empty read is not")
+    @Test("One taken limit is explained, and nothing plannable is explained")
     func takenLimitIsExplained() {
         let caption = "Every limit this provider meters already has a quota."
         #expect(
             QuotaCreationFlow.takenBucketsCaption(bucketIDs: ["models"], takenIDs: ["models"]) == caption
         )
-        // An empty read is not every limit being taken, and a missing selection
-        // is not consulted: the rule looks only at the loaded ids.
-        #expect(QuotaCreationFlow.takenBucketsCaption(bucketIDs: [], takenIDs: []) == nil)
+        #expect(
+            QuotaCreationFlow.takenBucketsCaption(bucketIDs: [], takenIDs: [])
+                == "None of this provider's limits last long enough to plan as a quota."
+        )
+        // Before a read finishes, or after a failed read, there is nothing to explain.
+        #expect(
+            QuotaCreationFlow.creationCaption(discovery: .pending, takenIDs: []) == nil
+        )
+        #expect(
+            QuotaCreationFlow.creationCaption(discovery: .failed, takenIDs: []) == nil
+        )
         #expect(QuotaCreationFlow.takenBucketsCaption(bucketIDs: ["models"], takenIDs: []) == nil)
         // More than one limit already says this under the picker.
         #expect(
