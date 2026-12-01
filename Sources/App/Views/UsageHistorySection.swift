@@ -181,7 +181,7 @@ struct UsageHistorySection: View {
     }
 
     private func figures(for bar: UsageHistoryPresentation.UsageHistoryBar) -> String {
-        let used = formatter.string(bar.used)
+        let used = (bar.isFloor ? "At least " : "") + formatter.string(bar.used)
         if let planned = bar.plannedPercentage {
             return "\(used) / \(formatter.string(planned))"
         }

@@ -149,7 +149,12 @@ public enum NotificationPolicy {
         }
 
         if settings.enabledKinds.contains(.dailyShareNearlySpent),
-           let day = dayEvent(summary: summary, name: name, threshold: settings.dailyShareThreshold)
+           let day = dayEvent(
+               summary: summary,
+               name: name,
+               threshold: settings.dailyShareThreshold,
+               today: LocalDate(date: now, calendar: calendar)
+           )
         {
             events.append(day)
         }
@@ -217,9 +222,13 @@ public enum NotificationPolicy {
     private static func dayEvent(
         summary: QuotaSummary,
         name: String,
-        threshold: Double
+        threshold: Double,
+        today: LocalDate
     ) -> NotificationEvent? {
+        // An allowance built for another day — the load began before midnight
+        // and the decision came after — is not a claim about today.
         guard let allowance = summary.todayAllowance,
+              allowance.date == today,
               allowance.suggested > UsageConstants.minimumPercentage,
               let remaining = allowance.remainingAfterToday,
               allowance.usedToday != nil else { return nil }

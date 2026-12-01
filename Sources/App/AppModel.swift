@@ -30,6 +30,9 @@ final class AppModel { // swiftlint:disable:this type_body_length
     /// `AppModel+Preferences`, and a private property is invisible to that file.
     @ObservationIgnored var menuBarSaveTask: Task<Void, Never>?
     @ObservationIgnored var menuBarSaveToken: UUID?
+    /// The notification evaluation in flight. Not private: it is chained in
+    /// `AppModel+Notifications`.
+    @ObservationIgnored var notificationEvaluationTask: Task<Void, Never>?
 
     /// The packaged providers split into available, installed, and connected.
     private(set) var sections = ProviderSections(available: [], installed: [], connected: [])

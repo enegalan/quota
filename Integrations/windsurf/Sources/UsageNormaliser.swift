@@ -9,12 +9,21 @@ enum UsageNormaliser {
         updatedAtDay: String
     ) throws -> UsageResult {
         var quotas: [ProviderUsage] = []
-
-        if let daily = try dailyBucket(from: json, updatedAtDay: updatedAtDay) {
-            quotas.append(daily)
+        // Each meter stands alone: a daily bucket without a reset does not make
+        // the weekly one unreadable. A meter that failed is left out; when every
+        // meter failed, the first failure is what is reported.
+        var firstFailure: Error?
+        for build in [dailyBucket, weeklyBucket] {
+            do {
+                if let usage = try build(json, updatedAtDay) {
+                    quotas.append(usage)
+                }
+            } catch {
+                firstFailure = firstFailure ?? error
+            }
         }
-        if let weekly = try weeklyBucket(from: json, updatedAtDay: updatedAtDay) {
-            quotas.append(weekly)
+        if quotas.isEmpty, let firstFailure {
+            throw firstFailure
         }
         if quotas.isEmpty, let prompt = promptBucket(from: json, updatedAtDay: updatedAtDay) {
             quotas.append(prompt)

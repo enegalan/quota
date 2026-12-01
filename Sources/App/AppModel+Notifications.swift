@@ -7,7 +7,22 @@ extension AppModel {
     ///
     /// Updates the in-app channel always. Delivers through the system channel
     /// only when the master switch is on and the channel is available.
+    ///
+    /// One evaluation at a time, each starting after the previous one has
+    /// recorded what it delivered. Each reads the presentations and the
+    /// announced state as they are when it starts, so an older evaluation can
+    /// never reconcile with a visible set that a newer reading has replaced.
     func evaluateNotifications() async {
+        let previous = notificationEvaluationTask
+        let task = Task {
+            await previous?.value
+            await self.evaluateNotificationsNow()
+        }
+        notificationEvaluationTask = task
+        await task.value
+    }
+
+    private func evaluateNotificationsNow() async {
         let preferences = await (try? environment.preferences.load()) ?? .default
         guard preferences.notificationsEnabled else {
             activeNotifications = []

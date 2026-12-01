@@ -34,8 +34,9 @@ enum WindsurfCredentialReader {
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               hasPlanBounds(object)
         else { return nil }
-        let label = (object["planName"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        return WindsurfCredential(accountLabel: label)
+        // A plan name is not an account: it changes with the subscription and
+        // is shared by every user on it. Only an email identifies the account.
+        return WindsurfCredential(accountLabel: accountLabel(in: object))
     }
 
     private static func hasPlanBounds(_ object: [String: Any]) -> Bool {

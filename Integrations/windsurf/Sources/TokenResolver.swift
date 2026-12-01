@@ -10,12 +10,16 @@ enum TokenResolver {
         )
     }
 
-    /// The first nonempty account label any valid source carries.
+    /// The first account email any valid source carries, else the provider's
+    /// own name.
     ///
     /// Starts with the credential that resolved, then walks the remaining
     /// sources: a session marker without an email does not mean the editor has
-    /// no account name cached elsewhere.
-    static func accountLabel(for credential: WindsurfCredential) -> String? {
+    /// no email cached elsewhere. Labels come only from email keys. With none
+    /// anywhere — a cached plan and no auth record — the provider's name is the
+    /// label, as JetBrains does with the IDE name: stable across plan changes,
+    /// and nonempty, because the host refuses a connection with no label.
+    static func accountLabel(for credential: WindsurfCredential) -> String {
         if let label = nonEmpty(credential.accountLabel) {
             return label
         }
@@ -26,7 +30,7 @@ enum TokenResolver {
             else { continue }
             return label
         }
-        return nil
+        return WindsurfConstants.displayName
     }
 
     private static func nonEmpty(_ value: String?) -> String? {
