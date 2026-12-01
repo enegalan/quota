@@ -14,6 +14,23 @@ enum ProviderBucketDiscovery: Equatable, Sendable {
     case succeeded(plannable: [UsageBucket])
 }
 
+/// Why a quota could not be created against the limit that was chosen.
+///
+/// Not a `QuotaDomainError`: the chosen limit was well formed when it was
+/// offered; the provider simply no longer reports it, so the fix is to read
+/// the provider again, not to pick a longer window.
+enum QuotaCreationError: Error, Equatable, Sendable, LocalizedError {
+    /// The provider's fresh reading carries no limit with this identifier.
+    case bucketNoLongerReported(bucketID: String)
+
+    var errorDescription: String? {
+        switch self {
+        case .bucketNoLongerReported(let bucketID):
+            "The provider no longer reports the limit \(bucketID). Its limits have changed; choose the provider again to see the current ones."
+        }
+    }
+}
+
 /// The limits a provider meters, and which of them are already spoken for.
 ///
 /// Its own file because this is the one reading the app takes before a quota
@@ -101,7 +118,10 @@ extension AppModel {
     /// if that too is missing, the call does not invent a refusal.
     func ensurePlannableBucket(id bucketID: String, providerID: String) async throws {
         if let snapshot = await fetchSnapshot(forProviderID: providerID) {
-            guard let bucket = snapshot.buckets.first(where: { $0.id == bucketID }), bucket.isPlannable else {
+            guard let bucket = snapshot.buckets.first(where: { $0.id == bucketID }) else {
+                throw QuotaCreationError.bucketNoLongerReported(bucketID: bucketID)
+            }
+            guard bucket.isPlannable else {
                 throw QuotaDomainError.periodTooShort
             }
             return

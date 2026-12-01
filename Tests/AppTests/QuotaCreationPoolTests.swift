@@ -35,6 +35,17 @@ struct QuotaCreationPoolTests {
         #expect(model.presentations.isEmpty)
     }
 
+    @Test("A limit the provider no longer reports is refused as changed, not as too short")
+    func missingBucketReportsChangedLimits() async throws {
+        let model = try await QuotaCreationFixture.modelWithTwoPools()
+        await #expect(throws: QuotaCreationError.bucketNoLongerReported(bucketID: "gone")) {
+            try await model.ensurePlannableBucket(id: "gone", providerID: QuotaCreationFixture.providerID)
+        }
+        await #expect(throws: QuotaDomainError.periodTooShort) {
+            try await model.ensurePlannableBucket(id: "five_hour", providerID: QuotaCreationFixture.providerID)
+        }
+    }
+
     @Test("A quota is created over the window the provider reports for that pool")
     func quotaTakesTheBucketsWindow() async throws {
         let model = try await QuotaCreationFixture.modelWithTwoPools()
