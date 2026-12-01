@@ -23,6 +23,7 @@ extension AppModel {
     }
 
     private func evaluateNotificationsNow() async {
+        let generation = notificationPreferencesGeneration
         let preferences = await (try? environment.preferences.load()) ?? .default
         guard preferences.notificationsEnabled else {
             activeNotifications = []
@@ -32,7 +33,7 @@ extension AppModel {
         let request = await notificationRequest(preferences: preferences)
         let visible = NotificationPolicy.visible(request)
         activeNotifications = visible
-        await deliverNotifications(request: request, visible: visible)
+        await deliverNotifications(request: request, visible: visible, generation: generation)
     }
 
     /// Loads notification settings for the settings surface.
@@ -43,6 +44,7 @@ extension AppModel {
 
     /// Replaces per-kind notification settings.
     func setNotificationSettings(_ settings: NotificationSettings) async {
+        notificationPreferencesGeneration += 1
         await perform {
             try await self.savePreferences {
                 let current = try await self.environment.preferences.load()
@@ -76,6 +78,7 @@ extension AppModel {
     private func updateNotificationSettings(
         _ change: @escaping @Sendable (inout NotificationSettings) -> Void
     ) async {
+        notificationPreferencesGeneration += 1
         await perform {
             try await self.savePreferences {
                 let current = try await self.environment.preferences.load()
@@ -117,13 +120,18 @@ extension AppModel {
     /// Delivers pending events and records what was shown.
     private func deliverNotifications(
         request: NotificationPolicy.Request,
-        visible: [NotificationEvent]
+        visible: [NotificationEvent],
+        generation: Int
     ) async {
         let pending = NotificationPolicy.events(request)
         let unverifiable = NotificationPolicy.unverifiableQuotaIDs(request)
         // Checked even with nothing to send, so Settings reflects the channel.
         let available = await environment.notificationDeliverer.isAvailable
         systemNotificationsUnavailable = !available
+        // Rechecked after the wait, just before delivery: preferences changed
+        // since this evaluation began, so its events may be ones the user has
+        // just turned off. The evaluation that change queued replaces it.
+        guard generation == notificationPreferencesGeneration else { return }
         let delivered = available && !pending.isEmpty
             ? await environment.notificationDeliverer.deliver(pending)
             : []

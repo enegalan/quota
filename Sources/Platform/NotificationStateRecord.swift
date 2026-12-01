@@ -76,8 +76,9 @@ public struct NotificationStateRepository: Sendable {
     /// Records successful deliveries and clears kinds whose condition no longer holds.
     ///
     /// `unverifiable` names quotas whose reading could not back a usage claim
-    /// (stale or missing). Their `limitReached` state is kept: the limit's
-    /// absence from `visible` says nothing about whether it still holds.
+    /// (stale or missing). Their usage-claim state — `limitReached` and
+    /// `dailyShareNearlySpent` — is kept: a claim's absence from `visible` says
+    /// nothing about whether it still holds.
     ///
     /// The whole read-modify-write runs behind one gate, so two overlapping
     /// evaluations cannot read the same state and overwrite each other.
@@ -98,6 +99,9 @@ public struct NotificationStateRepository: Sendable {
     }
 
     private static let gate = SerialGate()
+
+    /// Kinds that need a fresh reading to be claimed at all.
+    private static let usageClaimKinds: Set<NotificationKind> = [.limitReached, .dailyShareNearlySpent]
 
     private func recordUnserialized(
         delivered: [NotificationEvent],
@@ -125,7 +129,7 @@ public struct NotificationStateRepository: Sendable {
                 let key = NotificationPolicy.announcementKey(quotaID: quotaID, kind: kind)
                 guard record.announced[kind.rawValue] != nil else { continue }
                 if visibleByKey[key] == nil {
-                    if kind == .limitReached, unverifiable.contains(quotaID) {
+                    if Self.usageClaimKinds.contains(kind), unverifiable.contains(quotaID) {
                         continue
                     }
                     record = record.clearing(kind)

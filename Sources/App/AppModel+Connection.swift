@@ -132,6 +132,7 @@ extension AppModel {
 
     /// Enables or disables quota notifications.
     func setNotificationsEnabled(_ enabled: Bool) async {
+        notificationPreferencesGeneration += 1
         await perform {
             try await self.savePreferences {
                 let current = try await self.environment.preferences.load()

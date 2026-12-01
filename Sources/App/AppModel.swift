@@ -33,6 +33,9 @@ final class AppModel { // swiftlint:disable:this type_body_length
     /// The notification evaluation in flight. Not private: it is chained in
     /// `AppModel+Notifications`.
     @ObservationIgnored var notificationEvaluationTask: Task<Void, Never>?
+    /// Bumped whenever a notification preference changes, so an evaluation
+    /// begun under the old preferences can tell it no longer speaks for them.
+    @ObservationIgnored var notificationPreferencesGeneration = 0
 
     /// The packaged providers split into available, installed, and connected.
     private(set) var sections = ProviderSections(available: [], installed: [], connected: [])
