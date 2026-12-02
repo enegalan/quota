@@ -66,7 +66,7 @@ public final class SystemNotificationDeliverer: NotificationDelivering, @uncheck
         guard await isAvailable else { return [] }
         var accepted: [NotificationEvent] = []
         let center = UNUserNotificationCenter.current()
-        for event in events where event.kind != .readingIsStale {
+        for event in events {
             let content = UNMutableNotificationContent()
             content.title = event.title
             content.body = event.body

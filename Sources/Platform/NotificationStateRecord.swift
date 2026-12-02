@@ -77,21 +77,21 @@ public struct NotificationStateRepository: Sendable {
     ///
     /// `unverifiable` names quotas whose reading could not back a usage claim
     /// (stale or missing). Their usage-claim state — `limitReached` and
-    /// `dailyShareNearlySpent` — is kept: a claim's absence from `visible` says
+    /// `dailyShareNearlySpent` — is kept: a claim's absence from `holding` says
     /// nothing about whether it still holds.
     ///
     /// The whole read-modify-write runs behind one gate, so two overlapping
     /// evaluations cannot read the same state and overwrite each other.
     public func record(
         delivered: [NotificationEvent],
-        visible: [NotificationEvent],
+        holding: [NotificationEvent],
         unverifiable: Set<UUID> = [],
         at date: Date
     ) async throws {
         try await Self.gate.run {
             try await recordUnserialized(
                 delivered: delivered,
-                visible: visible,
+                holding: holding,
                 unverifiable: unverifiable,
                 at: date
             )
@@ -105,13 +105,13 @@ public struct NotificationStateRepository: Sendable {
 
     private func recordUnserialized(
         delivered: [NotificationEvent],
-        visible: [NotificationEvent],
+        holding: [NotificationEvent],
         unverifiable: Set<UUID>,
         at date: Date
     ) async throws {
         var byQuota = await Dictionary(uniqueKeysWithValues: try all().map { ($0.quotaID, $0) })
-        let visibleByKey = Dictionary(
-            uniqueKeysWithValues: visible.map {
+        let holdingByKey = Dictionary(
+            uniqueKeysWithValues: holding.map {
                 (NotificationPolicy.announcementKey(quotaID: $0.quotaID, kind: $0.kind), $0)
             }
         )
@@ -128,13 +128,13 @@ public struct NotificationStateRepository: Sendable {
             for kind in NotificationKind.allCases {
                 let key = NotificationPolicy.announcementKey(quotaID: quotaID, kind: kind)
                 guard record.announced[kind.rawValue] != nil else { continue }
-                if visibleByKey[key] == nil {
+                if holdingByKey[key] == nil {
                     if Self.usageClaimKinds.contains(kind), unverifiable.contains(quotaID) {
                         continue
                     }
                     record = record.clearing(kind)
-                } else if let visible = visibleByKey[key],
-                          record.announced[kind.rawValue]?.condition != visible.condition
+                } else if let holding = holdingByKey[key],
+                          record.announced[kind.rawValue]?.condition != holding.condition
                 {
                     record = record.clearing(kind)
                 }

@@ -17,10 +17,4 @@ public enum NotificationConstants {
 
     /// Inclusive upper bound of a daily-share threshold the user may choose.
     public static let maximumDailyShareThreshold: Double = 0.5
-
-    /// Hour of day (0…23) when quiet hours begin, in the user's calendar.
-    public static let defaultQuietHoursStartHour: Int = 22
-
-    /// Hour of day (0…23) when quiet hours end, in the user's calendar.
-    public static let defaultQuietHoursEndHour: Int = 8
 }

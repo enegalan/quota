@@ -60,7 +60,7 @@ struct NotificationPolicyTests {
     @Test func staleReadingProducesNoUsageEvent() throws {
         let staleInstant = now.addingTimeInterval(-(StalenessConstants.ageingAfter + 60))
         let summary = try summary(usage: 100, suggested: 5, usedToday: 1, updatedAt: staleInstant)
-        let settings = NotificationSettings(enabledKinds: [.limitReached, .readingIsStale])
+        let settings = NotificationSettings(enabledKinds: [.limitReached])
         let events = NotificationPolicy.events(request(
             summaries: [summary],
             conditions: [enabled(for: summary)],
@@ -69,13 +69,13 @@ struct NotificationPolicyTests {
             now: now
         ))
         #expect(events.isEmpty)
-        let visible = NotificationPolicy.visible(request(
+        let holding = NotificationPolicy.holding(request(
             summaries: [summary],
             conditions: [enabled(for: summary)],
             settings: settings,
             now: now
         ))
-        #expect(visible.map(\.kind) == [.readingIsStale])
+        #expect(holding.isEmpty)
     }
 
     @Test func disabledProviderProducesNothing() throws {
@@ -97,8 +97,8 @@ struct NotificationPolicyTests {
         #expect(events.isEmpty)
     }
 
-    @Test func quietHoursDeferExceptLimitReached() throws {
-        // 23:00 UTC — inside default quiet hours (22–08).
+    @Test func nightTimeConditionsAreDelivered() throws {
+        // 23:00 UTC: the application has no quiet hours; Focus is the system's job.
         let quietNow = try #require(calendar.date(bySettingHour: 23, minute: 0, second: 0, of: now))
         let exhausted = try summary(usage: 100, suggested: 5, usedToday: 4, at: quietNow)
         let day = try summary(usage: 10, suggested: 10, usedToday: 9.5, at: quietNow)
@@ -113,7 +113,23 @@ struct NotificationPolicyTests {
             alreadyAnnounced: [:],
             now: quietNow
         ))
-        #expect(events.map(\.kind) == [.limitReached])
+        #expect(Set(events.map(\.kind)) == [.limitReached, .dailyShareNearlySpent])
+    }
+
+    @Test func legacyReadingIsStaleKindIsDropped() throws {
+        let json = Data(#"{"enabledKinds":["limitReached","readingIsStale"],"dailyShareThreshold":0.1}"#.utf8)
+        let settings = try JSONDecoder().decode(NotificationSettings.self, from: json)
+        #expect(settings.enabledKinds == [.limitReached])
+    }
+
+    @Test func legacyQuietHoursKeyIsIgnored() throws {
+        let json = Data(
+            #"{"enabledKinds":["limitReached"],"dailyShareThreshold":0.2,"quietHours":{"startHour":22,"endHour":8}}"#
+                .utf8
+        )
+        let settings = try JSONDecoder().decode(NotificationSettings.self, from: json)
+        #expect(settings.enabledKinds == [.limitReached])
+        #expect(settings.dailyShareThreshold == 0.2)
     }
 
     @Test func providerNeedsActionFiresOnAuth() throws {

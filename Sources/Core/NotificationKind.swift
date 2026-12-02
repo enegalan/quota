@@ -2,9 +2,8 @@ import Foundation
 
 /// What kind of condition the application may tell the user about.
 ///
-/// Four kinds, and no others. Each one is a fact the user can act on or must
-/// know about a figure on screen; everything else is a dashboard fact and stays
-/// in the popover.
+/// Three kinds, and no others. Each one is a fact the user can act on;
+/// everything else is a dashboard fact and stays in the popover.
 public enum NotificationKind: String, Sendable, Codable, CaseIterable, Hashable {
     /// A pool's usage has reached 100%.
     case limitReached
@@ -14,9 +13,6 @@ public enum NotificationKind: String, Sendable, Codable, CaseIterable, Hashable 
 
     /// What is left of today's share has fallen below the user's threshold.
     case dailyShareNearlySpent
-
-    /// No successful reading for longer than the staleness line.
-    case readingIsStale
 }
 
 /// What the policy needs to know about a provider, in the policy's own terms.
@@ -55,17 +51,12 @@ public struct NotificationSettings: Sendable, Equatable, Hashable, Codable {
     /// spent. A fraction of the day's plan, not an absolute figure.
     public var dailyShareThreshold: Double
 
-    /// Hours during which nothing interrupts, except `limitReached`.
-    public var quietHours: QuietHours
-
     public init(
         enabledKinds: Set<NotificationKind> = NotificationSettings.defaultEnabledKinds,
-        dailyShareThreshold: Double = NotificationConstants.defaultDailyShareThreshold,
-        quietHours: QuietHours = .default
+        dailyShareThreshold: Double = NotificationConstants.defaultDailyShareThreshold
     ) {
         self.enabledKinds = enabledKinds
         self.dailyShareThreshold = dailyShareThreshold
-        self.quietHours = quietHours
     }
 
     /// Kinds that fire without the user asking: the ones that are rare and
@@ -79,7 +70,9 @@ public struct NotificationSettings: Sendable, Equatable, Hashable, Codable {
     /// Settings used when the user has never chosen.
     public static let `default` = NotificationSettings()
 
-    /// Older documents omit newer keys; fill them from the defaults.
+    /// Older documents omit newer keys; fill them from the defaults. Kinds that
+    /// no longer exist, such as the removed `readingIsStale`, are dropped. Keys that
+    /// are no longer read, such as the removed `quietHours`, are ignored.
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let rawKinds = try container.decodeIfPresent([String].self, forKey: .enabledKinds)
@@ -90,20 +83,17 @@ public struct NotificationSettings: Sendable, Equatable, Hashable, Codable {
         }
         dailyShareThreshold = try container.decodeIfPresent(Double.self, forKey: .dailyShareThreshold)
             ?? NotificationConstants.defaultDailyShareThreshold
-        quietHours = try container.decodeIfPresent(QuietHours.self, forKey: .quietHours) ?? .default
     }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(enabledKinds.map(\.rawValue).sorted(), forKey: .enabledKinds)
         try container.encode(dailyShareThreshold, forKey: .dailyShareThreshold)
-        try container.encode(quietHours, forKey: .quietHours)
     }
 
     private enum CodingKeys: String, CodingKey {
         case enabledKinds
         case dailyShareThreshold
-        case quietHours
     }
 }
 

@@ -7,7 +7,7 @@ import Testing
 @Suite("NotificationChannel")
 @MainActor
 struct NotificationChannelTests {
-    @Test func inAppAndSystemShareTheSameCondition() async throws {
+    @Test func deliveredConditionIsTheHoldingOne() async throws {
         let fixture = try makeFixture()
         let settings = NotificationSettings(enabledKinds: [.limitReached])
         let request = NotificationPolicy.Request(
@@ -17,20 +17,20 @@ struct NotificationChannelTests {
             now: fixture.now,
             calendar: fixture.calendar
         )
-        let visible = NotificationPolicy.visible(request)
+        let holding = NotificationPolicy.holding(request)
         let pending = NotificationPolicy.events(request)
-        #expect(visible.map(\.kind) == [.limitReached])
+        #expect(holding.map(\.kind) == [.limitReached])
         #expect(pending.map(\.kind) == [.limitReached])
-        #expect(visible.map(\.condition) == pending.map(\.condition))
+        #expect(holding.map(\.condition) == pending.map(\.condition))
 
         let deliverer = RecordingNotificationDeliverer(isAvailable: true)
         let delivered = await deliverer.deliver(pending)
-        #expect(delivered.map(\.condition) == visible.map(\.condition))
+        #expect(delivered.map(\.condition) == holding.map(\.condition))
     }
 
-    @Test func staleReadingStaysInAppOnly() throws {
+    @Test func staleReadingNeitherHoldsNorDelivers() throws {
         let fixture = try makeFixture()
-        let staleSettings = NotificationSettings(enabledKinds: [.readingIsStale])
+        let staleSettings = NotificationSettings(enabledKinds: [.limitReached])
         let staleSummary = QuotaSummary(
             quota: fixture.summary.quota,
             snapshot: try UsageSnapshot(
@@ -45,10 +45,11 @@ struct NotificationChannelTests {
             now: fixture.now,
             calendar: fixture.calendar
         )
-        let staleVisible = NotificationPolicy.visible(request)
-        let stalePending = NotificationPolicy.events(request)
-        #expect(staleVisible.map(\.kind) == [.readingIsStale])
-        #expect(stalePending.isEmpty)
+        // A stale figure is no claim: nothing holds, so nothing is forgotten
+        // either — the record keeps it as unverifiable.
+        #expect(NotificationPolicy.holding(request).isEmpty)
+        #expect(NotificationPolicy.events(request).isEmpty)
+        #expect(NotificationPolicy.unverifiableQuotaIDs(request) == [fixture.summary.quota.id])
     }
 
     private struct Fixture {

@@ -4,8 +4,8 @@ import Foundation
 ///
 /// Takes values and an instant; touches no framework and no I/O. Every branch —
 /// a limit reached, a nearly spent day, a provider asking for attention, a
-/// condition already announced, a quiet hour — is a test with no running
-/// application and no notification centre.
+/// condition already announced — is a test with no running application and no
+/// notification centre. Quiet time is left to the system's Focus modes.
 public enum NotificationPolicy {
     /// Inputs shared by visible and deliverable evaluation.
     public struct Request: Sendable {
@@ -33,20 +33,19 @@ public enum NotificationPolicy {
         }
     }
 
-    /// Conditions the interface should show right now, without regard to quiet
-    /// hours or what has already been announced.
+    /// Conditions that hold right now, without regard to what has already been
+    /// announced.
     ///
-    /// The in-app channel and the system channel must not disagree: everything
-    /// that can notify is visible here, and a delivery is an addition to that.
-    public static func visible(_ request: Request) -> [NotificationEvent] {
+    /// Not shown anywhere: the announcement record uses it to forget a condition
+    /// once it clears, so the same condition can notify again when it returns.
+    public static func holding(_ request: Request) -> [NotificationEvent] {
         evaluate(request, forDelivery: false)
     }
 
     /// Events that should be delivered now.
     ///
-    /// Respects quiet hours (except `limitReached`), skips conditions already
-    /// announced while they still hold, and never invents a claim from a stale
-    /// reading except the stale-reading condition itself.
+    /// Skips conditions already announced while they still hold, and never
+    /// makes a usage claim from a stale reading.
     public static func events(_ request: Request) -> [NotificationEvent] {
         evaluate(request, forDelivery: true)
     }
@@ -107,14 +106,6 @@ public enum NotificationPolicy {
         if request.alreadyAnnounced[key] == event.condition {
             return false
         }
-        // readingIsStale is in-app only; delivery skips it.
-        if event.kind == .readingIsStale {
-            return false
-        }
-        let inQuiet = request.settings.quietHours.contains(request.now, calendar: request.calendar)
-        if inQuiet, event.kind != .limitReached {
-            return false
-        }
         return true
     }
 
@@ -128,10 +119,6 @@ public enum NotificationPolicy {
         var events: [NotificationEvent] = []
         let name = summary.quota.name
         let outOfDate = summary.isOutOfDate(asOf: now)
-
-        if settings.enabledKinds.contains(.readingIsStale), outOfDate {
-            events.append(staleEvent(summary: summary, name: name))
-        }
 
         if settings.enabledKinds.contains(.providerNeedsAction),
            let auth = authEvent(condition: condition, name: name, summary: summary, now: now)
@@ -160,17 +147,6 @@ public enum NotificationPolicy {
         }
 
         return events
-    }
-
-    private static func staleEvent(summary: QuotaSummary, name: String) -> NotificationEvent {
-        NotificationEvent(
-            kind: .readingIsStale,
-            quotaID: summary.quota.id,
-            providerID: summary.quota.providerID.rawValue,
-            title: name,
-            body: "The figures shown are no longer current.",
-            condition: "stale"
-        )
     }
 
     private static func authEvent(

@@ -1888,8 +1888,10 @@ of the work that follows it. They are traced in `spec/0003-milestones.md`
 41. A provider may report several windows, and each window has its own plan.
 42. The application remembers what it last told the user, and does not tell them
     the same thing twice.
-43. Every condition that can be announced is visible in the application without a
-    notification ever being delivered.
+43. Every condition that can be announced is visible in the application as state
+    (its figures, the reading's age, the provider's status) without a
+    notification ever being delivered. _(Amended: no longer as a list of
+    notifications in the popover; see `spec/0005-notifications.md` §2.1.)_
 44. The application shows what it measured of the past, and says plainly what it
     did not measure.
 

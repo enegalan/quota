@@ -11,7 +11,7 @@ extension AppModel {
     /// One evaluation at a time, each starting after the previous one has
     /// recorded what it delivered. Each reads the presentations and the
     /// announced state as they are when it starts, so an older evaluation can
-    /// never reconcile with a visible set that a newer reading has replaced.
+    /// never reconcile with a holding set that a newer reading has replaced.
     func evaluateNotifications() async {
         let previous = notificationEvaluationTask
         let task = Task {
@@ -28,8 +28,8 @@ extension AppModel {
         guard preferences.notificationsEnabled else { return }
 
         let request = await notificationRequest(preferences: preferences)
-        let visible = NotificationPolicy.visible(request)
-        await deliverNotifications(request: request, visible: visible, generation: generation)
+        let holding = NotificationPolicy.holding(request)
+        await deliverNotifications(request: request, holding: holding, generation: generation)
     }
 
     /// Loads notification settings for the settings surface.
@@ -106,8 +106,8 @@ extension AppModel {
             conditions: conditions,
             settings: preferences.notificationSettings,
             alreadyAnnounced: already,
-            // The clock at decision time, not `reference`: a load can start
-            // before a quiet hour begins and reach delivery inside it.
+            // The clock at decision time, not `reference`: a load can take
+            // long enough for the reading to go stale before delivery.
             now: environment.now(),
             calendar: userCalendar
         )
@@ -116,7 +116,7 @@ extension AppModel {
     /// Delivers pending events and records what was shown.
     private func deliverNotifications(
         request: NotificationPolicy.Request,
-        visible: [NotificationEvent],
+        holding: [NotificationEvent],
         generation: Int
     ) async {
         let pending = NotificationPolicy.events(request)
@@ -133,7 +133,7 @@ extension AppModel {
             : []
         try? await environment.notifications.record(
             delivered: delivered,
-            visible: visible,
+            holding: holding,
             unverifiable: unverifiable,
             at: request.now
         )

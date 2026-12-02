@@ -230,8 +230,6 @@ struct SettingsView: View {
             "Sign-in required"
         case .dailyShareNearlySpent:
             "Today's share nearly spent"
-        case .readingIsStale:
-            "Reading is stale (popover only)"
         }
     }
 

@@ -20,7 +20,7 @@ struct NotificationStateTests {
         )
         let delivered = await deliverer.deliver([event])
         #expect(delivered.isEmpty)
-        try await repository.record(delivered: delivered, visible: [event], at: Date())
+        try await repository.record(delivered: delivered, holding: [event], at: Date())
         let already = try await repository.alreadyAnnounced()
         #expect(already.isEmpty)
     }
@@ -37,17 +37,17 @@ struct NotificationStateTests {
             body: "Used up.",
             condition: "limit:models"
         )
-        try await repository.record(delivered: [event], visible: [event], at: Date())
+        try await repository.record(delivered: [event], holding: [event], at: Date())
         var already = try await repository.alreadyAnnounced()
         #expect(already.count == 1)
 
         // Condition cleared: no longer visible.
-        try await repository.record(delivered: [], visible: [], at: Date())
+        try await repository.record(delivered: [], holding: [], at: Date())
         already = try await repository.alreadyAnnounced()
         #expect(already.isEmpty)
 
         // Condition returns: not marked, so a subsequent delivery can record it.
-        try await repository.record(delivered: [event], visible: [event], at: Date())
+        try await repository.record(delivered: [event], holding: [event], at: Date())
         already = try await repository.alreadyAnnounced()
         let key = NotificationPolicy.announcementKey(quotaID: quotaID, kind: .limitReached)
         #expect(already[key] == "limit:models")

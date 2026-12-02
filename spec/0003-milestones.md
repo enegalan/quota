@@ -16,11 +16,12 @@ not close the milestone.
 
 **Status legend**
 
-| Marker | Meaning                    |
-| ------ | -------------------------- |
-| `[ ]`  | Not started                |
-| `[~]`  | In progress                |
-| `[x]`  | Done, exit command passing |
+| Marker | Meaning                                                               |
+| ------ | --------------------------------------------------------------------- |
+| `[ ]`  | Not started                                                           |
+| `[~]`  | In progress                                                           |
+| `[x]`  | Done, exit command passing                                            |
+| `[-]`  | Cancelled: superseded or no longer wanted; kept as history, not to do |
 
 **Progress**
 
@@ -91,9 +92,10 @@ says what closed the milestone.
   confirm the first launch. This is a **distribution** limitation and not a
   security one, and it has one architectural consequence worth stating: a
   capability that depends on a registered bundle — the system notification
-  channel — must be optional and must degrade. That is why M-20 is built around
-  an in-app channel that always works, with the system channel as an addition
-  to it.
+  channel — must be optional and must degrade. M-20 was first built around an
+  in-app channel with the system channel as an addition; the in-app list was
+  later removed, and a build without the system channel simply does not notify
+  (0005 §2).
 
 ---
 
@@ -1296,8 +1298,9 @@ M-19.
 **Spec:** `spec/0007-claude-spike-plan.md` · **Report:** `spec/0008-claude-spike-report.md`
 
 **Status:** shipped. _(The Claude Code provider plugin in `Integrations/claude`
-landed before this spike report was finished; tasks below remain a historical
-checklist.)_
+landed before this spike report was finished.)_ **Tasks cancelled `[-]`:** the
+plugin reads usage from the account's OAuth usage endpoint, not from local
+transcripts, so the transcript-based plan below was never built. Kept as history.
 
 **The difference from M-13, and it shapes every task below:** the project owner
 has no Claude account and does not use Claude Code. The spike therefore cannot
@@ -1309,39 +1312,39 @@ three-way decision: **go**, **conditional go**, or **no-go**.
 
 ### Tasks
 
-- [ ] **TASK-411** Record the local layout of Claude Code's data: where the
-      transcripts live, how a project path becomes a directory name, and which
-      files carry the configuration. Every claim tagged with the tier it belongs
-      to — verified, assumed, or unknown.
-- [ ] **TASK-412** Record the transcript format: the fields that carry the model,
-      the usage counters and the timestamp, and the fields that carry the user's
-      content and are therefore never read.
-- [ ] **TASK-413** Decide and record how a message is attributed to a day and to
-      a window, including the boundary cases: midnight, and the start of a new
-      five-hour window.
-- [ ] **TASK-414** Build the synthetic fixture corpus of §6 of the spike plan:
-      a plain session, tool calls, caching, two models, a session crossing
-      midnight, a session crossing a window boundary, a truncated final line, an
-      empty file, a hostile project directory, a skewed clock, and an unknown
-      field. Every fixture marked as synthetic, in a file that says so.
-- [ ] **TASK-415** Determine how the plugin identifies the account, and what it
-      reports as the account label when the identity cannot be read.
-- [ ] **TASK-416** Determine the plugin's own configuration: the allowance
-      override the user sets, where it lives, and its format.
-- [ ] **TASK-417** Establish the allowance table of §4.1 of the spike plan, with
-      each entry cited, and mark the entries that rest on an assumption.
-- [ ] **TASK-418** Write down the questions that cannot be answered without an
-      account — U-01 to U-07 of the spike plan — each with what would close it
-      and what would change in the design if the answer went either way.
-- [ ] **TASK-419** Confirm that the transcripts can be read with a read-only
-      handle while Claude Code is running, and that the plugin never copies,
-      indexes or caches a transcript.
-- [ ] **TASK-420** Decide the mechanism: the local transcript, the account's
-      endpoint, or both, with the seam that lets the second replace the first
-      without touching the host.
-- [ ] **TASK-421** Take an explicit decision — go, conditional go, or no-go — and
-      record it, with the conditions attached to a conditional go and the
-      replacement provider named on a no-go.
+- [-] **TASK-411** Record the local layout of Claude Code's data: where the
+  transcripts live, how a project path becomes a directory name, and which
+  files carry the configuration. Every claim tagged with the tier it belongs
+  to — verified, assumed, or unknown.
+- [-] **TASK-412** Record the transcript format: the fields that carry the model,
+  the usage counters and the timestamp, and the fields that carry the user's
+  content and are therefore never read.
+- [-] **TASK-413** Decide and record how a message is attributed to a day and to
+  a window, including the boundary cases: midnight, and the start of a new
+  five-hour window.
+- [-] **TASK-414** Build the synthetic fixture corpus of §6 of the spike plan:
+  a plain session, tool calls, caching, two models, a session crossing
+  midnight, a session crossing a window boundary, a truncated final line, an
+  empty file, a hostile project directory, a skewed clock, and an unknown
+  field. Every fixture marked as synthetic, in a file that says so.
+- [-] **TASK-415** Determine how the plugin identifies the account, and what it
+  reports as the account label when the identity cannot be read.
+- [-] **TASK-416** Determine the plugin's own configuration: the allowance
+  override the user sets, where it lives, and its format.
+- [-] **TASK-417** Establish the allowance table of §4.1 of the spike plan, with
+  each entry cited, and mark the entries that rest on an assumption.
+- [-] **TASK-418** Write down the questions that cannot be answered without an
+  account — U-01 to U-07 of the spike plan — each with what would close it
+  and what would change in the design if the answer went either way.
+- [-] **TASK-419** Confirm that the transcripts can be read with a read-only
+  handle while Claude Code is running, and that the plugin never copies,
+  indexes or caches a transcript.
+- [-] **TASK-420** Decide the mechanism: the local transcript, the account's
+  endpoint, or both, with the seam that lets the second replace the first
+  without touching the host.
+- [-] **TASK-421** Take an explicit decision — go, conditional go, or no-go — and
+  record it, with the conditions attached to a conditional go and the
+  replacement provider named on a no-go.
 
 ### Exit criterion
 
@@ -1381,46 +1384,47 @@ detected automatically), 36 (a real provider has integration tests), 38 (adding 
 provider does not require engine changes)
 
 **Status:** shipped. The Claude Code provider plugin is in `Integrations/claude`
-with fixture tests; descriptor tasks below are left unchecked as the record of
-the original plan.
+with fixture tests. **Tasks cancelled `[-]`:** they describe a transcript reader;
+the shipped plugin uses the OAuth usage endpoint instead. Kept as the record of the
+original plan.
 
 ### Tasks
 
-- [ ] **TASK-431** Implement the transcript reader: project directories are
-      discovered, files are read line by line with a read-only handle, and the
-      usage fields are extracted. No other field is read, and there is no code
-      path that copies one.
-- [ ] **TASK-432** Implement the window derivation of TASK-413, producing one
-      bucket per model per window, each carrying the window it was derived from.
-- [ ] **TASK-433** Apply the allowance of §4.1 of the spike plan, and mark every
-      figure derived from the built-in table as an estimate, in the provider's
-      report and in the bucket's description.
-- [ ] **TASK-434** Normalise the reading into a `UsageSnapshot` with one bucket
-      per model per window, and refuse rather than guess when the denominator
-      cannot be established.
-- [ ] **TASK-435** Re-read the transcripts on every refresh and never cache a
-      transcript, per §53.
-- [ ] **TASK-436** Never log a transcript line, a message body, or a prompt, and
-      make no network request at all under the local mechanism, per §54.
-- [ ] **TASK-437** Map a missing directory, an unreadable file, a truncated
-      transcript and an unparseable line to the error states of §45, distinguishing
-      "there is nothing to read yet" from "the reading failed".
-- [ ] **TASK-438** Implement `connect` as a check that Claude Code's data is
-      present and readable, and `disconnect` as the removal of the plugin's
-      configuration, leaving the transcripts untouched.
-- [ ] **TASK-439** Declare the provider unofficial, and mark every estimated
-      figure as an estimate, so the interface can show both notices.
-- [ ] **TASK-440** Add the per-provider kill switch entry, so a change in
-      Claude Code's format can disable the provider without an application
-      release.
-- [ ] **TASK-441** Remove every provider-specific identifier from `Core`,
-      `Platform` and `App`, and prove it with the same fictional-provider test
-      M-14 used.
-- [ ] **TASK-442** Add integration tests asserting that a fixture transcript
-      becomes a valid `UsageSnapshot`, per §52.
-- [ ] **TASK-443** Confirm that no quota data leaves the machine other than to
-      the provider itself, and that the plugin reads nothing outside the
-      directories it names.
+- [-] **TASK-431** Implement the transcript reader: project directories are
+  discovered, files are read line by line with a read-only handle, and the
+  usage fields are extracted. No other field is read, and there is no code
+  path that copies one.
+- [-] **TASK-432** Implement the window derivation of TASK-413, producing one
+  bucket per model per window, each carrying the window it was derived from.
+- [-] **TASK-433** Apply the allowance of §4.1 of the spike plan, and mark every
+  figure derived from the built-in table as an estimate, in the provider's
+  report and in the bucket's description.
+- [-] **TASK-434** Normalise the reading into a `UsageSnapshot` with one bucket
+  per model per window, and refuse rather than guess when the denominator
+  cannot be established.
+- [-] **TASK-435** Re-read the transcripts on every refresh and never cache a
+  transcript, per §53.
+- [-] **TASK-436** Never log a transcript line, a message body, or a prompt, and
+  make no network request at all under the local mechanism, per §54.
+- [-] **TASK-437** Map a missing directory, an unreadable file, a truncated
+  transcript and an unparseable line to the error states of §45, distinguishing
+  "there is nothing to read yet" from "the reading failed".
+- [-] **TASK-438** Implement `connect` as a check that Claude Code's data is
+  present and readable, and `disconnect` as the removal of the plugin's
+  configuration, leaving the transcripts untouched.
+- [-] **TASK-439** Declare the provider unofficial, and mark every estimated
+  figure as an estimate, so the interface can show both notices.
+- [-] **TASK-440** Add the per-provider kill switch entry, so a change in
+  Claude Code's format can disable the provider without an application
+  release.
+- [-] **TASK-441** Remove every provider-specific identifier from `Core`,
+  `Platform` and `App`, and prove it with the same fictional-provider test
+  M-14 used.
+- [-] **TASK-442** Add integration tests asserting that a fixture transcript
+  becomes a valid `UsageSnapshot`, per §52.
+- [-] **TASK-443** Confirm that no quota data leaves the machine other than to
+  the provider itself, and that the plugin reads nothing outside the
+  directories it names.
 
 ### Exit criterion
 
@@ -1457,46 +1461,54 @@ boundary and review.
 
 **Spec:** `spec/0005-notifications.md`
 
-**Status:** closed. Policy, per-kind settings, `notifications.json`, in-app
-popover channel, and best-effort Notification Centre delivery (no Developer ID).
+**Status:** closed. Policy, per-kind settings, `notifications.json` and
+best-effort Notification Centre delivery (no Developer ID). The in-app popover
+channel was removed on purpose in `6826e18` (TASK-457 cancelled), and
+`readingIsStale` with it.
 
 **The shape of this milestone is set by one fact:** the application is signed
 ad-hoc and has no Developer ID identity, so a capability that depends on a
-registered bundle cannot be required. The **in-app channel is the primary one**
-and the system notification channel is an optional addition to it. A build
-without the system channel is a complete build.
+registered bundle cannot be required. The **in-app channel was the primary one**
+and the system notification channel an optional addition to it. _(Amended: the
+in-app list and `readingIsStale` were removed; Notification Centre is the only
+channel and the popover shows state. See 0005 §2.)_
 
 ### Tasks
 
-- [ ] **TASK-451** Define the notification kinds and the policy that decides
+- [x] **TASK-451** Define the notification kinds and the policy that decides
       what is said, as a pure function in `Core` that takes the instant as a
       parameter and touches no framework.
-- [ ] **TASK-452** Implement the four kinds: `limitReached`,
+- [x] **TASK-452** Implement the four kinds: `limitReached`,
       `providerNeedsAction`, `dailyShareNearlySpent` and `readingIsStale`, with
-      the first two on by default and the last two off.
-- [ ] **TASK-453** Implement the rules that forbid: nothing from a stale reading,
+      the first two on by default and the last two off. _(Amended:
+      `readingIsStale` was later removed; three kinds remain.)_
+- [x] **TASK-453** Implement the rules that forbid: nothing from a stale reading,
       nothing twice for a condition that still holds, nothing about a failure
       that is not the provider asking for the user, nothing about a provider the
       user switched off, nothing about pacing, and nothing the user cannot act
       on.
-- [ ] **TASK-454** Implement the quiet hours: a condition arising inside them is
-      deferred rather than dropped, and fires afterwards only if it still holds.
-- [ ] **TASK-455** Add the sixth record family, `notifications.json`, holding the
+- [-] **TASK-454** Implement the quiet hours. **Cancelled:** quiet time is left
+  to macOS Focus (see 0005 §7).
+- [x] **TASK-455** Add the sixth record family, `notifications.json`, holding the
       condition last announced per kind, written **after** a delivery succeeds
       and never before.
-- [ ] **TASK-456** Implement the delivery seam, with one implementation that
+- [x] **TASK-456** Implement the delivery seam, with one implementation that
       talks to the system and one that records what it was given, and a
       capability check that reports the system channel as unavailable when the
       platform refuses it.
-- [ ] **TASK-457** Show every condition that can notify in the popover, without
-      the system channel, so the two channels cannot disagree and so a user who
-      dismissed a notification has not lost the information.
-- [ ] **TASK-458** Ask for notification permission only when the user turns the
+- [-] **TASK-457** Show every condition that can notify in the popover, without
+  the system channel, so the two channels cannot disagree and so a user who
+  dismissed a notification has not lost the information. **Cancelled:** the
+  popover list was removed on purpose in `6826e18`; notifications go only
+  through Notification Centre.
+- [x] **TASK-458** Ask for notification permission only when the user turns the
       channel on, never at first launch, and say plainly when it is refused.
-- [ ] **TASK-459** Make the notification carry its own context: the quota it is
+- [x] **TASK-459** Make the notification carry its own context: the quota it is
       about, the figures it is quoting, what can be done, and when the last good
-      reading was.
-- [ ] **TASK-460** Give the user a way to choose the threshold for
+      reading was. _(The reading's age is stated only by `providerNeedsAction`;
+      the usage kinds fire only on a reading younger than the staleness line, so
+      their age adds nothing. See 0005 §5.)_
+- [x] **TASK-460** Give the user a way to choose the threshold for
       `dailyShareNearlySpent`, as a share of the day's own allocation.
 
 ### Exit criterion
@@ -1511,14 +1523,13 @@ swift test --filter NotificationStateTests
 - `Tests/CoreTests/NotificationPolicyTests.swift` — each kind fires on its own
   condition and only on that condition; a condition already announced produces
   nothing; a stale reading produces no event; a provider switched off produces
-  nothing; a condition arising in the quiet hours is deferred and fires
-  afterwards if it still holds.
+  nothing.
 - `Tests/PlatformTests/NotificationStateTests.swift` — a refused delivery does
   not mark the condition as announced; a condition that clears and returns
   notifies again.
-- `Tests/AppTests/NotificationChannelTests.swift` — the in-app channel shows the
-  same conditions as the system channel; every kind that can notify is visible
-  in the popover without the system channel.
+- `Tests/AppTests/NotificationChannelTests.swift` — what is delivered is the
+  condition that holds; a stale reading neither holds nor delivers. _(Amended:
+  the in-app channel this first tested was removed.)_
 
 ---
 
@@ -1540,33 +1551,35 @@ reading**, so yesterday's plan no longer exists unless captured at day start.
 
 ### Tasks
 
-- [ ] **TASK-471** Add `UsageTimeline.dailyUsage`, deriving every day's measured
+- [x] **TASK-471** Add `UsageTimeline.dailyUsage`, deriving every day's measured
       use through `usedDuring` — the same rule the calendar and the today block
       use — so the three cannot disagree about a day, and keeping the rule's
       four answers apart: exact, floor, not yet begun, and unknown.
-- [ ] **TASK-472** Add the daily rollup family, `dailyusage.json`, holding one
+- [x] **TASK-472** Add the daily rollup family, `dailyusage.json`, holding one
       row per day per pool, written when the day ends, written once, and
       storing the day's measurement as it is: unknown for a day the application
       could not measure, and a floor for a day whose meter reset during it.
-- [ ] **TASK-473** Write the rollup at the moment the coordinator notices that a
+- [x] **TASK-473** Write the rollup at the moment the coordinator notices that a
       day has ended, which it already has to notice for the timeline's day
       boundary to be correct.
-- [ ] **TASK-474** Build the presentation: one bar per elapsed day of the
+- [x] **TASK-474** Build the presentation: one bar per elapsed day of the
       period, scaled to the largest measured day and labelled as such, with a
       day the application could not measure drawn as a gap rather than an empty
       bar.
-- [ ] **TASK-475** Write the caption: the average per day, the number of
+- [x] **TASK-475** Write the caption: the average per day, the number of
       measured days, the number that could not be, and — when the application
       has only been watching for a short time — the date it started watching.
-- [ ] **TASK-476** Place the section between TODAY and CALENDAR in the quota's
+- [x] **TASK-476** Place the section between TODAY and CALENDAR in the quota's
       detail, and make a bar selectable, selecting that day in the calendar
       below it.
-- [ ] **TASK-477** Draw nothing that is not measured: no future days, no
+- [x] **TASK-477** Draw nothing that is not measured: no future days, no
       cumulative line, no forecast, and no second copy of the plan.
-- [ ] **TASK-478** State the decision about the plan comparison in the
-      specification, and do not ship one: the plan of a past day does not exist,
-      and a comparison against the current plan would be a comparison of two
-      things that do not belong together.
+- [-] **TASK-478** State the decision about the plan comparison in the
+  specification, and do not ship one: the plan of a past day does not exist,
+  and a comparison against the current plan would be a comparison of two
+  things that do not belong together. **Cancelled:** superseded by capturing
+  the planned share at day start, which makes the comparison honest; it
+  ships in the USAGE section.
 
 ### Exit criterion
 
@@ -1662,7 +1675,7 @@ is whatever that decision names.
 | 40       | M-19             | TASK-441                               |
 | 41       | M-19             | TASK-432                               |
 | 42       | M-20             | TASK-455                               |
-| 43       | M-20             | TASK-457                               |
+| 43       | M-20             | TASK-457 (cancelled; see 0005 §2.1)    |
 | 44       | M-21             | TASK-474                               |
 
 ## Appendix C · Task numbering
