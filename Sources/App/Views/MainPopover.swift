@@ -39,16 +39,6 @@ struct MainPopover: View {
             } else {
                 overview
             }
-            if !model.activeNotifications.isEmpty {
-                VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
-                    ForEach(model.activeNotifications) { event in
-                        Text(event.body)
-                            .font(.system(size: LayoutMetrics.footnoteSize))
-                            .foregroundStyle(.orange)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
             if let lastError = model.lastError {
                 ErrorBanner(message: lastError)
             }

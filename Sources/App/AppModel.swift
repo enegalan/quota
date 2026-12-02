@@ -71,9 +71,6 @@ final class AppModel { // swiftlint:disable:this type_body_length
     /// Whether an update check is already in flight.
     var isCheckingForUpdates = false
 
-    /// Conditions currently holding, shown in the popover without Notification Centre.
-    var activeNotifications: [NotificationEvent] = []
-
     /// Whether the system channel refused or is unavailable in this build.
     var systemNotificationsUnavailable = false
 

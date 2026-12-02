@@ -5,8 +5,8 @@ import Platform
 extension AppModel {
     /// Evaluates notification policy against the presentations just loaded.
     ///
-    /// Updates the in-app channel always. Delivers through the system channel
-    /// only when the master switch is on and the channel is available.
+    /// Delivers through the system channel only when the master switch is on
+    /// and the channel is available.
     ///
     /// One evaluation at a time, each starting after the previous one has
     /// recorded what it delivered. Each reads the presentations and the
@@ -25,14 +25,10 @@ extension AppModel {
     private func evaluateNotificationsNow() async {
         let generation = notificationPreferencesGeneration
         let preferences = await (try? environment.preferences.load()) ?? .default
-        guard preferences.notificationsEnabled else {
-            activeNotifications = []
-            return
-        }
+        guard preferences.notificationsEnabled else { return }
 
         let request = await notificationRequest(preferences: preferences)
         let visible = NotificationPolicy.visible(request)
-        activeNotifications = visible
         await deliverNotifications(request: request, visible: visible, generation: generation)
     }
 
