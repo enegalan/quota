@@ -111,6 +111,9 @@ public struct NotificationSettings: Sendable, Equatable, Hashable, Codable {
 public struct NotificationEvent: Sendable, Equatable, Hashable, Identifiable {
     public let kind: NotificationKind
     public let quotaID: UUID
+    /// The integration the quota belongs to, so alerts from one integration
+    /// can be grouped together.
+    public let providerID: String
     public let title: String
     public let body: String
 
@@ -125,12 +128,14 @@ public struct NotificationEvent: Sendable, Equatable, Hashable, Identifiable {
     public init(
         kind: NotificationKind,
         quotaID: UUID,
+        providerID: String,
         title: String,
         body: String,
         condition: String
     ) {
         self.kind = kind
         self.quotaID = quotaID
+        self.providerID = providerID
         self.title = title
         self.body = body
         self.condition = condition

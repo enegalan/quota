@@ -166,6 +166,7 @@ public enum NotificationPolicy {
         NotificationEvent(
             kind: .readingIsStale,
             quotaID: summary.quota.id,
+            providerID: summary.quota.providerID.rawValue,
             title: name,
             body: "The figures shown are no longer current.",
             condition: "stale"
@@ -192,6 +193,7 @@ public enum NotificationPolicy {
         return NotificationEvent(
             kind: .providerNeedsAction,
             quotaID: condition.quotaID,
+            providerID: condition.providerID,
             title: name,
             body: "\(name) needs to be signed in again. The figures shown are from \(ageText).",
             condition: "auth:\(label)"
@@ -210,6 +212,7 @@ public enum NotificationPolicy {
         return NotificationEvent(
             kind: .limitReached,
             quotaID: summary.quota.id,
+            providerID: summary.quota.providerID.rawValue,
             title: "\(name) · \(pool)",
             body: "The allowance for \(pool) is used up. It resets on \(reset.description).",
             // The period's reset instant is part of the condition, so a limit
@@ -239,6 +242,7 @@ public enum NotificationPolicy {
         return NotificationEvent(
             kind: .dailyShareNearlySpent,
             quotaID: summary.quota.id,
+            providerID: summary.quota.providerID.rawValue,
             title: name,
             body: "\(remainingText)% of today's \(plannedText)% is left.",
             condition: "day:\(allowance.date.description)"

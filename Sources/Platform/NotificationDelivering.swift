@@ -71,6 +71,8 @@ public final class SystemNotificationDeliverer: NotificationDelivering, @uncheck
             content.title = event.title
             content.body = event.body
             content.sound = .default
+            // Groups alerts from one integration in Notification Centre.
+            content.threadIdentifier = event.providerID
             let request = UNNotificationRequest(
                 identifier: event.id,
                 content: content,

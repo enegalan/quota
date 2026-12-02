@@ -13,6 +13,7 @@ struct NotificationStateTests {
         let event = NotificationEvent(
             kind: .limitReached,
             quotaID: quotaID,
+            providerID: "cursor",
             title: "Cursor",
             body: "Used up.",
             condition: "limit:models"
@@ -31,6 +32,7 @@ struct NotificationStateTests {
         let event = NotificationEvent(
             kind: .limitReached,
             quotaID: quotaID,
+            providerID: "cursor",
             title: "Cursor",
             body: "Used up.",
             condition: "limit:models"

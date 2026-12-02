@@ -31,6 +31,7 @@ struct NotificationPolicyTests {
             now: now
         ))
         #expect(exhaustedEvents.map(\.kind) == [.limitReached])
+        #expect(exhaustedEvents.map(\.providerID) == [exhausted.quota.providerID.rawValue])
         #expect(partialEvents.isEmpty)
     }
 
