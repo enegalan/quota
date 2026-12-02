@@ -4,10 +4,9 @@ import SwiftUI
 
 /// Rename an existing quota.
 ///
-/// Reads as the title until the pencil is pressed; only then does the name
-/// become a field, with a tick to keep the draft and a cross to discard it.
-/// Keeping the draft off-screen until asked means a stray keystroke cannot
-/// rewrite the label the list and the menu bar are already showing.
+/// The name is shown read-only until the pencil is pressed, so an accidental
+/// keystroke can't rename a quota that the list and menu bar already display.
+/// While editing, ✓ saves and ✗ discards.
 struct NameEditor: View {
     let presentation: QuotaPresentation
     let model: AppModel
