@@ -13,6 +13,7 @@ struct SettingsView: View {
     let model: AppModel
 
     @State private var notificationsEnabled = PreferenceConstants.defaultNotificationsEnabled
+    @State private var notificationSettings = PreferenceConstants.defaultNotificationSettings
     @State private var integrationIntervals: [String: TimeInterval] = [:]
     @State private var suggestedIntervals: [String: TimeInterval] = [:]
     @State private var automaticUpdateChecksEnabled =
@@ -27,23 +28,7 @@ struct SettingsView: View {
             launchSettings
             menuBarSettings
             MenuBarIntegrationSettings(model: model)
-            Section {
-                HStack(alignment: .firstTextBaseline) {
-                    Toggle(isOn: writing($notificationsEnabled, to: model.setNotificationsEnabled)) {
-                        Label("Enable notifications", systemImage: "bell")
-                    }
-                    SettingInfoButton(
-                        explanation: """
-                        When on, Quota can alert you about quota conditions \
-                        (for example a limit reached) through Notification Centre. \
-                        When off, those alerts are not delivered; the menu bar and \
-                        window still show the same figures.
-                        """
-                    )
-                }
-            } header: {
-                Text("Notifications")
-            }
+            notificationsSection
 
             Section {
                 ForEach(connectedIntegrations) { listing in
@@ -161,6 +146,91 @@ struct SettingsView: View {
             }
         }
         .onAppear { loginItemStatus = SMAppService.mainApp.status }
+    }
+
+    private var notificationsSection: some View {
+        Section {
+            HStack(alignment: .firstTextBaseline) {
+                Toggle(isOn: writing($notificationsEnabled, to: model.setNotificationsEnabled)) {
+                    Label("Enable notifications", systemImage: "bell")
+                }
+                SettingInfoButton(
+                    explanation: """
+                    When on, Quota alerts you about the kinds you choose below. \
+                    Alerts always appear in the menu bar popover; Notification \
+                    Centre is used when macOS allows it. When off, nothing is \
+                    announced.
+                    """
+                )
+            }
+            if model.systemNotificationsUnavailable, notificationsEnabled {
+                Text("Notification Centre is unavailable for this build. Alerts still show in the popover.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(NotificationKind.allCases, id: \.self) { kind in
+                Toggle(
+                    isOn: kindBinding(kind),
+                    label: { Text(Self.label(for: kind)) }
+                )
+                .disabled(!notificationsEnabled)
+            }
+            if notificationSettings.enabledKinds.contains(.dailyShareNearlySpent),
+               notificationsEnabled
+            {
+                VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+                    Text("Warn when \(Int(notificationSettings.dailyShareThreshold * 100))% of today's share is left")
+                    Slider(
+                        value: thresholdBinding,
+                        in: NotificationConstants.minimumDailyShareThreshold
+                            ... NotificationConstants.maximumDailyShareThreshold,
+                        step: NotificationConstants.minimumDailyShareThreshold
+                    )
+                    .disabled(!notificationsEnabled)
+                }
+            }
+        } header: {
+            Text("Notifications")
+        }
+    }
+
+    private func kindBinding(_ kind: NotificationKind) -> Binding<Bool> {
+        Binding(
+            get: { notificationSettings.enabledKinds.contains(kind) },
+            set: { enabled in
+                guard reload.isReady else { return }
+                if enabled {
+                    notificationSettings.enabledKinds.insert(kind)
+                } else {
+                    notificationSettings.enabledKinds.remove(kind)
+                }
+                reload.noteUserEdit()
+                Task { await model.setNotificationKind(kind, enabled: enabled) }
+            }
+        )
+    }
+
+    private var thresholdBinding: Binding<Double> {
+        Binding(
+            get: { notificationSettings.dailyShareThreshold },
+            set: { value in
+                guard reload.isReady else { return }
+                notificationSettings.dailyShareThreshold = value
+                reload.noteUserEdit()
+                Task { await model.setDailyShareThreshold(value) }
+            }
+        )
+    }
+
+    private static func label(for kind: NotificationKind) -> String {
+        switch kind {
+        case .limitReached:
+            "Limit reached"
+        case .providerNeedsAction:
+            "Sign-in required"
+        case .dailyShareNearlySpent:
+            "Today's share nearly spent"
+        }
     }
 
     private var menuBarSettings: some View {
@@ -309,6 +379,7 @@ struct SettingsView: View {
     private func reloadFromPreferences() async {
         let ticket = reload.begin()
         let notifications = await model.notificationsEnabled()
+        let kinds = await model.notificationSettings()
         let intervals = await model.refreshIntervalsByIntegration()
         var suggestions: [String: TimeInterval] = [:]
         for listing in connectedIntegrations {
@@ -324,6 +395,7 @@ struct SettingsView: View {
             return
         case .apply:
             notificationsEnabled = notifications
+            notificationSettings = kinds
             integrationIntervals = intervals
             suggestedIntervals = suggestions
             automaticUpdateChecksEnabled = automatic

@@ -17,4 +17,7 @@ public enum PreferenceConstants {
 
     /// Whether the app checks GitHub for a newer release on its own.
     public static let defaultAutomaticUpdateChecksEnabled = true
+
+    /// Default per-kind notification choices when the user has not configured them.
+    public static let defaultNotificationSettings = NotificationSettings.default
 }

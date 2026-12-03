@@ -74,6 +74,7 @@ enum SyncFixture {
                 timelines: timelines,
                 providers: providers,
                 plans: plans,
+                dailyUsage: dailyUsageRepository(store),
                 engine: AllocationEngine(calendar: calendar),
                 fetcher: fetcher,
                 calendar: calendar,
@@ -106,6 +107,7 @@ enum SyncFixture {
             timelines: repositories.timelines,
             providers: repositories.providers,
             plans: repositories.plans,
+            dailyUsage: dailyUsageRepository(store),
             engine: AllocationEngine(calendar: calendar),
             fetcher: fetcher,
             calendar: calendar,
@@ -138,6 +140,7 @@ enum SyncFixture {
         let timelines: TimelineRepository
         let providers: ProviderRepository
         let plans: AllocationPlanRepository
+        let dailyUsage: DailyUsageRepository
         let preferences: PreferencesRepository
 
         init(store: any QuotaStore) {
@@ -146,6 +149,7 @@ enum SyncFixture {
             timelines = TimelineRepository(store: store)
             providers = ProviderRepository(store: store)
             plans = AllocationPlanRepository(store: store)
+            dailyUsage = DailyUsageRepository(store: store)
             preferences = PreferencesRepository(store: store)
         }
     }
@@ -225,6 +229,7 @@ enum SyncFixture {
             timelines: repositories.timelines,
             providers: repositories.providers,
             plans: repositories.plans,
+            dailyUsage: repositories.dailyUsage,
             engine: AllocationEngine(calendar: calendar),
             fetcher: fetcher,
             calendar: calendar,

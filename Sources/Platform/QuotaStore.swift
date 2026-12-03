@@ -105,6 +105,18 @@ public protocol QuotaStore: Sendable {
     /// there would be no absent field left to merge into.
     func savePreferences(_ preferences: Preferences) async throws
 
+    /// Reads what the application has already announced about each quota.
+    func loadNotificationStates() async throws -> [NotificationStateRecord]
+
+    /// Replaces the remembered announcements with `records`.
+    func saveNotificationStates(_ records: [NotificationStateRecord]) async throws
+
+    /// Reads permanent daily usage rollups.
+    func loadDailyUsage() async throws -> [DailyUsageRecord]
+
+    /// Replaces permanent daily usage rollups with `records`.
+    func saveDailyUsage(_ records: [DailyUsageRecord]) async throws
+
     /// Reads the set of providers this machine has a record of installing.
     ///
     /// A fact about a directory, kept separately from the quotas configured

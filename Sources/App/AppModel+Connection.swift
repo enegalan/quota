@@ -132,12 +132,20 @@ extension AppModel {
 
     /// Enables or disables quota notifications.
     func setNotificationsEnabled(_ enabled: Bool) async {
+        notificationPreferencesGeneration += 1
         await perform {
             try await self.savePreferences {
                 let current = try await self.environment.preferences.load()
                 try await self.environment.preferences.save(current.withNotificationsEnabled(enabled))
             }
         }
+        // Again after the write: an evaluation that began during it took the
+        // first bump but may have read the preferences before the save.
+        notificationPreferencesGeneration += 1
+        if enabled {
+            await requestSystemNotificationPermissionIfNeeded()
+        }
+        await evaluateNotifications()
     }
 
     /// A diagnostic dump of local state with no credentials.

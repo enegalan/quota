@@ -18,7 +18,7 @@ Status:
 | Cursor                 | https://cursor.com                  | Implemented | Plan usage, including per-action quotas if the editor exposes them |
 | Antigravity            | https://antigravity.google          | Implemented | Antigravity platform AI credits and quota                          |
 | GitHub Copilot         | https://github.com/features/copilot | Implemented | Premium usage, requests per model, plan limits                     |
-| Windsurf               | https://windsurf.com                | Candidate   | Credits and actions consumed during flows                          |
+| Windsurf               | https://windsurf.com                | Implemented | Credits and actions consumed during flows                          |
 | JetBrains AI Assistant | https://www.jetbrains.com/ai/       | Implemented | Plan credits per IDE and month                                     |
 | Sourcegraph Cody       | https://sourcegraph.com/cody        | Candidate   | Usage and quotas per instance                                      |
 | Supermaven             | https://supermaven.com              | Candidate   | Free/Pro plan usage                                                |
@@ -36,6 +36,6 @@ Status:
 | ------------------ | ----------------------------------- | ----------- | --------------------------------------------- |
 | Claude Code        | https://claude.com/code             | Implemented | Claude subscription or API usage while coding |
 | OpenAI Codex CLI   | https://openai.com/codex            | Implemented | Codex plan usage and limits                   |
-| Gemini CLI         | https://gemini.google.com           | Planned     | Gemini usage for terminal development         |
+| Gemini CLI         | https://gemini.google.com           | Candidate   | Gemini usage for terminal development         |
 | GitHub Copilot CLI | https://github.com/features/copilot | Planned     | Copilot usage from terminal                   |
 | Amazon Q Developer | https://aws.amazon.com/q/developer  | Planned     | Per-user and per-team quotas                  |

@@ -104,6 +104,7 @@ public struct SyncCoordinator: Sendable {
     // Internal rather than private so the filing extension can reach them, as the
     // reading extension already does for the repositories.
     let plans: AllocationPlanRepository
+    let dailyUsage: DailyUsageRepository
     let engine: AllocationEngine
     let fetcher: any UsageFetching
     let relativeTime: RelativeTime
@@ -118,6 +119,7 @@ public struct SyncCoordinator: Sendable {
         timelines: TimelineRepository,
         providers: ProviderRepository,
         plans: AllocationPlanRepository,
+        dailyUsage: DailyUsageRepository,
         engine: AllocationEngine,
         fetcher: any UsageFetching,
         relativeTime: RelativeTime = RelativeTime(),
@@ -131,6 +133,7 @@ public struct SyncCoordinator: Sendable {
         self.timelines = timelines
         self.providers = providers
         self.plans = plans
+        self.dailyUsage = dailyUsage
         self.engine = engine
         self.fetcher = fetcher
         self.relativeTime = relativeTime
@@ -281,7 +284,7 @@ public struct SyncCoordinator: Sendable {
             // them would erase the baseline of the day over a change of
             // precision. Dropped before the new point is added so the timeline
             // is never briefly a mix.
-            try await timelines.prune(quotaID: quota.id, before: bucket.period.start)
+            try await closeOutPeriod(of: quota, bucketID: bucketID, accountLabel: accountLabel, until: bucket.period)
         }
         try await appendToTimeline(
             bucket,

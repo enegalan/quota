@@ -144,6 +144,26 @@ public struct CodableStore: QuotaStore, Sendable {
         try await save(preferences, to: PersistenceConstants.FileName.preferences)
     }
 
+    /// Reads remembered announcements, treating unreadable as none.
+    public func loadNotificationStates() async throws -> [NotificationStateRecord] {
+        try await load(PersistenceConstants.FileName.notifications) ?? []
+    }
+
+    /// Writes remembered announcements.
+    public func saveNotificationStates(_ records: [NotificationStateRecord]) async throws {
+        try await save(records, to: PersistenceConstants.FileName.notifications)
+    }
+
+    /// Reads daily usage rollups, treating unreadable as none.
+    public func loadDailyUsage() async throws -> [DailyUsageRecord] {
+        try await load(PersistenceConstants.FileName.dailyUsage) ?? []
+    }
+
+    /// Writes daily usage rollups.
+    public func saveDailyUsage(_ records: [DailyUsageRecord]) async throws {
+        try await save(records, to: PersistenceConstants.FileName.dailyUsage)
+    }
+
     /// Reads the installed-providers family, treating unreadable as none.
     ///
     /// Nothing is inferred from the directory here. A store that scanned the

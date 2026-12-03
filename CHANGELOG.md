@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The "Reading is stale" notification setting. It only added a line to the popover, which no longer lists notifications; the popover already shows when each reading was taken.
+- Quiet hours (22:00–08:00). Notifications are delivered when their condition arises; use macOS Focus or Do Not Disturb to silence them. Saved preferences that still contain quiet hours load as before.
+
 ## [1.4.14] - 2026-12-01
 
 ### Added

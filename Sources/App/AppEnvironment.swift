@@ -24,6 +24,9 @@ struct AppEnvironment {
     let plans: AllocationPlanRepository
     let preferences: PreferencesRepository
     let installed: InstalledProviderRepository
+    let notifications: NotificationStateRepository
+    let dailyUsage: DailyUsageRepository
+    let notificationDeliverer: any NotificationDelivering
     let manager: PluginManager
     let installer: PluginInstaller
     let coordinator: SyncCoordinator
@@ -57,7 +60,8 @@ struct AppEnvironment {
         now: @escaping @Sendable () -> Date,
         pluginsDirectory: URL,
         logDirectory: URL,
-        launcher: any ProcessLaunching
+        launcher: any ProcessLaunching,
+        notificationDeliverer: any NotificationDelivering
     ) {
         self.store = store
         self.credentials = credentials
@@ -69,6 +73,7 @@ struct AppEnvironment {
         self.pluginsDirectory = pluginsDirectory
         self.logDirectory = logDirectory
         self.launcher = launcher
+        self.notificationDeliverer = notificationDeliverer
         quotas = quotaRepository(store)
         snapshots = snapshotRepository(store)
         timelines = timelineRepository(store)
@@ -76,12 +81,15 @@ struct AppEnvironment {
         plans = allocationPlanRepository(store)
         preferences = preferencesRepository(store)
         installed = installedProviderRepository(store)
+        notifications = notificationStateRepository(store)
+        dailyUsage = dailyUsageRepository(store)
         coordinator = SyncCoordinator(
             quotas: quotas,
             snapshots: snapshots,
             timelines: timelines,
             providers: providers,
             plans: plans,
+            dailyUsage: dailyUsage,
             engine: AllocationEngine(calendar: calendar),
             fetcher: fetcher,
             calendar: calendar,
@@ -128,7 +136,8 @@ struct AppEnvironment {
             now: { Date() },
             pluginsDirectory: paths.plugins,
             logDirectory: paths.logs,
-            launcher: launcher
+            launcher: launcher,
+            notificationDeliverer: SystemNotificationDeliverer()
         )
     }
 
@@ -142,7 +151,8 @@ struct AppEnvironment {
         fetcher: any UsageFetching,
         now: Date,
         calendar: Calendar = .current,
-        bundleDirectory: URL? = nil
+        bundleDirectory: URL? = nil,
+        notificationDeliverer: any NotificationDelivering = RecordingNotificationDeliverer()
     ) -> AppEnvironment {
         // The fetcher is supplied whole rather than assembled, because a preview
         // has no installed providers to read and a test's scripted provider is
@@ -182,7 +192,8 @@ struct AppEnvironment {
             launcher: SystemProcessLauncher(
                 logDirectory: FileManager.default.temporaryDirectory
                     .appendingPathComponent("quota-preview-logs", isDirectory: true)
-            )
+            ),
+            notificationDeliverer: notificationDeliverer
         )
     }
 

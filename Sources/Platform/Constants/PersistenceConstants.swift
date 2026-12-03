@@ -21,6 +21,10 @@ public enum PersistenceConstants {
         public static let allocationPlans = "allocationPlans.json"
         public static let providers = "providers.json"
         public static let preferences = "preferences.json"
+        /// Conditions last announced per quota, so the same doorbell does not ring twice.
+        public static let notifications = "notifications.json"
+        /// One measured day per pool, kept after the raw timeline forgets it.
+        public static let dailyUsage = "dailyusage.json"
         /// What the installer recorded about providers on this machine.
         ///
         /// Separate from `providers.json` because the two change for different

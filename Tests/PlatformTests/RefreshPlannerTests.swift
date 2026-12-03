@@ -70,6 +70,7 @@ struct RefreshPlannerTests {
             timelines: store.timelines,
             providers: store.providers,
             plans: store.plans,
+            dailyUsage: DailyUsageRepository(store: CodableStore.inMemory()),
             engine: AllocationEngine(calendar: calendar),
             fetcher: ScriptedProvider([]),
             calendar: calendar,
