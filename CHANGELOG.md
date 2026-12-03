@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Removed
+## [1.5.0] - 2026-12-03
 
-- The "Reading is stale" notification setting. It only added a line to the popover, which no longer lists notifications; the popover already shows when each reading was taken.
-- Quiet hours (22:00–08:00). Notifications are delivered when their condition arises; use macOS Focus or Do Not Disturb to silence them. Saved preferences that still contain quiet hours load as before.
+### Added
+
+- Gemini CLI integration.
+- Windsurf integration for usage tracking.
+- Usage history in quota detail: a daily chart of measured usage against the plan, marking days over plan.
+- macOS Notification Centre alerts, configurable per kind in Settings: limit reached, provider needs action, and daily allocation nearly spent. Use macOS Focus or Do Not Disturb to silence them.
+- Quota detail can rename a quota, change its allocation policy, and switch it to watch another eligible usage bucket.
 
 ## [1.4.14] - 2026-12-01
 
