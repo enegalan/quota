@@ -1,0 +1,65 @@
+---
+import { useI18n } from "../../i18n/index.ts";
+import {
+  PERIOD_END,
+  DAYS_LEFT,
+  TODAY_PLANNED,
+  USED_OVERALL,
+  USED_TODAY,
+  fmt,
+} from "../../data/example.ts";
+
+const { t, date } = useI18n(Astro);
+const remainingToday = Math.max(TODAY_PLANNED - USED_TODAY, 0);
+const barShare = Math.min(USED_TODAY / TODAY_PLANNED, 1) * 100;
+---
+
+<div class="rounded-b-xl border-2 border-line bg-surface p-6 shadow-[6px_6px_0_var(--c-shadow)]">
+  <p class="flex items-center gap-2 text-base font-semibold">
+    Cursor
+    <span class="rounded-md border-2 border-line bg-lime px-2 py-0.5 text-xs font-semibold text-on-hl">
+      {t("product.inMenuBar")}
+    </span>
+  </p>
+  <p class="text-sm text-muted">you@example.com</p>
+  <p class="mt-4 text-sm text-muted tabular-nums">
+    {t("product.planUsed", { percent: USED_OVERALL.toFixed(1) })}
+  </p>
+
+  <p class="mt-5 text-xs font-semibold tracking-wide text-muted uppercase">{t("product.today")}</p>
+  <p class="flex items-baseline gap-2">
+    <span class="text-6xl font-semibold tracking-tight tabular-nums">{fmt(TODAY_PLANNED)}%</span>
+    <span class="text-sm text-muted">{t("product.planned")}</span>
+  </p>
+
+  <div
+    class="mt-3 h-4 overflow-hidden rounded-md border-2 border-line bg-surface-2"
+    role="img"
+    aria-label={t("product.barLabel", { used: fmt(USED_TODAY), planned: fmt(TODAY_PLANNED) })}
+  >
+    <div
+      class="h-full border-r-2 border-line bg-accent"
+      style={`width: ${barShare.toFixed(1)}%`}
+    ></div>
+  </div>
+  <p class="mt-2 flex justify-between text-sm tabular-nums">
+    <span>
+      <span class="font-semibold">{fmt(USED_TODAY)}%</span>{" "}
+      <span class="text-muted">{t("product.used")}</span>
+    </span>
+    <span>
+      <span class="font-semibold">{fmt(remainingToday)}%</span>{" "}
+      <span class="text-muted">{t("product.remaining")}</span>
+    </span>
+  </p>
+
+  <p class="mt-4 text-sm text-muted tabular-nums">
+    {t("product.daysRemaining", { days: DAYS_LEFT, date: date(PERIOD_END) })}
+  </p>
+  <p class="text-sm text-muted">{t("product.updated")}</p>
+
+  <div class="mt-4 flex justify-between border-t-2 border-line pt-3 text-sm">
+    <span class="text-muted">{t("product.otherQuotas")}</span>
+    <span class="tabular-nums">Claude Code 71%</span>
+  </div>
+</div>

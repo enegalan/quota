@@ -1,0 +1,127 @@
+---
+import Page from "../layouts/Page.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { latestVersion } from "../lib/changelog.ts";
+import { faqJsonLd } from "../lib/faq.ts";
+import { SITE } from "../lib/site.ts";
+import { localizedProviders } from "../i18n/providers.ts";
+import { localeOf, useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { m, t, tr, link } = useI18n(Astro);
+const words = m.privacy;
+const providers = localizedProviders(localeOf(Astro));
+const withRequests = providers.filter((p) => p.requests.length > 0);
+const withoutRequests = providers.filter((p) => p.requests.length === 0);
+const faq = words.faq.items;
+---
+
+<Page
+  title={words.title}
+  description={words.description}
+  path="/privacy/"
+  lead={words.lead}
+  extraJsonLd={[faqJsonLd(faq)]}
+>
+  <div class="prose-page">
+    <h2 id="credentials">{words.credentials.heading}</h2>
+    <ul>
+      {words.credentials.items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+
+    <h2 id="on-your-mac">{words.onYourMac.heading}</h2>
+    <p set:html={tr("privacy.onYourMac.text")} />
+
+    <h2 id="requests">{words.requests.heading}</h2>
+    <p>{words.requests.lead}</p>
+    <h3>{words.requests.toProviders}</h3>
+  </div>
+
+  <div class="mt-4 max-w-3xl overflow-x-auto rounded-xl border-2 border-line bg-surface">
+    <table class="w-full min-w-[34rem] text-left text-sm">
+      <caption class="sr-only">{words.requests.caption}</caption>
+      <thead class="border-b-2 border-line text-muted">
+        <tr>
+          <th
+            scope="col"
+            class="px-4 py-3 font-semibold"
+          >
+            {words.requests.integration}
+          </th>
+          <th
+            scope="col"
+            class="px-4 py-3 font-semibold"
+          >
+            {words.requests.requests}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {withRequests.map((provider) => (
+          <tr class="border-b border-line align-top last:border-0">
+            <th
+              scope="row"
+              class="px-4 py-3 font-semibold"
+            >
+              <a
+                class="link no-underline"
+                href={link(`/providers/${provider.slug}/`)}
+              >
+                {provider.name}
+              </a>
+            </th>
+            <td class="px-4 py-3">
+              <ul class="space-y-1">
+                {provider.requests.map((request) => (
+                  <li>
+                    <code class="code-inline">{request.url}</code>
+                  </li>
+                ))}
+              </ul>
+            </td>
+          </tr>
+        ))}
+        <tr class="align-top">
+          <th
+            scope="row"
+            class="px-4 py-3 font-semibold"
+          >
+            {withoutRequests.map((p) => p.name).join(", ")}
+          </th>
+          <td class="px-4 py-3 text-muted">{words.requests.none}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose-page">
+    <p>{words.requests.undocumented}</p>
+    <h3>{words.requests.toGithub}</h3>
+    <p set:html={tr("privacy.requests.github")} />
+
+    <h2 id="sandbox">{words.sandbox.heading}</h2>
+    <p set:html={tr("privacy.sandbox.text")} />
+
+    <h2 id="website">{words.website.heading}</h2>
+    <p>{t("privacy.website.text", { analytics: t("pending.analytics") })}</p>
+
+    <h2 id="faq">{words.faq.heading}</h2>
+    {faq.map((item) => (
+      <div>
+        <h3>{item.question}</h3>
+        <p>{item.answer}</p>
+      </div>
+    ))}
+
+    <p
+      class="mt-10 text-sm text-muted"
+      set:html={tr("privacy.checked", { version, issuesUrl: SITE.issuesUrl })}
+    />
+  </div>
+
+  <div class="mt-10">
+    <DownloadButton version={version} />
+  </div>
+</Page>

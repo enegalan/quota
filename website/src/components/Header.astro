@@ -1,0 +1,108 @@
+---
+import { SITE, href } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const { t, link } = useI18n(Astro);
+
+const links = [
+  { label: t("nav.home"), path: "/" },
+  { label: t("nav.howItWorks"), path: "/how-it-works/" },
+  { label: t("nav.providers"), path: "/providers/" },
+  { label: t("nav.privacy"), path: "/privacy/" },
+  { label: t("nav.changelog"), path: "/changelog/" },
+];
+
+const isCurrent = (target: string) =>
+  path === target || (target !== "/" && path.startsWith(target.slice(0, -1) + "/"));
+---
+
+<header class="sticky top-0 z-40 border-b-2 border-line bg-bg">
+  <div class="container-page flex min-h-16 items-center justify-between gap-4">
+    <a
+      href={link("/")}
+      class="flex items-center gap-2.5 rounded-lg text-2xl font-semibold tracking-tight"
+    >
+      <img
+        src={href("/app-icon.png")}
+        alt=""
+        width="32"
+        height="32"
+        class="size-8"
+      />
+      <span>Quota</span>
+    </a>
+
+    <nav
+      aria-label={t("nav.main")}
+      class="hidden items-center gap-1 md:flex"
+    >
+      {links.map((item) => (
+        <a
+          href={link(item.path)}
+          aria-current={isCurrent(item.path) ? "page" : undefined}
+          class="rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-hl hover:text-on-hl aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-pop aria-[current=page]:decoration-4 aria-[current=page]:underline-offset-8"
+        >
+          {item.label}
+        </a>
+      ))}
+      <a
+        href={SITE.repoUrl}
+        rel="noopener"
+        class="rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-hl hover:text-on-hl"
+      >
+        {t("nav.github")}
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a
+        href={link("/download/")}
+        class="btn-primary !min-h-10 !px-4 !py-2 !text-sm"
+      >
+        {t("nav.download")}
+      </a>
+      <details class="relative md:hidden">
+        <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-line bg-hl text-on-hl shadow-[3px_3px_0_var(--c-shadow)] [&::-webkit-details-marker]:hidden">
+          <span class="sr-only">{t("nav.menu")}</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            class="size-5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </summary>
+        <nav
+          aria-label={t("nav.menu")}
+          class="absolute right-0 mt-2 flex w-56 flex-col rounded-xl border-2 border-line bg-surface p-2 shadow-[6px_6px_0_var(--c-shadow)]"
+        >
+          {links.map((item) => (
+            <a
+              href={link(item.path)}
+              aria-current={isCurrent(item.path) ? "page" : undefined}
+              class="rounded-lg px-3 py-3 text-base font-medium hover:bg-surface-2 aria-[current=page]:text-accent"
+            >
+              {item.label}
+            </a>
+          ))}
+          <a
+            href={SITE.repoUrl}
+            rel="noopener"
+            class="rounded-lg px-3 py-3 text-base font-medium hover:bg-surface-2"
+          >
+            {t("nav.github")}
+          </a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

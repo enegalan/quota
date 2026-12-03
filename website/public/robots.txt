@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://enegalan.github.io/quota/sitemap-index.xml

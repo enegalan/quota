@@ -1,0 +1,193 @@
+---
+import Page from "../layouts/Page.astro";
+import Calculator from "../components/Calculator.tsx";
+import DownloadButton from "../components/DownloadButton.astro";
+import {
+  EVEN_PLAN,
+  PERIOD_END,
+  REMAINING_AT_DAY_START,
+  TODAY,
+  TODAY_PLAN,
+  fmt,
+} from "../data/example.ts";
+import { plan, type WeekdayWeights } from "../lib/allowance.ts";
+import { latestVersion } from "../lib/changelog.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { locale, m, t, tr, rich, date, dateWithWeekday, weekdays } = useI18n(Astro);
+const words = m.howItWorks;
+
+// A weekday counts double a weekend day.
+const WEIGHTED: WeekdayWeights = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 1 };
+const weighted = plan({
+  remaining: REMAINING_AT_DAY_START,
+  asOf: TODAY,
+  periodEnd: PERIOD_END,
+  weights: WEIGHTED,
+});
+
+/** How many days land on each share, so the text can say it without hand-typed numbers. */
+const tally = (days: { percentage: number; weekday: number }[], weekend: boolean) => {
+  const counts = new Map<number, number>();
+  for (const day of days) {
+    if ((day.weekday === 1 || day.weekday === 7) !== weekend) continue;
+    counts.set(day.percentage, (counts.get(day.percentage) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[0] - a[0]);
+};
+const describe = (entries: [number, number][]) =>
+  entries.map(([value, count]) => `${count} × ${fmt(value)}%`).join(words.example.join);
+
+const weekdayShare = TODAY_PLAN.days.find((d) => d.weekday !== 1 && d.weekday !== 7)!.percentage;
+const weekdayCount = TODAY_PLAN.days.filter((d) => d.percentage > 0).length;
+const weekendCount = TODAY_PLAN.days.length - weekdayCount;
+
+const { policies } = words.example;
+const rows = [
+  {
+    ...policies.even,
+    weekday: describe(tally(EVEN_PLAN.days, false)),
+    weekend: describe(tally(EVEN_PLAN.days, true)),
+  },
+  {
+    ...policies.weekdaysOnly,
+    weekday: describe(tally(TODAY_PLAN.days, false)),
+    weekend: describe(tally(TODAY_PLAN.days, true)),
+  },
+  {
+    ...policies.weekdaysDouble,
+    weekday: describe(tally(weighted.days, false)),
+    weekend: describe(tally(weighted.days, true)),
+  },
+];
+---
+
+<Page
+  title={words.title}
+  heading={words.heading}
+  description={words.description}
+  path="/how-it-works/"
+  lead={words.lead}
+>
+  <div class="prose-page">
+    <h2 id="inputs">{words.inputs.heading}</h2>
+    <ol>
+      {words.inputs.items.map((item) => (
+        <li set:html={rich(item)} />
+      ))}
+    </ol>
+    <p>{words.inputs.note}</p>
+
+    <h2 id="calculation">{words.calculation.heading}</h2>
+    <ol>
+      {words.calculation.items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ol>
+    <p>{words.calculation.note}</p>
+
+    <h2 id="example">{words.example.heading}</h2>
+    <p>
+      {t("howItWorks.example.intro", {
+        renewal: date(PERIOD_END),
+        today: dateWithWeekday(TODAY),
+        remaining: fmt(REMAINING_AT_DAY_START),
+        days: EVEN_PLAN.days.length,
+      })}
+    </p>
+    <div class="not-prose mt-5 overflow-x-auto rounded-xl border-2 border-line bg-surface">
+      <table class="w-full min-w-[34rem] text-left text-sm tabular-nums">
+        <caption class="sr-only">{words.example.caption}</caption>
+        <thead class="border-b-2 border-line text-muted">
+          <tr>
+            <th
+              scope="col"
+              class="px-4 py-3 font-semibold"
+            >
+              {words.example.columns.policy}
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 font-semibold"
+            >
+              {words.example.columns.weights}
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 font-semibold"
+            >
+              {words.example.columns.weekdays}
+            </th>
+            <th
+              scope="col"
+              class="px-4 py-3 font-semibold"
+            >
+              {words.example.columns.weekend}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr class="border-b border-line last:border-0">
+              <th
+                scope="row"
+                class="px-4 py-3 font-semibold"
+              >
+                {row.name}
+              </th>
+              <td class="px-4 py-3 text-muted">{row.weights}</td>
+              <td class="px-4 py-3">{row.weekday}</td>
+              <td class="px-4 py-3">{row.weekend || words.example.none}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      {t("howItWorks.example.outro", {
+        weekdays: weekdayCount,
+        weekend: weekendCount,
+        remaining: fmt(REMAINING_AT_DAY_START),
+        share: fmt(weekdayShare),
+      })}
+    </p>
+
+    <h2 id="weekdays">{words.weekdays.heading}</h2>
+    <p>{words.weekdays.text}</p>
+
+    <h2 id="policies">{words.policies.heading}</h2>
+    <ul>
+      {words.policies.items.map((item) => (
+        <li set:html={rich(item)} />
+      ))}
+    </ul>
+
+    <h2 id="today">{words.today.heading}</h2>
+    <p>{words.today.text}</p>
+
+    <h2 id="renewal">{words.renewal.heading}</h2>
+    <p>{words.renewal.text}</p>
+
+    <h2 id="try-it">{words.tryIt.heading}</h2>
+    <p>{words.tryIt.text}</p>
+  </div>
+
+  <div class="mt-6 max-w-3xl">
+    <Calculator
+      client:visible
+      locale={locale}
+      messages={m.calculator}
+      weekdayNames={{ short: weekdays("short"), long: weekdays("long") }}
+      initial={{ usedBeforeToday: 100 - REMAINING_AT_DAY_START, today: TODAY, renewal: PERIOD_END }}
+    />
+  </div>
+
+  <div class="mt-14">
+    <DownloadButton version={version} />
+    <p
+      class="mt-5 text-sm text-muted"
+      set:html={tr("howItWorks.which")}
+    />
+  </div>
+</Page>
