@@ -1,68 +1,68 @@
-# Ventas y propuesta de valor
+# Sales and value proposition
 
-Quota se instala y se usa sin vendedor, así que "sales enablement" aquí significa dar al visitante, y a quien lo recomienda en un hilo o un equipo, todo lo necesario para decidir en una sola visita. Este documento define la audiencia, la propuesta, las objeciones y la prueba disponible.
+Quota is installed and used without a salesperson, so "sales enablement" here means giving the visitor, and whoever recommends it in a thread or a team, everything needed to decide in a single visit. This document defines the audience, the proposition, the objections and the proof available.
 
-## Propuesta de valor
+## Value proposition
 
-Frase base, tomada del README: ¿cuánto de mi cupo restante puedo usar cada día hasta que se renueve?
+Base sentence, taken from the README: how much of my remaining quota can I use each day until it renews?
 
-La alternativa actual es mirar el panel de cada proveedor, que dice cuánto has gastado, no cuánto puedes gastar hoy. Quota convierte consumo, tiempo restante y política de reparto en un número diario en la barra de menús.
+The current alternative is to look at each provider's dashboard, which says how much you have spent, not how much you can spend today. Quota turns consumption, remaining time and distribution policy into a daily number in the menu bar.
 
-## Audiencia y mensaje por perfil
+## Audience and message by profile
 
-| Perfil | Qué le duele | Mensaje que debe ver |
-| --- | --- | --- |
-| Desarrollador con una suscripción con límite (Claude Code, Cursor, Codex) | Se queda sin cupo antes de la renovación y no se entera hasta que falla | Sabes hoy cuánto puedes usar para llegar al final del ciclo |
-| Desarrollador con varias suscripciones | Cada panel está en un sitio distinto y con un ciclo distinto | Todos los proveedores y cuotas en una sola ventana, cada uno con su renovación |
-| Quien quiere repartir el uso (más en semana, menos en fin de semana) | Los paneles no permiten planificar | Pesos por día de la semana y políticas propias por cuota |
-| Desarrollador sensible a la privacidad | No quiere dar sus credenciales a un servicio nuevo | Sin cuenta, sin backend, credenciales solo en el Llavero de macOS |
-| Contribuidor | Usa un proveedor que Quota no soporta | Cómo escribir un plugin (enlace a DEVELOPMENT.md) |
+| Profile                                                                | What hurts                                                            | Message they should see                                           |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Developer with a capped subscription (Claude Code, Cursor, Codex)      | Runs out of quota before the renewal and only finds out when it fails | You know today how much you can use to reach the end of the cycle |
+| Developer with several subscriptions                                   | Each dashboard is in a different place with a different cycle         | All providers and quotas in one window, each with its own renewal |
+| Someone who wants to spread usage (more on weekdays, less at weekends) | Dashboards do not allow planning                                      | Weights per day of the week and custom policies per quota         |
+| Privacy-conscious developer                                            | Does not want to hand credentials to a new service                    | No account, no backend, credentials only in the macOS Keychain    |
+| Contributor                                                            | Uses a provider Quota does not support                                | How to write a plugin (link to DEVELOPMENT.md)                    |
 
-Fuera de alcance: equipos y empresas con compras centralizadas. Quota es una app local de un solo usuario; la web no debe prometer gestión de equipo.
+Out of scope: teams and companies with centralised purchasing. Quota is a local single-user app; the website must not promise team management.
 
-## Diferenciadores defendibles
+## Defensible differentiators
 
-Solo se afirma lo que el repositorio demuestra.
+Only what the repository demonstrates is claimed.
 
-1. Responde "cuánto puedo usar hoy", no solo "cuánto he usado". Verificable en el producto.
-2. Recalcula sola cuando el proveedor reporta consumo nuevo. Verificable en el producto.
-3. Sin backend ni cuenta; los datos se quedan en el Mac, salvo las peticiones que la app hace al propio proveedor (texto del README). Verificable en el código abierto.
-4. Código abierto, con plugins para añadir proveedores. Condición: falta el fichero `LICENSE` (ver Huecos en 04-content-plan.md); hasta resolverlo no se escribe "open source" como sello de licencia.
+1. It answers "how much can I use today", not just "how much have I used". Verifiable in the product.
+2. It recalculates by itself when the provider reports new usage. Verifiable in the product.
+3. No backend or account; data stays on the Mac, except for the requests the app makes to the provider itself (README wording). Verifiable in the open source code.
+4. Open source, with plugins to add providers. Condition: the `LICENSE` file is missing (see Gaps in 04-content-plan.md); until that is resolved, "open source" is not written as a licence badge.
 
-No se compara con competidores por nombre: no hay evidencia fechada y verificada de ninguno. Si se añade una página de alternativas, necesita fuente y fecha por cada línea.
+Quota is not compared with competitors by name: there is no dated, verified evidence for any of them. If an alternatives page is added, every line needs a source and a date.
 
-## Dónde Quota no encaja
+## Where Quota does not fit
 
-Decirlo reduce reclamaciones y aumenta confianza:
+Saying so reduces complaints and increases trust:
 
-- Solo macOS 14 o posterior. No hay Windows, Linux ni iOS.
-- La app no está en sandbox, por diseño (necesita leer el estado local del proveedor y hacer peticiones de red). Se explica, no se esconde.
-- macOS puede bloquear el primer arranque; hay que usar "Abrir igualmente".
-- Los proveedores marcados como Planned o Research aún no funcionan.
-- Quota no cambia ni aumenta el límite de ningún proveedor; solo ayuda a repartirlo.
+- macOS 14 or later only. No Windows, Linux or iOS.
+- The app is not sandboxed, by design (it needs to read the provider's local state and make network requests). This is explained, not hidden.
+- macOS may block the first launch; the user has to choose "Open Anyway".
+- Providers marked Planned or Research do not work yet.
+- Quota does not change or raise any provider's limit; it only helps spread it out.
 
-## Objeciones y respuestas
+## Objections and answers
 
-| Objeción | Preocupación real | Respuesta | Prueba | Pregunta de salida |
-| --- | --- | --- | --- | --- |
-| "¿Es seguro darle mis credenciales?" | Robo de tokens | Se guardan solo en el Llavero de macOS, nunca en preferencias, logs ni volcados de diagnóstico | README, sección de privacidad; código abierto para auditarlo | ¿Qué proveedor usas? Te cuento cómo lo conecta |
-| "No está firmado / macOS lo bloquea" | Malware | Es el comportamiento esperado en la primera apertura; se resuelve en Ajustes > Privacidad y seguridad > Abrir igualmente | Pasos del README | ¿Quieres los pasos con capturas? |
-| "No está en sandbox" | Alcance de permisos | Necesita leer el estado local del proveedor y llamar a su red; el conjunto de permisos se mantiene al mínimo | Fichero `App/Quota.entitlements` | ¿Prefieres revisar el fichero de permisos? |
-| "Mi proveedor no está" | Utilidad | Hay ocho integrados; los demás están en la hoja de ruta pública y se puede escribir un plugin | PROVIDERS.md, issues abiertas | ¿Cuál echas en falta? Abre una issue |
-| "Ya miro el panel del proveedor" | Estado actual suficiente | El panel dice lo gastado; Quota dice cuánto puedes gastar hoy y avisa antes de quedarte sin cupo | Funciones del README, notificaciones de la versión 1.5.0 | ¿Cuántas veces te has quedado sin cupo antes de renovar? |
-| "¿Cuánto cuesta?" | Compromiso | Pendiente de confirmar con el mantenedor | Hueco abierto | n/a |
-| "¿Seguirá mantenida?" | Abandono | Versiones frecuentes y changelog público | CHANGELOG.md: 1.4.13 (8 nov), 1.4.14 (1 dic), 1.5.0 (3 dic) | n/a |
+| Objection                                  | Real concern            | Answer                                                                                                      | Proof                                                       | Exit question                                              |
+| ------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------- |
+| "Is it safe to give it my credentials?"    | Token theft             | They are stored only in the macOS Keychain, never in preferences, logs or diagnostic dumps                  | README privacy section; open source so it can be audited    | Which provider do you use? I will tell you how it connects |
+| "It is not signed / macOS blocks it"       | Malware                 | It is the expected behaviour on first open; it is resolved in Settings > Privacy & Security > Open Anyway   | README steps                                                | Do you want the steps with screenshots?                    |
+| "It is not sandboxed"                      | Scope of permissions    | It needs to read the provider's local state and call its network; the permission set is kept to the minimum | `App/Quota.entitlements` file                               | Would you rather review the entitlements file?             |
+| "My provider is not there"                 | Usefulness              | Eight are built in; the rest are on the public roadmap and a plugin can be written                          | PROVIDERS.md, open issues                                   | Which one do you miss? Open an issue                       |
+| "I already look at the provider dashboard" | Current state is enough | The dashboard says what was spent; Quota says how much you can spend today and warns you before you run out | README features, version 1.5.0 notifications                | How many times have you run out of quota before renewing?  |
+| "How much does it cost?"                   | Commitment              | Pending confirmation from the maintainer                                                                    | Open gap                                                    | n/a                                                        |
+| "Will it stay maintained?"                 | Abandonment             | Frequent releases and a public changelog                                                                    | CHANGELOG.md: 1.4.13 (8 Nov), 1.4.14 (1 Dec), 1.5.0 (3 Dec) | n/a                                                        |
 
-## Prueba disponible hoy
+## Proof available today
 
-- Ocho integraciones implementadas.
-- Historial de versiones con fechas.
-- Funciones concretas de la versión 1.5.0: notificaciones configurables, historial de uso con gráfica diaria contra el plan, integración con Gemini CLI y Windsurf.
+- Eight implemented integrations.
+- Version history with dates.
+- Concrete features of version 1.5.0: configurable notifications, usage history with a daily chart against the plan, Gemini CLI and Windsurf integration.
 
-Prueba que no existe y no se debe fabricar: testimonios, número de usuarios o descargas, estrellas, "ahorra X horas", logos de clientes. Si el mantenedor reúne citas reales de usuarios, entran con nombre o con permiso explícito.
+Proof that does not exist and must not be fabricated: testimonials, number of users or downloads, stars, "saves X hours", customer logos. If the maintainer gathers real user quotes, they go in with a name or with explicit permission.
 
-## Recursos para quien recomienda Quota
+## Resources for people who recommend Quota
 
-- Párrafo de una línea y de tres líneas listos para copiar (en 04-content-plan.md).
-- Imagen Open Graph y capturas descargables.
-- Enlace directo a la última versión, que no cambie con cada release (`/releases/latest`).
+- One-line and three-line blurbs ready to copy (in 04-content-plan.md).
+- Open Graph image and downloadable screenshots.
+- Direct link to the latest release that does not change with each release (`/releases/latest`).

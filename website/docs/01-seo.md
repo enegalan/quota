@@ -1,74 +1,74 @@
 # SEO
 
-## Punto de partida
+## Starting point
 
-"Quota" es una palabra común (cuota, quota en inglés, Quota de otras marcas). Buscar solo "Quota" no llevará a la app. La web debe ganar por búsquedas descriptivas y por la marca combinada ("Quota macOS", "Quota menu bar app"). Hasta que haya dominio propio, la URL será `enegalan.github.io/quota/`, lo que limita la autoridad inicial; el enlazado desde el repositorio de GitHub es la señal más fuerte disponible.
+"Quota" is a common word (quota in several languages, plus other brands called Quota). Searching for "Quota" alone will not lead to the app. The website has to win on descriptive searches and on the combined brand ("Quota macOS", "Quota menu bar app"). Until there is a domain of its own, the URL will be `enegalan.github.io/quota/`, which limits initial authority; linking from the GitHub repository is the strongest signal available.
 
-## Intención de búsqueda y palabras clave
+## Search intent and keywords
 
-Las variantes son hipótesis a validar con Search Console tras el lanzamiento. No hay datos de volumen en el repo, así que no se asigna ninguno.
+The variants are hypotheses to validate with Search Console after launch. There is no volume data in the repo, so none is assigned.
 
-| Intención | Variantes candidatas (inglés primero) | URL |
-| --- | --- | --- |
-| Descubrir la app | "AI usage tracker macOS menu bar", "track AI subscription usage Mac", "AI quota menu bar app" | `/` |
-| Problema concreto | "how much Claude Code usage left", "Cursor usage limit tracker", "Codex usage limit remaining", "Copilot premium requests tracker" | `/providers/` y una página por proveedor |
-| Pacing | "how to pace AI usage until renewal", "daily allowance AI subscription" | `/how-it-works/` |
-| Confianza | "AI usage tracker no account", "Mac app Keychain credentials privacy" | `/privacy/` |
-| Instalar | "Quota macOS download", "Quota app install Open Anyway" | `/download/` |
-| Contribuir | "write plugin AI provider usage", "Quota plugin" | `/docs/plugins/` (enlace a DEVELOPMENT.md) |
+| Intent           | Candidate variants                                                                                                                 | URL                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Discover the app | "AI usage tracker macOS menu bar", "track AI subscription usage Mac", "AI quota menu bar app"                                      | `/`                                       |
+| Specific problem | "how much Claude Code usage left", "Cursor usage limit tracker", "Codex usage limit remaining", "Copilot premium requests tracker" | `/providers/` and one page per provider   |
+| Pacing           | "how to pace AI usage until renewal", "daily allowance AI subscription"                                                            | `/how-it-works/`                          |
+| Trust            | "AI usage tracker no account", "Mac app Keychain credentials privacy"                                                              | `/privacy/`                               |
+| Install          | "Quota macOS download", "Quota app install Open Anyway"                                                                            | `/download/`                              |
+| Contribute       | "write plugin AI provider usage", "Quota plugin"                                                                                   | `/docs/plugins/` (link to DEVELOPMENT.md) |
 
-Regla anti-canibalización: cada URL tiene un único tema principal. La portada no repite el contenido de proveedores, solo enlaza.
+Anti-cannibalisation rule: each URL has a single main topic. The home page does not repeat provider content, it only links to it.
 
-## Estructura de URLs
+## URL structure
 
 ```
-/                      portada
-/how-it-works/         el cálculo del cupo diario
-/providers/            tabla de proveedores y estado
+/                      home
+/how-it-works/         the daily allowance calculation
+/providers/            provider table and status
 /providers/<slug>/     claude-code, cursor, codex, copilot, gemini-cli, windsurf, antigravity, jetbrains
-/download/             instalación y requisitos
-/privacy/              privacidad y seguridad
-/changelog/            generado desde CHANGELOG.md
+/download/             installation and requirements
+/privacy/              privacy and security
+/changelog/            generated from CHANGELOG.md
 ```
 
-Profundidad máxima de dos clics desde la portada. Las páginas de proveedores se generan desde una sola fuente de datos (`src/data/providers.ts`) para no desincronizar el estado con `PROVIDERS.md`.
+Maximum depth of two clicks from the home page. Provider pages are generated from a single data source (`src/data/providers.ts`) so the status never drifts from `PROVIDERS.md`.
 
-Solo se crean páginas de proveedor para los ocho con estado "Implemented": Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, Antigravity y JetBrains AI Assistant. Los demás aparecen en la tabla como "Planned" o "Research" sin página propia, porque una página sin producto detrás es contenido delgado.
+Provider pages are only created for the eight with status "Implemented": Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, Windsurf, Antigravity and JetBrains AI Assistant. The rest appear in the table as "Planned" or "Research" without a page of their own, because a page with no product behind it is thin content.
 
 ## On-page
 
-- Un único H1 por página, con la propuesta de valor en la portada.
-- Título de 50 a 60 caracteres, concepto principal primero. Ejemplo portada: `Quota - AI usage pacing in your Mac menu bar`.
-- Meta descripción de 120 a 160 caracteres, honesta: acción, tema, valor, un detalle.
-- Texto alternativo descriptivo en capturas. Las capturas deben tener ancho y alto declarados para evitar CLS.
-- Anchors internos descriptivos ("ver cómo Quota calcula el cupo diario"), no "leer más".
+- A single H1 per page, with the value proposition on the home page.
+- Title of 50 to 60 characters, main concept first. Home page example: `Quota - AI usage pacing in your Mac menu bar`.
+- Meta description of 120 to 160 characters, honest: action, topic, value, one detail.
+- Descriptive alt text on screenshots. Screenshots must declare width and height to avoid CLS.
+- Descriptive internal anchors ("see how Quota calculates the daily allowance"), not "read more".
 
-## Datos estructurados
+## Structured data
 
-- Portada: `SoftwareApplication` con `applicationCategory: UtilitiesApplication`, `operatingSystem: macOS 14+`, `offers` solo si el precio está confirmado (hueco abierto, ver 04-content-plan.md).
-- Resto de páginas: `BreadcrumbList`.
-- `FAQPage` solo en la sección de preguntas frecuentes de `/privacy/` y `/download/`, y solo si las respuestas están visibles en la página.
-- No marcar reseñas ni valoraciones: no existen.
+- Home page: `SoftwareApplication` with `applicationCategory: UtilitiesApplication`, `operatingSystem: macOS 14+`, and `offers` only if the price is confirmed (open gap, see 04-content-plan.md).
+- Other pages: `BreadcrumbList`.
+- `FAQPage` only on the frequently asked questions section of `/privacy/` and `/download/`, and only if the answers are visible on the page.
+- Do not mark up reviews or ratings: there are none.
 
-## Técnico para GitHub Pages
+## Technical notes for GitHub Pages
 
-- `site` y `base` configurados en Astro. Con repositorio de proyecto la base es `/quota/`; todos los enlaces y activos deben respetarla.
-- Sitemap con `@astrojs/sitemap` y `robots.txt` que lo referencie.
-- URLs canónicas absolutas, con barra final consistente (`trailingSlash: 'always'`).
-- Un `404.html` útil con enlaces a portada y descargas.
-- Imagen Open Graph de 1200x630 y etiquetas Twitter Card.
-- Sin JavaScript en cliente por defecto. Las islas de React solo donde haya interacción real (por ejemplo, una calculadora de cupo diario). Objetivos: LCP bajo 2,5 s, INP bajo 200 ms, CLS bajo 0,1.
-- Fuentes autoalojadas o del sistema, con `font-display: swap`. Imágenes en AVIF o WebP con `srcset`.
-- Idiomas: lanzar en inglés (el README y los proveedores están en inglés). Si se añade español, usar `/es/` con `hreflang` correcto; no mezclar idiomas en una URL.
+- `site` and `base` configured in Astro. With a project repository the base is `/quota/`; every link and asset must respect it.
+- Sitemap with `@astrojs/sitemap` and a `robots.txt` that references it.
+- Absolute canonical URLs, with a consistent trailing slash (`trailingSlash: 'always'`).
+- A useful `404.html` with links to the home page and downloads.
+- Open Graph image of 1200x630 and Twitter Card tags.
+- No client-side JavaScript by default. React islands only where there is real interaction (for example, a daily allowance calculator). Targets: LCP under 2.5 s, INP under 200 ms, CLS under 0.1.
+- Self-hosted or system fonts, with `font-display: swap`. Images in AVIF or WebP with `srcset`.
+- Languages: launch in English (the README and the providers are in English). If another language is added, use a locale prefix such as `/es/` with correct `hreflang`; do not mix languages in one URL.
 
-## Contenido que puede captar tráfico más adelante
+## Content that can attract traffic later
 
-Ordenado por valor esperado, todo opcional tras el lanzamiento:
+In order of expected value, all optional after launch:
 
-1. Guía "How to pace your Claude Code usage until renewal".
-2. Guía equivalente para Cursor, Codex y Copilot (una por proveedor, con datos reales de cada límite).
-3. Calculadora interactiva de cupo diario (isla de React), que además sirve de gancho de conversión.
+1. Guide "How to pace your Claude Code usage until renewal".
+2. Equivalent guide for Cursor, Codex and Copilot (one per provider, with real data for each limit).
+3. Interactive daily allowance calculator (React island), which also works as a conversion hook.
 
-## Medición
+## Measurement
 
-Alta en Google Search Console y Bing Webmaster Tools. Sin cookies ni analítica de terceros por coherencia con el mensaje de privacidad; si se quiere analítica, una opción sin cookies (por ejemplo, Plausible o GoatCounter) y declarada en `/privacy/`.
+Sign up for Google Search Console and Bing Webmaster Tools. No cookies or third-party analytics, to stay consistent with the privacy message; if analytics are wanted, use a cookie-free option (for example Plausible or GoatCounter) and declare it in `/privacy/`.

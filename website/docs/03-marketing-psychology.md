@@ -1,55 +1,55 @@
-# Psicología aplicada a la web
+# Psychology applied to the website
 
-Principio rector: persuadir mostrando el producto, no presionando. Quota es gratis de instalar y de código abierto según el README, así que no hay base legítima para urgencia ni escasez, y no se usan.
+Guiding principle: persuade by showing the product, not by applying pressure. Quota is free to install and open source according to the README, so there is no legitimate basis for urgency or scarcity, and neither is used.
 
-## Modelos que aplican y cómo
+## Models that apply and how
 
-| Modelo | Aplicación en la web | Dónde |
-| --- | --- | --- |
-| Jobs to Be Done | Se contrata Quota para "llegar a la renovación sin quedarme sin cupo", no para "ver gráficas". El titular habla del resultado | Titular de portada |
-| Contraste | Antes: panel que dice "has usado el 62 %". Después: "hoy puedes usar X". Mostrar los dos lados | Sección "problema" y "cómo funciona" |
-| Activación y fricción (Fogg: motivación, habilidad, aviso) | Una sola acción principal: descargar. Instrucciones de instalación en tres pasos, con la solución al bloqueo de macOS ya incluida | Portada y `/download/` |
-| Ley de Hick | Un solo botón principal por pantalla, navegación de cinco enlaces o menos | Cabecera |
-| Efecto de gradiente de meta | Los tres pasos numerados de "cómo funciona" muestran el camino corto | Portada |
-| Efecto IKEA | Calculadora interactiva donde el visitante mete su cupo y su fecha de renovación y ve su cupo diario | Isla de React |
-| Pratfall (el pequeño defecto genera confianza) | Sección "Dónde Quota no encaja": solo macOS, no sandbox, bloqueo del primer arranque | `/download/` y `/privacy/` |
-| Aversión al arrepentimiento | Eliminar el miedo antes de descargar: sin cuenta, sin pago confirmado como requisito, se desinstala arrastrando la app | Cerca del botón de descarga |
-| Sesgo de statu quo | Mostrar que cambiar es barato: no hay migración, se conecta un proveedor y funciona | Pasos de instalación |
-| Heurística de disponibilidad | Capturas reales de la barra de menús y del calendario hacen fácil imaginar el uso | Sección de producto |
-| Mere exposure y reciprocidad | Contenido útil y gratuito (guías de pacing, calculadora) que no exige datos a cambio | Contenido futuro |
-| Autoridad | Código abierto, historial de versiones y changelog público como señales de seriedad. Sin sellos inventados | Pie y `/changelog/` |
+| Model                                                       | Application on the website                                                                                                        | Where                                 |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Jobs to Be Done                                             | Quota is hired to "reach the renewal without running out of quota", not to "see charts". The headline talks about the outcome     | Home page headline                    |
+| Contrast                                                    | Before: a dashboard that says "you have used 62%". After: "today you can use X". Show both sides                                  | "Problem" and "How it works" sections |
+| Activation and friction (Fogg: motivation, ability, prompt) | One main action: download. Installation instructions in three steps, with the fix for the macOS block already included            | Home page and `/download/`            |
+| Hick's law                                                  | One main button per screen, navigation of five links or fewer                                                                     | Header                                |
+| Goal-gradient effect                                        | The three numbered steps of "How it works" show the short path                                                                    | Home page                             |
+| IKEA effect                                                 | Interactive calculator where the visitor enters their quota and renewal date and sees their daily allowance                       | React island                          |
+| Pratfall effect (a small flaw builds trust)                 | "Where Quota does not fit" section: macOS only, not sandboxed, first-launch block                                                 | `/download/` and `/privacy/`          |
+| Regret aversion                                             | Remove the fear before downloading: no account, no confirmed payment as a requirement, uninstalled by dragging the app to the bin | Near the download button              |
+| Status quo bias                                             | Show that switching is cheap: no migration, connect one provider and it works                                                     | Installation steps                    |
+| Availability heuristic                                      | Real screenshots of the menu bar and the calendar make it easy to imagine using it                                                | Product section                       |
+| Mere exposure and reciprocity                               | Useful, free content (pacing guides, calculator) that asks for no data in return                                                  | Future content                        |
+| Authority                                                   | Open source, version history and a public changelog as signs of seriousness. No invented badges                                   | Footer and `/changelog/`              |
 
-## Modelos que se descartan
+## Models that are discarded
 
-- Escasez y urgencia: no hay cuenta atrás ni oferta real.
-- Prueba social cuantitativa: no hay cifras verificadas. No se muestran contadores ni "miles de usuarios".
-- Anclaje y decoy de precios: no hay planes (a confirmar).
-- Zeigarnik y bucles abiertos artificiales: no hay formulario ni registro.
-- Dark patterns de cualquier tipo: ventanas emergentes, casillas premarcadas, captura de email forzada.
+- Scarcity and urgency: there is no countdown and no real offer.
+- Quantitative social proof: there are no verified figures. No counters and no "thousands of users".
+- Price anchoring and decoys: there are no plans (to be confirmed).
+- Zeigarnik effect and artificial open loops: there is no form or sign-up.
+- Dark patterns of any kind: pop-ups, pre-ticked boxes, forced email capture.
 
-## Orden de la portada (AIDA)
+## Home page order (AIDA)
 
-1. Atención: titular con la pregunta del producto y una captura de la barra de menús.
-2. Interés: tres líneas sobre el problema (los paneles dicen lo gastado, no lo que puedes gastar).
-3. Deseo: cómo funciona en tres pasos, seis funciones con su beneficio, ocho proveedores soportados.
-4. Acción: botón de descarga repetido al final, con requisitos al lado (macOS 14 o posterior).
+1. Attention: headline with the product's question and a screenshot of the menu bar.
+2. Interest: three lines on the problem (dashboards say what was spent, not what you can spend).
+3. Desire: how it works in three steps, six features with their benefit, eight supported providers.
+4. Action: download button repeated at the end, with the requirements next to it (macOS 14 or later).
 
-Confianza se coloca antes de la segunda aparición del botón: privacidad en cuatro viñetas (Llavero, sin cuenta, sin backend, datos locales).
+Trust is placed before the second appearance of the button: privacy in four bullets (Keychain, no account, no backend, local data).
 
-## Principios de redacción
+## Writing principles
 
-- Beneficio antes que función: "Sabes cuánto puedes usar hoy" antes que "cálculo de pacing".
-- Números exactos y comprobables; nada de "hasta" o "más rápido".
-- Frases cortas, voz activa, un tema por párrafo.
-- Sin los tics de texto generado: contrastes "no es X, es Y", listas de tres por inercia, cierres grandilocuentes.
-- Cada afirmación se puede rastrear a un fichero del repositorio.
+- Benefit before feature: "You know how much you can use today" before "pacing calculation".
+- Exact, verifiable numbers; no "up to" or "faster".
+- Short sentences, active voice, one topic per paragraph.
+- No generated-text tics: "not X, but Y" contrasts, lists of three out of habit, grandiose closers.
+- Every claim can be traced to a file in the repository.
 
-## Hipótesis a probar tras el lanzamiento
+## Hypotheses to test after launch
 
-Redactadas para poder refutarlas, con métrica y dirección:
+Written so they can be refuted, with a metric and a direction:
 
-1. Poner la captura de la barra de menús sobre el pliegue aumentará los clics en "Download" frente a un titular sin imagen. Métrica: clics en descarga por visita.
-2. Incluir la solución del bloqueo de macOS junto al botón reducirá las issues de "no abre". Métrica: issues con ese tema por release.
-3. La calculadora interactiva hará que más visitantes lleguen a la página de descarga. Métrica: porcentaje de sesiones con calculadora que pasan a `/download/`.
+1. Placing the menu bar screenshot above the fold will increase clicks on "Download" compared with a headline without an image. Metric: download clicks per visit.
+2. Including the fix for the macOS block next to the button will reduce "won't open" issues. Metric: issues on that topic per release.
+3. The interactive calculator will make more visitors reach the download page. Metric: percentage of sessions with the calculator that go on to `/download/`.
 
-Sin analítica con cookies, la medición será con contadores sin identificación (ver 01-seo.md) y con conteo de descargas de GitHub Releases.
+Without cookie-based analytics, measurement will use anonymous counters (see 01-seo.md) and the download count from GitHub Releases.

@@ -1,21 +1,21 @@
-# Análisis de contenido de la web de Quota
+# Quota website content analysis
 
-Estos documentos deciden qué información lleva la web oficial (issue #61) antes de escribir una sola línea de código. Cada uno aplica una lente distinta.
+These documents decide what information the official website carries (issue #61) before a single line of code is written. Each one applies a different lens.
 
-| Documento | Lente | Pregunta que responde |
-| --- | --- | --- |
-| [01-seo.md](01-seo.md) | SEO | ¿Qué busca la gente y qué URL responde a cada búsqueda? |
-| [02-sales-enablement.md](02-sales-enablement.md) | Ventas | ¿Quién es el usuario, qué objeciones tiene y qué prueba podemos darle? |
-| [03-marketing-psychology.md](03-marketing-psychology.md) | Psicología | ¿Cómo ordenamos y redactamos para que descargue sin manipular? |
-| [04-content-plan.md](04-content-plan.md) | Síntesis | ¿Qué páginas, secciones y textos entran, y qué falta decidir? |
+| Document                                                 | Lens       | Question it answers                                                             |
+| -------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| [01-seo.md](01-seo.md)                                   | SEO        | What do people search for, and which URL answers each search?                   |
+| [02-sales-enablement.md](02-sales-enablement.md)         | Sales      | Who is the user, what objections do they have, and what proof can we give them? |
+| [03-marketing-psychology.md](03-marketing-psychology.md) | Psychology | How do we order and word the page so people download without being manipulated? |
+| [04-content-plan.md](04-content-plan.md)                 | Synthesis  | Which pages, sections and texts go in, and what is still undecided?             |
 
-## Fuentes de verdad
+## Sources of truth
 
-Todo lo que afirme la web sale de `README.md`, `PROVIDERS.md`, `CHANGELOG.md` y `Integrations/`. No se inventan cifras (usuarios, descargas, estrellas, ahorro). Si un dato no está en el repo, aparece en "Huecos" de 04-content-plan.md.
+Everything the website claims comes from `README.md`, `PROVIDERS.md`, `CHANGELOG.md` and `Integrations/`. No figures are invented (users, downloads, stars, savings). If a fact is not in the repository, it appears under "Gaps" in 04-content-plan.md.
 
-## Decisiones ya tomadas
+## Decisions already made
 
-- Sitio estático, sin backend.
-- Astro con islas de React y Tailwind, salida estática para GitHub Pages.
-- Código en `website/`, análisis en `website/docs/`.
-- Despliegue en GitHub Pages.
+- Static site, no backend.
+- Astro with React islands and Tailwind, static output for GitHub Pages.
+- Code in `website/`, analysis in `website/docs/`.
+- Deployment on GitHub Pages.
