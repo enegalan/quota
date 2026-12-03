@@ -47,6 +47,9 @@ extension AppModel {
                 try await self.environment.preferences.save(current.withNotificationSettings(settings))
             }
         }
+        // Again after the write: an evaluation that began during it took the
+        // first bump but may have read the preferences before the save.
+        notificationPreferencesGeneration += 1
         await evaluateNotifications()
     }
 
@@ -83,6 +86,9 @@ extension AppModel {
                 try await self.environment.preferences.save(current.withNotificationSettings(settings))
             }
         }
+        // Again after the write: an evaluation that began during it took the
+        // first bump but may have read the preferences before the save.
+        notificationPreferencesGeneration += 1
         await evaluateNotifications()
     }
 

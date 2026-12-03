@@ -139,6 +139,9 @@ extension AppModel {
                 try await self.environment.preferences.save(current.withNotificationsEnabled(enabled))
             }
         }
+        // Again after the write: an evaluation that began during it took the
+        // first bump but may have read the preferences before the save.
+        notificationPreferencesGeneration += 1
         if enabled {
             await requestSystemNotificationPermissionIfNeeded()
         }
