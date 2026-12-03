@@ -1,0 +1,49 @@
+---
+import { t, type Locale } from '../i18n';
+import { providers } from '../data/providers';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const slug: Record<string, string> = { claude: 'claude-code' };
+---
+
+<section id="integrations" class="rule scroll-mt-16">
+  <SectionHead index="06" label={t(locale, 'sections.integrations')} lead={t(locale, 'integrations.lead')} rest={t(locale, 'integrations.rest')} />
+  <div class="border-t border-line">
+    <div class="label hidden grid-cols-[1.3fr_1.6fr_1.6fr_24px] gap-6 border-b border-line px-12 py-3 !text-[0.6rem] md:grid">
+      <span>Provider</span><span>{t(locale, 'integrations.limits')}</span><span>{t(locale, 'integrations.source')}</span><span></span>
+    </div>
+    <ul>
+      {providers.map((p, i) => (
+        <li data-reveal style={`--d:${(i % 4) * 50}ms`}>
+          <a href={`${base}/docs/integrations/${slug[p.id] ?? p.id}/`} class="row group grid gap-3 border-b border-line px-6 py-5 md:grid-cols-[1.3fr_1.6fr_1.6fr_24px] md:items-center md:gap-6 md:px-12" style={`--glow:${p.glow}`}>
+            <span class="flex items-center gap-3">
+              <img src={`${base}/${p.logo}`} alt="" width="32" height="32" class:list={['h-8 w-8 rounded-lg', p.invert && 'logo-invert']} loading="lazy" />
+              <span class="font-medium">{p.name}</span>
+              {p.status !== 'official' && <span class:list={['badge', `badge-${p.status}`]}>{t(locale, `providers.${p.status}`)}</span>}
+              {p.local && <span class="badge badge-local hidden xl:inline-flex">{t(locale, 'providers.local')}</span>}
+            </span>
+            <span class="flex flex-wrap gap-1.5">
+              {p.limits.map((l) => <span class="rounded-[0.2rem] border border-line px-1.5 py-0.5 font-mono text-[0.66rem] text-muted">{l}</span>)}
+            </span>
+            <span class="text-sm text-muted">{p.source}</span>
+            <span class="hidden text-faint transition-transform group-hover:translate-x-1 group-hover:text-fg md:block" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="flex flex-col gap-2 px-6 py-6 md:px-12">
+      <p class="text-sm text-muted"><span class="label mr-3 !text-[0.6rem]">{t(locale, 'integrations.roadmap')}</span>{t(locale, 'integrations.roadmapItems')}</p>
+      <p class="max-w-3xl text-xs text-faint">{t(locale, 'integrations.disclaimer')}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .row { transition: background 0.25s; }
+  .row:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--glow) 7%, transparent), transparent 60%); }
+</style>

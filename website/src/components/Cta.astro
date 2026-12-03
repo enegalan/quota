@@ -1,0 +1,68 @@
+---
+import { t, type Locale } from '../i18n';
+import DownloadButton from './DownloadButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<section class="rule relative overflow-hidden px-6 py-28 text-center md:py-36">
+  <canvas class="cta-sand absolute inset-0 h-full w-full" data-cta-sand aria-hidden="true"></canvas>
+  <div class="relative" data-reveal>
+    <h2 class="display text-[clamp(3rem,7vw,6rem)]">
+      {t(locale, 'cta.titleA')}<br /><span class="sand-italic">{t(locale, 'cta.titleB')}</span>
+    </h2>
+    <p class="prose-muted mx-auto mt-6 max-w-md">{t(locale, 'cta.subtitle')}</p>
+    <div class="mt-10 flex justify-center">
+      <DownloadButton locale={locale} align="center" />
+    </div>
+  </div>
+</section>
+
+<script>
+  // A slow river of sand grains flowing across the call to action.
+  const c = document.querySelector<HTMLCanvasElement>('[data-cta-sand]');
+  const ctx = c?.getContext('2d');
+  if (c && ctx && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const colors = ['#4aa3df', '#8b8cf0', '#b57be0', '#e39ad0', '#efa97a'];
+    let W = 0, H = 0, dpr = 1;
+    type G = { x: number; y: number; v: number; s: number; c: string; ph: number };
+    let grains: G[] = [];
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      W = c.width = c.clientWidth * dpr;
+      H = c.height = c.clientHeight * dpr;
+      grains = Array.from({ length: Math.round((c.clientWidth * c.clientHeight) / 900) }, () => ({
+        x: Math.random() * W, y: Math.random() * H, v: (0.2 + Math.random() * 0.8) * dpr,
+        s: (0.6 + Math.random() * 1.2) * dpr, c: colors[(Math.random() * colors.length) | 0], ph: Math.random() * 6.28,
+      }));
+    };
+    resize();
+    addEventListener('resize', resize);
+    let run = false;
+    const draw = (t: number) => {
+      if (!run) return;
+      ctx.clearRect(0, 0, W, H);
+      for (const g of grains) {
+        g.x += g.v;
+        const band = Math.sin(g.x / W * Math.PI * 2 + t / 3000 + g.ph * 0.2) * H * 0.12;
+        const y = g.y * 0.35 + H * 0.33 + band;
+        if (g.x > W) g.x = 0;
+        ctx.globalAlpha = 0.35 + 0.35 * Math.sin(t / 600 + g.ph);
+        ctx.fillStyle = g.c;
+        ctx.fillRect(g.x, y, g.s, g.s);
+      }
+      requestAnimationFrame(draw);
+    };
+    new IntersectionObserver(([e]) => {
+      run = e.isIntersecting;
+      if (run) requestAnimationFrame(draw);
+    }).observe(c);
+  }
+</script>
+
+<style>
+  .cta-sand { mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%); opacity: 0.7; }
+</style>

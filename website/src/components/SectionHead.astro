@@ -1,0 +1,14 @@
+---
+interface Props {
+  index: string;
+  label: string;
+  lead: string;
+  rest?: string;
+}
+const { index, label, lead, rest } = Astro.props;
+---
+
+<header class="px-6 pt-20 pb-12 md:px-12" data-reveal>
+  <p class="label"><span class="text-faint">{index} /</span> <span class="label-accent ml-2">{label}</span></p>
+  <h2 class="statement mt-6 max-w-4xl">{lead} {rest && <span class="rest">{rest}</span>}</h2>
+</header>

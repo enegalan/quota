@@ -1,0 +1,44 @@
+name: Website
+
+# Builds the marketing site in website/ and publishes it to GitHub Pages.
+# One-time setup: Settings › Pages › Build and deployment › Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "App/Info.plist"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+      - name: Build with Astro
+        uses: withastro/action@v6
+        with:
+          path: ./website
+          node-version: 22
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

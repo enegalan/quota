@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Home from '../../components/Home.astro';
+import { defaultLocale, locales, type Locale } from '../../i18n';
+
+// One page per non-default locale, e.g. /quota/es/. English lives at the root.
+export const getStaticPaths = (() =>
+  locales.filter((l) => l !== defaultLocale).map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const locale = Astro.params.lang as Locale;
+---
+
+<Home locale={locale} />

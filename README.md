@@ -2,6 +2,8 @@
 
 > How much of my remaining quota can I use each day until it renews?
 
+**Website:** https://enegalan.github.io/quota/
+
 Quota is a native macOS menu bar application that helps you manage the quotas of your AI subscriptions — one or several — so you never run out of allowance before the renewal date.
 
 Most dashboards answer "how much have I used?". Quota answers the question that matters: given your subscriptions, what you have already consumed, and the time left until renewal, how much can you use each day?
@@ -64,7 +66,7 @@ See the [changelog](CHANGELOG.md) and the [releases](https://github.com/enegalan
 
 ### Development and plugins
 
-Quota is open source. If you want to create a plugin for a new provider, build from source, or contribute, these are the requirements:
+Quota is open source under the [MIT License](LICENSE). If you want to create a plugin for a new provider, build from source, or contribute, these are the requirements:
 
 - Xcode 27 or later (Swift 6.3 toolchain)
 - Homebrew (for the formatting and linting tools)
@@ -74,3 +76,9 @@ make bootstrap   # install swiftformat, swiftlint and prettier, once
 make verify      # what CI runs: format check, lint, tests, plugins, bundle
 make run         # build, bundle and launch
 ```
+
+## License
+
+Quota is released under the [MIT License](LICENSE).
+
+The marketing website lives in [`website/`](website/) (Astro). Run it with `cd website && npm install && npm run dev`.

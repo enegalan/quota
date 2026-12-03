@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import ProviderStrip from './ProviderStrip.astro';
+import SectionNav from './SectionNav.astro';
+import PlanEquation from './PlanEquation.astro';
+import MenuBarDemo from './MenuBarDemo.astro';
+import PoliciesPlayground from './PoliciesPlayground.astro';
+import Features from './Features.astro';
+import Privacy from './Privacy.astro';
+import Integrations from './Integrations.astro';
+import Install from './Install.astro';
+import Faq from './Faq.astro';
+import Cta from './Cta.astro';
+import Footer from './Footer.astro';
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<Base locale={locale}>
+  <Nav locale={locale} />
+  <main class="frame">
+    <Hero locale={locale} />
+    <ProviderStrip locale={locale} />
+    <div class="rule lg:grid lg:grid-cols-[210px_minmax(0,1fr)]">
+      <SectionNav locale={locale} />
+      <div class="min-w-0">
+        <PlanEquation locale={locale} />
+        <MenuBarDemo locale={locale} />
+        <PoliciesPlayground locale={locale} />
+        <Features locale={locale} />
+        <Privacy locale={locale} />
+        <Integrations locale={locale} />
+        <Install locale={locale} />
+        <Faq locale={locale} />
+      </div>
+    </div>
+    <Cta locale={locale} />
+    <Footer locale={locale} />
+  </main>
+</Base>

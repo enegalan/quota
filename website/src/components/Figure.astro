@@ -1,0 +1,17 @@
+---
+interface Props {
+  fig: string;
+  title: string;
+  class?: string;
+}
+const { fig, title, class: cls } = Astro.props;
+---
+
+<figure class:list={['figure', cls]} data-reveal>
+  <span class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <figcaption class="label flex items-center justify-between gap-4 border-b border-line px-4 py-3 !text-[0.62rem]">
+    <span class="label-accent">{fig}</span>
+    <span class="truncate">{title}</span>
+  </figcaption>
+  <slot />
+</figure>

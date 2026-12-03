@@ -1,0 +1,63 @@
+---
+import { t, useTranslations, type Locale } from '../i18n';
+import { APP_VERSION } from '../data/site';
+import SectionHead from './SectionHead.astro';
+import DownloadButton from './DownloadButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useTranslations(locale);
+const cmd = `shasum -a 256 Quota-${APP_VERSION}-arm64.zip`;
+---
+
+<section id="download" class="rule scroll-mt-16">
+  <SectionHead index="07" label={t(locale, 'sections.install')} lead={t(locale, 'install.lead')} rest={t(locale, 'install.rest')} />
+  <ol class="grid border-t border-line md:grid-cols-3">
+    {dict.install.steps.map((s, i) => (
+      <li class="step px-6 py-10 md:px-8" data-reveal style={`--d:${i * 90}ms`}>
+        <span class="font-serif text-5xl italic text-sand">{i + 1}</span>
+        <h3 class="mt-5 font-medium">{s.title}</h3>
+        <p class="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="flex flex-col gap-8 border-t border-line px-6 py-10 md:px-12 lg:flex-row lg:items-center lg:justify-between">
+    <DownloadButton locale={locale} />
+    <div class="w-full max-w-md">
+      <p class="label mb-2 !text-[0.6rem]">{t(locale, 'download.checksum')}</p>
+      <div class="term flex items-center justify-between gap-3 rounded-[0.3rem] border border-line px-4 py-3 font-mono text-[0.8rem]">
+        <code class="truncate"><span class="text-[#e39ad0]">$</span> {cmd}</code>
+        <button type="button" class="copy text-faint hover:text-fg" data-copy={cmd} data-label={t(locale, 'download.copy')} data-done={t(locale, 'download.copied')} aria-label={t(locale, 'download.copy')}>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.copy ?? '');
+        b.setAttribute('aria-label', b.dataset.done ?? 'Copied');
+        b.classList.add('is-done');
+        setTimeout(() => {
+          b.classList.remove('is-done');
+          b.setAttribute('aria-label', b.dataset.label ?? 'Copy');
+        }, 1500);
+      } catch {
+        // clipboard unavailable
+      }
+    }),
+  );
+</script>
+
+<style>
+  .step { border-bottom: 1px solid var(--line); }
+  @media (min-width: 768px) { .step { border-bottom: 0; border-right: 1px solid var(--line); } .step:last-child { border-right: 0; } }
+  .term { background: rgb(255 255 255 / 0.02); }
+  .copy.is-done { color: #8fd6a8; }
+</style>

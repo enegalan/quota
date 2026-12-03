@@ -1,0 +1,91 @@
+---
+import { t, useTranslations, type Locale } from '../i18n';
+import SectionHead from './SectionHead.astro';
+import Figure from './Figure.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useTranslations(locale);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// [planned, used | null (not observed)]
+const history: [number, number | null][] = [
+  [14, 11], [14, 15], [16, 13], [16, 22], [15, 14], [8, 4], [8, null],
+  [15, 12], [15, 17], [16, 15], [16, 9], [15, 19], [8, 6], [8, 3],
+];
+---
+
+<section id="features" class="rule scroll-mt-16">
+  <SectionHead index="04" label={t(locale, 'sections.features')} lead={t(locale, 'features.lead')} rest={t(locale, 'features.rest')} />
+
+  {dict.features.groups.map((g) => (
+    <div class="grid border-t border-line md:grid-cols-[180px_1fr]">
+      <p class="px-6 pt-8 text-sm text-muted md:px-12 md:py-10">{g.label}</p>
+      <div class="grid gap-x-10 gap-y-7 px-6 py-8 sm:grid-cols-2 md:py-10 md:pr-12 md:pl-0">
+        {g.items.map((f, i) => (
+          <div data-reveal style={`--d:${i * 60}ms`}>
+            <h3 class="text-[0.95rem] font-medium">{f.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+
+  <div class="grid gap-6 border-t border-line px-6 py-14 md:px-12 xl:grid-cols-[1.4fr_1fr]">
+    <Figure fig={t(locale, 'history.figure')} title={t(locale, 'history.title')}>
+      <div class="hist flex h-52 items-end gap-1.5 px-5 pt-6 md:gap-2.5" role="img" aria-label={t(locale, 'history.title')}>
+        {history.map(([plan, used], i) => (
+          <div class="relative flex h-full flex-1 items-end" style={`--i:${i}`}>
+            <span class="absolute inset-x-[-2px] z-10 border-t border-dashed border-white/35" style={`bottom:${plan * 4}%`}></span>
+            {used === null
+              ? <span class="hbar unknown w-full" style="--h:0%"></span>
+              : <span class:list={['hbar w-full rounded-t-[2px]', used > plan && 'over']} style={`--h:${used * 4}%`}></span>}
+          </div>
+        ))}
+      </div>
+      <div class="flex flex-wrap gap-x-5 gap-y-2 border-t border-line px-5 py-3 font-mono text-[0.65rem] text-muted uppercase">
+        <span class="flex items-center gap-2"><i class="lg lg-used"></i>{t(locale, 'history.used')}</span>
+        <span class="flex items-center gap-2"><i class="lg lg-plan"></i>{t(locale, 'history.plan')}</span>
+        <span class="flex items-center gap-2"><i class="lg lg-over"></i>{t(locale, 'history.over')}</span>
+        <span class="flex items-center gap-2"><i class="lg lg-unknown"></i>{t(locale, 'history.unknown')}</span>
+      </div>
+    </Figure>
+
+    <Figure fig={t(locale, 'notifications.figure')} title={t(locale, 'notifications.title')}>
+      <div class="space-y-2.5 p-5">
+        {dict.notifications.items.map((n, i) => (
+          <div class="notif flex gap-3 rounded-xl p-3" style={`--n:${i}`}>
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[0.55rem] bg-[#1b1a22] ring-1 ring-white/10">
+              <img src={`${base}/hourglass.png`} alt="" width="12" height="20" class="h-5 w-auto" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="flex items-baseline justify-between gap-2 text-[13px] font-semibold">{n.title}<span class="text-[10px] font-normal text-white/40">{t(locale, 'notifications.now')}</span></p>
+              <p class="text-[12px] leading-snug text-white/70">{n.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Figure>
+  </div>
+</section>
+
+<style>
+  .hbar { height: 0; background: linear-gradient(180deg, #b57be0, #4aa3df); transition: height 0.9s cubic-bezier(.2,.9,.25,1.05); transition-delay: calc(var(--i) * 40ms + 200ms); }
+  :global(.is-in) .hbar { height: var(--h); }
+  .hbar.over { background: linear-gradient(180deg, #efa97a, #e39ad0); }
+  .hbar.unknown { height: 100% !important; background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.06) 0 3px, transparent 3px 7px); }
+  .lg { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  .lg-used { background: linear-gradient(180deg, #b57be0, #4aa3df); }
+  .lg-plan { height: 0; width: 14px; border-top: 1px dashed rgb(255 255 255 / 0.6); border-radius: 0; }
+  .lg-over { background: linear-gradient(180deg, #efa97a, #e39ad0); }
+  .lg-unknown { background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.3) 0 2px, transparent 2px 4px); }
+  .notif {
+    background: rgb(38 36 48 / 0.7); border: 1px solid rgb(255 255 255 / 0.08);
+    opacity: 0; transform: translateX(30px);
+    transition: opacity 0.6s, transform 0.7s cubic-bezier(.2,.9,.2,1.1); transition-delay: calc(var(--n) * 350ms + 350ms);
+  }
+  :global(.is-in) .notif { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .hbar { height: var(--h); } .notif { opacity: 1; transform: none; } }
+</style>

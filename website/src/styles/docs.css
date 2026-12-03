@@ -1,0 +1,110 @@
+/* Starlight theme: Quota's sand palette on a near-black canvas. */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+:root {
+  --sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sand: linear-gradient(90deg, #4aa3df, #8b8cf0, #b57be0, #e39ad0, #efa97a);
+}
+
+:root,
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #2a1f3d;
+  --sl-color-accent: #b57be0;
+  --sl-color-accent-high: #e8d4f7;
+  --sl-color-white: #f2f2f8;
+  --sl-color-gray-1: #e4e4ee;
+  --sl-color-gray-2: #c2c2d2;
+  --sl-color-gray-3: #9a9ab0;
+  --sl-color-gray-4: #5d5d72;
+  --sl-color-gray-5: #34343f;
+  --sl-color-gray-6: #16161f;
+  --sl-color-black: #07070b;
+  --sl-color-bg-nav: rgb(7 7 11 / 0.75);
+  --sl-color-bg-sidebar: #09090e;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f1e6fb;
+  --sl-color-accent: #8a4fc2;
+  --sl-color-accent-high: #3d1f5c;
+}
+
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(60vmax 40vmax at 100% -10%, rgb(181 123 224 / 0.12), transparent 60%),
+    radial-gradient(50vmax 40vmax at -10% 110%, rgb(74 163 223 / 0.1), transparent 60%),
+    #07070b;
+  background-attachment: fixed;
+}
+
+.site-title {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.site-title span {
+  background: var(--sand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.site-title img {
+  filter: drop-shadow(0 0 10px rgb(181 123 224 / 0.6));
+}
+
+header.header {
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+
+.sl-markdown-content h1,
+.content-panel h1 {
+  letter-spacing: -0.03em;
+}
+
+.sl-markdown-content :is(h2, h3) {
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content a:not(.card a) {
+  text-decoration-color: rgb(181 123 224 / 0.5);
+  text-underline-offset: 3px;
+}
+
+/* Hero on the docs index */
+.hero h1 {
+  background: var(--sand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.sl-link-button.primary {
+  background: var(--sand);
+  color: #0b0b12;
+  border: 0;
+}
+
+/* Cards: glass with sand hairline */
+.card {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  border-color: rgb(255 255 255 / 0.08) !important;
+  border-radius: 1rem;
+}
+
+.card .icon {
+  color: #e39ad0;
+}
+
+/* Kbd keys */
+kbd {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8em;
+  padding: 0.1em 0.45em;
+  border-radius: 0.35em;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  background: rgb(255 255 255 / 0.06);
+}

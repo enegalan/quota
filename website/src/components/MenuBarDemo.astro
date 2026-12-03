@@ -1,0 +1,129 @@
+---
+import AppleIcon from './AppleIcon.astro';
+import SectionHead from './SectionHead.astro';
+import Figure from './Figure.astro';
+import { t, useTranslations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useTranslations(locale);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section id="menubar" class="rule scroll-mt-16">
+  <SectionHead index="02" label={t(locale, 'sections.menubar')} lead={t(locale, 'menubar.lead')} rest={t(locale, 'menubar.rest')} />
+  <div class="px-6 md:px-12">
+    <Figure fig={t(locale, 'menubar.figure')} title={t(locale, 'menubar.figureTitle')}>
+      <div class="desktop relative overflow-hidden">
+        <div class="wallpaper" aria-hidden="true"></div>
+        <div class="menubar relative z-10 flex h-8 items-center justify-between px-4 text-[13px]">
+          <div class="flex items-center gap-5 text-white/90">
+            <AppleIcon size={14} />
+            <span class="font-semibold">Terminal</span>
+            <span class="hidden opacity-80 sm:inline">Shell</span>
+            <span class="hidden opacity-80 sm:inline">Edit</span>
+          </div>
+          <div class="flex items-center gap-3 text-white/90">
+            <button type="button" class="qitem flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[12px] tabular-nums" data-qitem aria-expanded="false" aria-controls="qpop" aria-label={t(locale, 'menubar.click')}>
+              <img src={`${base}/providers/claude.png`} alt="" width="15" height="15" class="h-[15px] w-[15px] rounded-[3px]" />
+              <span>4% / 21%</span><span class="opacity-50">–</span><span>1w 38%</span>
+              <span class="mx-1 opacity-40">|</span>
+              <img src={`${base}/providers/codex.png`} alt="" width="15" height="15" class="h-[15px] w-[15px] rounded-[3px]" />
+              <span>5h 12%</span>
+            </button>
+            <span class="hidden tabular-nums sm:inline">Wed 10:41</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex justify-end px-3 pt-2 pb-10 sm:pr-24">
+          <div id="qpop" class="popover w-full max-w-[340px] rounded-2xl p-3.5" data-qpop>
+            <p class="px-1 pb-2 text-[13px] font-semibold text-white/90">{t(locale, 'menubar.overview')}</p>
+            <article class="card rounded-xl p-3.5">
+              <header class="flex items-center gap-2.5">
+                <img src={`${base}/providers/claude.png`} alt="" width="26" height="26" class="h-6.5 w-6.5 rounded-md" />
+                <div class="min-w-0 flex-1">
+                  <p class="text-[13px] font-semibold">Claude Code · {t(locale, 'menubar.weekly')}</p>
+                  <p class="truncate text-[11px] text-white/45">you@example.com</p>
+                </div>
+                <p class="font-mono text-[13px] tabular-nums">38% <span class="text-white/45">{t(locale, 'menubar.used')}</span></p>
+              </header>
+              <div class="mt-3.5 grid grid-cols-3 gap-2 text-center">
+                <div><p class="text-[10.5px] text-white/50">{t(locale, 'menubar.todayPlan')}</p><p class="font-mono text-[15px] font-semibold tabular-nums">20.7%</p></div>
+                <div><p class="text-[10.5px] text-white/50">{t(locale, 'menubar.usedToday')}</p><p class="font-mono text-[15px] font-semibold tabular-nums">4.1%</p></div>
+                <div><p class="text-[10.5px] text-white/50">{t(locale, 'menubar.remainingToday')}</p><p class="font-mono text-[15px] font-semibold tabular-nums text-sand">16.6%</p></div>
+              </div>
+              <div class="bar mt-3 h-1.5 overflow-hidden rounded-full bg-white/10"><span class="block h-full rounded-full" style="--w:20%"></span></div>
+              <div class="mt-3 flex justify-between text-[11px] text-white/50"><span>5 {t(locale, 'menubar.daysRemaining')}</span><span>{t(locale, 'menubar.resets')}</span></div>
+            </article>
+            <article class="card mt-2 flex items-center gap-2.5 rounded-xl p-3">
+              <img src={`${base}/providers/copilot.png`} alt="" width="22" height="22" class="logo-invert h-5.5 w-5.5 rounded-md" />
+              <p class="flex-1 text-[12.5px]">GitHub Copilot · Premium requests</p>
+              <p class="font-mono text-[12.5px] tabular-nums text-white/70">54%</p>
+            </article>
+            <article class="card mt-2 flex items-center gap-2.5 rounded-xl p-3">
+              <img src={`${base}/providers/cursor.png`} alt="" width="22" height="22" class="logo-invert h-5.5 w-5.5 rounded-md" />
+              <p class="flex-1 text-[12.5px]">Cursor · Included Models</p>
+              <p class="font-mono text-[12.5px] tabular-nums text-white/70">27%</p>
+            </article>
+            <footer class="mt-3 flex items-center justify-between px-1 text-[11px] text-white/45">
+              <span>{t(locale, 'menubar.updated')}</span>
+              <span class="flex gap-2"><span class="rounded-md bg-white/10 px-2 py-1 text-white/80">{t(locale, 'menubar.open')}</span><span class="rounded-md bg-white/5 px-2 py-1">{t(locale, 'menubar.quit')}</span></span>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </Figure>
+  </div>
+  <div class="grid gap-px px-6 py-14 sm:grid-cols-2 md:px-12 lg:grid-cols-4">
+    {dict.menubar.options.map((o, i) => (
+      <div class="py-2 pr-6" data-reveal style={`--d:${i * 70}ms`}>
+        <h3 class="text-[0.95rem] font-medium">{o.title}</h3>
+        <p class="mt-1.5 text-sm leading-relaxed text-muted">{o.body}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.desktop').forEach((desk) => {
+    const item = desk.querySelector<HTMLButtonElement>('[data-qitem]');
+    const pop = desk.querySelector<HTMLElement>('[data-qpop]');
+    if (!item || !pop) return;
+    const set = (open: boolean) => {
+      pop.classList.toggle('is-open', open);
+      item.classList.toggle('is-active', open);
+      item.setAttribute('aria-expanded', String(open));
+    };
+    item.addEventListener('click', () => set(!pop.classList.contains('is-open')));
+    const fig = desk.closest('[data-reveal]');
+    const open = () => setTimeout(() => set(true), 450);
+    if (!fig || fig.classList.contains('is-in')) open();
+    else fig.addEventListener('reveal', open, { once: true });
+  });
+</script>
+
+<style>
+  .desktop { min-height: 460px; }
+  .wallpaper {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(60% 80% at 10% 110%, rgb(74 163 223 / 0.35), transparent 60%),
+      radial-gradient(50% 70% at 90% 100%, rgb(239 169 122 / 0.28), transparent 60%),
+      radial-gradient(60% 60% at 60% 20%, rgb(181 123 224 / 0.28), transparent 70%);
+  }
+  .menubar { background: rgb(20 18 30 / 0.55); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6); border-bottom: 1px solid rgb(255 255 255 / 0.06); }
+  .qitem { cursor: pointer; transition: background 0.2s; }
+  .qitem:hover, .qitem.is-active { background: rgb(255 255 255 / 0.16); }
+  .popover {
+    background: rgb(28 26 36 / 0.78); backdrop-filter: blur(40px) saturate(1.8); -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    border: 1px solid rgb(255 255 255 / 0.1); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.7);
+    transform-origin: 75% 0; opacity: 0; transform: translateY(-8px) scale(0.97);
+    transition: opacity 0.35s, transform 0.45s cubic-bezier(.2,.9,.2,1.1); pointer-events: none;
+  }
+  .popover.is-open { opacity: 1; transform: none; pointer-events: auto; }
+  .card { background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.06); }
+  .bar span { width: 0; background: var(--sand); transition: width 1.2s cubic-bezier(.2,.8,.2,1) 0.4s; }
+  .popover.is-open .bar span { width: var(--w); }
+</style>

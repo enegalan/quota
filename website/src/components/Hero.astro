@@ -1,0 +1,202 @@
+---
+import { t, type Locale } from '../i18n';
+import { APP_VERSION } from '../data/site';
+import DownloadButton from './DownloadButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const phases = ['read', 'pace', 'answer'] as const;
+const readout = {
+  read: t(locale, 'hero.readout.read'),
+  pace: t(locale, 'hero.readout.pace'),
+  answer: t(locale, 'hero.readout.answer'),
+};
+---
+
+<section class="grid lg:grid-cols-[1.02fr_1fr]">
+  <div class="flex flex-col justify-center px-6 pt-20 pb-14 md:px-12 lg:py-24">
+    <p class="label hero-in" style="--i:0"><span class="label-accent">✳ {t(locale, 'hero.label')}</span></p>
+    <h1 class="display mt-8 text-[clamp(3.2rem,5.9vw,5.9rem)]">
+      <span class="hero-in block" style="--i:1">{t(locale, 'hero.titleA')}</span>
+      <span class="hero-in sand-italic block pb-3 xl:whitespace-nowrap" style="--i:2">{t(locale, 'hero.titleB')}</span>
+    </h1>
+    <p class="prose-muted hero-in mt-6 max-w-md text-[1.05rem]" style="--i:3">{t(locale, 'hero.subtitle')}</p>
+    <div class="hero-in mt-10" style="--i:4">
+      <DownloadButton locale={locale} />
+    </div>
+    <p class="hero-in mt-10 font-mono text-[0.7rem] text-faint" style="--i:5">{t(locale, 'hero.requirements', { version: APP_VERSION })}</p>
+  </div>
+
+  <div class="hero-in border-line lg:border-l" style="--i:2" data-orb-root data-readout={JSON.stringify(readout)}>
+    <div class="label flex items-center justify-between border-y border-line px-5 py-3 !text-[0.62rem] lg:border-t-0">
+      <span><span class="label-accent">{t(locale, 'hero.figure')}</span><span class="ml-3">{t(locale, 'hero.figureTitle')}</span></span>
+      <ol class="flex gap-4">
+        {phases.map((p, i) => (
+          <li data-phase={p} class:list={['phase', i === 0 && 'is-active']}>0{i + 1} {t(locale, `hero.phases.${p}`)}</li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="orb-stage relative aspect-[6/5] w-full overflow-hidden">
+      <div class="orb-grid" aria-hidden="true"></div>
+      <svg class="orb-guides" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="38" />
+        <line x1="50" y1="4" x2="50" y2="96" />
+        <line x1="4" y1="50" x2="96" y2="50" />
+      </svg>
+      <span class="coord label !text-[0.58rem] top-4 left-5">x 0.000 · y 0.000</span>
+      <span class="coord label !text-[0.58rem] right-5 bottom-4" data-grains>n = 4,200 grains</span>
+      <canvas
+        data-orb
+        class="absolute inset-0 h-full w-full cursor-crosshair touch-pan-y"
+        role="img"
+        aria-label="Multicolour sand particles forming a sphere, a spiral galaxy and today's allowance, 20.7%."
+      ></canvas>
+    </div>
+
+    <div class="border-t border-line px-5 py-4 font-mono text-[0.76rem] leading-relaxed">
+      <div class="label mb-2 flex items-center justify-between !text-[0.6rem]">
+        <span>{t(locale, 'hero.readout.title')}</span>
+        <span class="flex items-center gap-1.5"><i class="live-dot"></i>live</span>
+      </div>
+      <div data-lines class="min-h-[4.9em] text-[#c9c9d2]"></div>
+    </div>
+    <p class="label border-t border-line px-5 py-3 text-center !text-[0.6rem] !normal-case !tracking-wider">{t(locale, 'hero.figureCaption')} — {t(locale, 'hero.hint')}</p>
+  </div>
+</section>
+
+<script>
+  import { mountSandOrb, type OrbPhase } from '../scripts/sand-orb';
+  import { upgradeDownloadLinks } from '../scripts/latest-release';
+  import { REPO } from '../data/site-client';
+
+  const root = document.querySelector<HTMLElement>('[data-orb-root]');
+  const canvas = root?.querySelector<HTMLCanvasElement>('[data-orb]');
+  const linesBox = root?.querySelector<HTMLElement>('[data-lines]');
+  const coord = root?.querySelector<HTMLElement>('.coord');
+  const readout = JSON.parse(root?.dataset.readout ?? '{}') as Record<OrbPhase, string>;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (window.innerWidth < 768) {
+    const g = root?.querySelector<HTMLElement>('[data-grains]');
+    if (g) g.textContent = 'n = 2,200 grains';
+  }
+
+  let typing = 0;
+  function pushLine(phase: OrbPhase) {
+    if (!linesBox) return;
+    if (phase === 'read') linesBox.replaceChildren();
+    linesBox.querySelectorAll('.caret').forEach((c) => c.remove());
+    const line = document.createElement('p');
+    line.className = phase === 'answer' ? 'line line-answer' : 'line';
+    const prompt = document.createElement('span');
+    prompt.className = 'prompt';
+    prompt.textContent = '› ';
+    const body = document.createElement('span');
+    const caret = document.createElement('span');
+    caret.className = 'caret';
+    line.append(prompt, body, caret);
+    linesBox.append(line);
+    const text = readout[phase] ?? '';
+    if (reduce) {
+      body.textContent = text;
+      return;
+    }
+    const id = ++typing;
+    let n = 0;
+    const step = () => {
+      if (id !== typing) {
+        body.textContent = text;
+        return;
+      }
+      n += 2;
+      body.textContent = text.slice(0, n);
+      if (n < text.length) setTimeout(step, 18);
+    };
+    step();
+  }
+
+  function setPhase(phase: OrbPhase) {
+    root?.querySelectorAll<HTMLElement>('[data-phase]').forEach((el) => el.classList.toggle('is-active', el.dataset.phase === phase));
+    pushLine(phase);
+  }
+
+  canvas?.addEventListener('pointermove', (e) => {
+    if (!coord) return;
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const y = 1 - ((e.clientY - r.top) / r.height) * 2;
+    coord.textContent = `x ${x.toFixed(3)} · y ${y.toFixed(3)}`;
+  });
+
+  if (canvas) {
+    try {
+      mountSandOrb(canvas, { answer: '20.7%', onPhase: setPhase });
+    } catch {
+      setPhase('answer');
+    }
+  }
+  void upgradeDownloadLinks(REPO);
+</script>
+
+<style>
+  .hero-in {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: hero-in 1s cubic-bezier(.2, .8, .2, 1) forwards;
+    animation-delay: calc(var(--i) * 100ms + 80ms);
+  }
+  @keyframes hero-in { to { opacity: 1; transform: none; } }
+  .phase { color: var(--color-faint); transition: color 0.4s; }
+  .phase.is-active { color: var(--color-fg); }
+  .phase.is-active::before { content: '● '; color: #e39ad0; }
+  .orb-grid {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 40px 40px,
+      linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px) 0 0 / 40px 40px;
+    mask-image: radial-gradient(circle at center, black 20%, transparent 72%);
+  }
+  .orb-guides {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: rgb(255 255 255 / 0.09);
+    stroke-width: 0.15;
+    stroke-dasharray: 0.8 0.8;
+    vector-effect: non-scaling-stroke;
+  }
+  .orb-guides * { vector-effect: non-scaling-stroke; }
+  .coord { position: absolute; z-index: 2; pointer-events: none; color: var(--color-faint); }
+  .live-dot { width: 6px; height: 6px; border-radius: 99px; background: #8fd6a8; box-shadow: 0 0 8px #8fd6a8; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  [data-lines] :global(.line) { animation: line-in 0.35s ease-out; }
+  [data-lines] :global(.prompt) { color: #b57be0; }
+  [data-lines] :global(.line-answer) { color: white; }
+  [data-lines] :global(.line-answer span:nth-child(2)) {
+    background: var(--sand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 600;
+  }
+  [data-lines] :global(.caret) {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: #e39ad0;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes line-in { from { opacity: 0; transform: translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-in { opacity: 1; transform: none; }
+  }
+</style>
