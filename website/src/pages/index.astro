@@ -1,0 +1,581 @@
+---
+import Base from "../layouts/Base.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import StatusBadge from "../components/StatusBadge.astro";
+import HeroField from "../components/HeroField.tsx";
+import ProviderMarquee from "../components/ProviderMarquee.astro";
+import QuotaSignal from "../components/product/QuotaSignal.astro";
+import CalendarMock from "../components/product/CalendarMock.astro";
+import HistoryChart from "../components/product/HistoryChart.astro";
+import { PROVIDERS } from "../data/providers.ts";
+import { providerLogo } from "../data/provider-logos.ts";
+import { TODAY_PLANNED, USED_OVERALL, fmt } from "../data/example.ts";
+import { latestVersion } from "../lib/changelog.ts";
+import { SITE, canonical, href } from "../lib/site.ts";
+import { localePath, useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { locale, m, t, tr, link } = useI18n(Astro);
+
+const stack = PROVIDERS.map((provider) => {
+  const logo = providerLogo(provider.slug, provider.name);
+  return {
+    ...provider,
+    label: logo.label,
+    icon: logo.icon ? href(`/providers/${logo.icon}`) : null,
+  };
+});
+
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: SITE.name,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "macOS 14+",
+    description: t("site.description"),
+    softwareVersion: version,
+    url: canonical(localePath(locale, "/")),
+    image: canonical("/app-icon.png"),
+    downloadUrl: SITE.latestReleaseUrl,
+  },
+];
+---
+
+<Base
+  title={t("home.title")}
+  rawTitle
+  description={t("home.description")}
+  path="/"
+  jsonLd={jsonLd}
+>
+  <section class="hero">
+    <HeroField client:load />
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="container-page hero-copy">
+      <p class="hero-brand reveal is-in" style="--reveal-delay: 40ms">Quota</p>
+      <h1
+        class="hero-heading reveal is-in"
+        style="--reveal-delay: 120ms"
+        set:html={tr("home.heading")}
+      />
+      <p class="hero-lead reveal is-in" style="--reveal-delay: 200ms">{t("site.description")}</p>
+      <div class="hero-cta reveal is-in" style="--reveal-delay: 280ms">
+        <DownloadButton version={version} />
+      </div>
+      <p class="hero-note reveal is-in" style="--reveal-delay: 360ms">
+        {t("home.privacyLine")}{" "}
+        <a class="link" href={link("/privacy/")}>{t("home.privacyLink")}</a>
+      </p>
+    </div>
+  </section>
+
+  <ProviderMarquee />
+
+  <section class="strip" aria-labelledby="contrast">
+    <div class="container-page">
+      <h2 id="contrast" class="section-title reveal">{t("home.contrast.heading")}</h2>
+      <div class="contrast">
+        <article class="reveal" style="--reveal-delay: 80ms">
+          <p class="eyebrow">{t("home.contrast.beforeLabel")}</p>
+          <p class="contrast-value">
+            {t("home.contrast.beforeValue", { percent: USED_OVERALL.toFixed(1) })}
+          </p>
+          <p class="muted">{t("home.contrast.beforeText")}</p>
+        </article>
+        <article class="reveal" style="--reveal-delay: 160ms">
+          <p class="eyebrow">{t("home.contrast.afterLabel")}</p>
+          <p class="contrast-value accent">
+            {t("home.contrast.afterValue", { percent: fmt(TODAY_PLANNED) })}
+          </p>
+          <p class="muted">{t("home.contrast.afterText")}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="path">
+    <div class="container-narrow">
+      <h2 id="path" class="section-title reveal">{t("home.path.heading")}</h2>
+      <ol class="path">
+        {m.home.path.items.map((step, index) => (
+          <li class="reveal" style={`--reveal-delay: ${80 + index * 90}ms`}>
+            <span class="path-num">{String(index + 1).padStart(2, "0")}</span>
+            <div>
+              <h3>{step.title}</h3>
+              <p class="muted">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="after reveal">
+        <a class="link" href={link("/how-it-works/")}>{t("home.path.more")}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="glimpse">
+    <div class="container-page">
+      <div class="glimpse-copy reveal">
+        <h2 id="glimpse" class="section-title">{t("home.glimpse.label")}</h2>
+        <p class="glimpse-lead">{t("home.glimpse.lead")}</p>
+      </div>
+      <div class="reveal" style="--reveal-delay: 120ms">
+        <QuotaSignal />
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="window">
+    <div class="container-page">
+      <h2 id="window" class="section-title reveal">{t("home.window.heading")}</h2>
+      <p class="section-lead reveal" style="--reveal-delay: 60ms">{t("home.window.lead")}</p>
+      <div class="window-grid">
+        <div class="reveal" style="--reveal-delay: 100ms">
+          <CalendarMock />
+        </div>
+        <div class="reveal" style="--reveal-delay: 180ms">
+          <HistoryChart />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="capabilities">
+    <div class="container-narrow">
+      <h2 id="capabilities" class="section-title reveal">{t("home.capabilities.heading")}</h2>
+      <dl class="caps">
+        {m.home.capabilities.items.map((item, index) => (
+          <div class="reveal" style={`--reveal-delay: ${60 + index * 50}ms`}>
+            <dt>{item.title}</dt>
+            <dd class="muted">{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="stack">
+    <div class="container-page">
+      <h2 id="stack" class="section-title reveal">{t("home.stack.heading")}</h2>
+      <p class="section-lead reveal" style="--reveal-delay: 40ms">{t("home.stack.lead")}</p>
+      <ul class="stack">
+        {stack.map((provider, index) => (
+          <li class="reveal" style={`--reveal-delay: ${60 + index * 35}ms`}>
+            <a href={link(`/providers/${provider.slug}/`)}>
+              {provider.icon && (
+                <span
+                  class="stack-mark"
+                  style={`--mark: url(${provider.icon})`}
+                  aria-hidden="true"
+                />
+              )}
+              <span class="stack-name">{provider.label}</span>
+              <StatusBadge status={provider.status} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="after reveal">
+        <a class="link" href={link("/providers/")}>{t("home.stack.all")}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="local">
+    <div class="container-narrow">
+      <h2 id="local" class="section-title reveal">{t("home.local.heading")}</h2>
+      <dl class="caps">
+        {m.home.local.items.map((item, index) => (
+          <div class="reveal" style={`--reveal-delay: ${60 + index * 50}ms`}>
+            <dt>{item.title}</dt>
+            <dd class="muted">{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="after reveal">
+        <a class="link" href={link("/privacy/")}>{t("home.local.more")}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="limits">
+    <div class="container-narrow">
+      <h2 id="limits" class="section-title reveal">{t("home.limits.heading")}</h2>
+      <ul class="limits">
+        <li class="reveal" style="--reveal-delay: 60ms" set:html={tr("home.limits.macOnly", { macos: t("site.minimumMacOS") })} />
+        <li class="reveal" style="--reveal-delay: 120ms" set:html={tr("home.limits.notSandboxed")} />
+        <li class="reveal" style="--reveal-delay: 180ms" set:html={tr("home.limits.firstLaunch", { notarisation: t("pending.notarisation") })} />
+      </ul>
+    </div>
+  </section>
+
+  <section class="strip" aria-labelledby="contribute">
+    <div class="container-page contribute reveal">
+      <div>
+        <h2 id="contribute" class="section-title">{t("home.contribute.heading")}</h2>
+        <p class="section-lead">{t("home.contribute.text")}</p>
+      </div>
+      <p class="contribute-actions">
+        <a class="btn-secondary" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">{t("home.contribute.repository")}</a>
+        <a class="btn-secondary" href={SITE.contributingUrl} target="_blank" rel="noopener noreferrer">{t("home.contribute.guide")}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="strip strip-end" aria-labelledby="close">
+    <div class="container-narrow text-center reveal">
+      <h2 id="close" class="section-title">{t("home.close.heading")}</h2>
+      <div class="mt-8 flex justify-center text-left">
+        <DownloadButton version={version} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .muted {
+    color: var(--c-muted);
+  }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6rem 0 5rem;
+    background: #000;
+    color: #f2f2f2;
+  }
+
+  .hero :global(astro-island),
+  .hero :global(.hero-field-wrap) {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero :global(.hero-field) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero :global(.hero-noise-mask) {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(45deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.7) 100%);
+  }
+
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.55));
+  }
+
+  .hero-copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: 100%;
+    max-width: 42rem;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-brand {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.15rem, 2vw, 1.35rem);
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #f2f2f2;
+  }
+
+  .hero-heading {
+    margin: 1.35rem 0 0;
+    max-width: 16ch;
+    font-size: clamp(2.4rem, 6.5vw, 4.25rem);
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    color: #f2f2f2;
+  }
+
+  .hero-lead {
+    margin: 1.25rem 0 0;
+    max-width: 34rem;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: rgba(242, 242, 242, 0.7);
+  }
+
+  .hero-cta {
+    margin-top: 2rem;
+    width: min(100%, 22rem);
+  }
+
+  .hero-cta :global(.get-link) {
+    border-color: #f2f2f2;
+    background: #f2f2f2;
+    color: #0a0a0a;
+  }
+
+  .hero-cta :global(.get-link:hover) {
+    border-color: transparent;
+    background-image: var(--c-grad);
+    color: #fff;
+  }
+
+  .hero-cta :global(.get-detail) {
+    color: rgba(242, 242, 242, 0.55);
+  }
+
+  .hero-cta :global(.get-detail a) {
+    color: #7eddeb;
+  }
+
+  .hero-note {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: rgba(242, 242, 242, 0.55);
+  }
+
+  .hero-note :global(.link) {
+    color: #7eddeb;
+  }
+
+  .strip {
+    padding: 3.75rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .strip-end {
+    padding-bottom: 5rem;
+  }
+
+  .section-title {
+    margin: 0;
+    max-width: 20ch;
+    font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+    font-weight: 650;
+  }
+
+  .section-lead {
+    margin: 1rem 0 0;
+    max-width: 40rem;
+    font-size: 1.08rem;
+    color: var(--c-muted);
+  }
+
+  .contrast {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .contrast {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+
+  .contrast-value {
+    margin: 0.7rem 0 0;
+    font-family: var(--font-mono);
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .contrast-value.accent {
+    color: var(--c-accent);
+  }
+
+  .glimpse-copy {
+    max-width: 40rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .glimpse-lead {
+    margin: 0.85rem 0 0;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--c-muted);
+  }
+
+  .path {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .path li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .path li:last-child {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .path-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--c-accent);
+    padding-top: 0.2rem;
+  }
+
+  .path h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  .path p {
+    margin: 0.4rem 0 0;
+  }
+
+  .window-grid {
+    display: grid;
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .window-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .caps {
+    margin: 2rem 0 0;
+  }
+
+  .caps > div {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .caps > div:last-child {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .caps dt {
+    font-family: var(--font-sans);
+    font-weight: 650;
+  }
+
+  .caps dd {
+    margin: 0.35rem 0 0;
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 720px) {
+    .stack {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+    }
+  }
+
+  .stack a {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    min-height: 100%;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--c-line);
+    text-decoration: none;
+    color: var(--c-fg);
+  }
+
+  .stack a:hover .stack-name {
+    color: var(--c-accent);
+  }
+
+  .stack-mark {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    background-color: currentColor;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  .stack-name {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+
+  .limits {
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .limits li {
+    padding: 1rem 0;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-muted);
+  }
+
+  .limits li:last-child {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .contribute {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .contribute {
+      grid-template-columns: 1.5fr 1fr;
+      align-items: end;
+    }
+  }
+
+  .contribute-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 768px) {
+    .contribute-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  .after {
+    margin-top: 1.5rem;
+  }
+</style>

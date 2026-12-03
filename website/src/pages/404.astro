@@ -1,0 +1,40 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const { t, tr, link } = useI18n(Astro);
+---
+
+<Base
+  title={t("notFound.title")}
+  description={t("notFound.description")}
+  path="/404.html"
+  noindex
+>
+  <section class="container-page py-20 md:py-28">
+    <p class="eyebrow">{t("notFound.code")}</p>
+    <h1 class="mt-4 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+      {t("notFound.heading")}
+    </h1>
+    <p class="mt-5 max-w-xl text-lg text-muted">{t("notFound.lead")}</p>
+    <p class="mt-8 flex flex-wrap gap-3">
+      <a
+        class="btn-primary"
+        href={link("/")}
+      >
+        {t("notFound.home")}
+      </a>
+      <a
+        class="btn-secondary"
+        href={link("/download/")}
+      >
+        {t("notFound.download")}
+      </a>
+    </p>
+    <p
+      class="mt-8 text-sm text-muted"
+      set:html={tr("notFound.browse", { url: SITE.repoUrl })}
+    />
+  </section>
+</Base>

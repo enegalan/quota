@@ -1,0 +1,206 @@
+---
+import Page from "../layouts/Page.astro";
+import ReleaseJump from "../components/ReleaseJump.tsx";
+import { loadChangelog } from "../lib/changelog.ts";
+import { SITE } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const releases = loadChangelog();
+const shipped = releases.filter((release) => !release.unreleased || release.sections.length > 0);
+const { t, tr, date } = useI18n(Astro);
+
+const jumpOptions = shipped.map((release) => ({
+  value: release.anchor,
+  label: release.unreleased
+    ? t("changelog.unreleased")
+    : release.date
+      ? `${release.version} · ${date(release.date)}`
+      : release.version,
+}));
+---
+
+<Page
+  title={t("changelog.title")}
+  heading={t("changelog.heading")}
+  description={t("changelog.description")}
+  path="/changelog/"
+  lead={t("changelog.lead")}
+>
+  <div class="reveal">
+    <ReleaseJump
+      client:load
+      label={t("changelog.jump")}
+      options={jumpOptions}
+    />
+  </div>
+
+  <div class="feed">
+
+    {
+      shipped.map((release, index) => (
+        <article
+          id={release.anchor}
+          class="release reveal"
+          style={`--reveal-delay: ${Math.min(index, 6) * 40}ms`}
+          aria-labelledby={`${release.anchor}-title`}
+        >
+          <header class="release-head">
+            <h2 id={`${release.anchor}-title`}>
+              <a href={`#${release.anchor}`}>
+                {release.unreleased ? (
+                  t("changelog.unreleased")
+                ) : (
+                  <span class="ver">{release.version}</span>
+                )}
+              </a>
+            </h2>
+            {release.date && (
+              <time datetime={release.date}>{date(release.date)}</time>
+            )}
+          </header>
+
+          {release.unreleased && (
+            <p class="note">{t("changelog.unreleasedNote")}</p>
+          )}
+          {release.unreleased && release.sections.length === 0 && (
+            <p class="note">{t("changelog.nothingPending")}</p>
+          )}
+
+          {release.sections.map((section) => (
+            <section class="cat">
+              <h3>{section.category}</h3>
+              <ul>
+                {section.items.map((item) => (
+                  <li set:html={item} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </article>
+      ))
+    }
+  </div>
+
+  <p
+    class="source"
+    set:html={tr("changelog.generated", {
+      changelogUrl: `${SITE.repoUrl}/blob/main/CHANGELOG.md`,
+      releasesUrl: SITE.releasesUrl,
+    })}
+  />
+</Page>
+
+<style>
+  .feed {
+    margin-top: 0.5rem;
+  }
+
+  .release {
+    padding: 2.25rem 0;
+    border-bottom: 1px solid var(--c-line);
+    scroll-margin-top: 5.5rem;
+  }
+
+  .release-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem 1rem;
+  }
+
+  .release-head h2 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.45rem, 2.8vw, 1.9rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .release-head h2 a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .release-head h2 a:hover {
+    color: var(--c-accent);
+  }
+
+  .ver {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .release-head time {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--c-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .note {
+    margin: 0.7rem 0 0;
+    color: var(--c-muted);
+  }
+
+  .cat {
+    margin-top: 1.35rem;
+  }
+
+  .cat h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .cat ul {
+    margin: 0.65rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cat li {
+    position: relative;
+    padding: 0.45rem 0 0.45rem 1rem;
+    border-top: 1px solid var(--c-line);
+    line-height: 1.5;
+  }
+
+  .cat li:last-child {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .cat li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.95rem;
+    width: 0.35rem;
+    height: 0.35rem;
+    background-image: var(--c-grad);
+  }
+
+  .cat :global(a) {
+    font-family: var(--font-sans);
+    font-weight: 650;
+    color: var(--c-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cat :global(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 0.1em 0.35em;
+    background: var(--c-surface-2);
+  }
+
+  .source {
+    margin: 2rem 0 0;
+    max-width: 40rem;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+</style>

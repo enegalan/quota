@@ -1,0 +1,262 @@
+---
+import Page from "../layouts/Page.astro";
+import { latestVersion } from "../lib/changelog.ts";
+import { SITE, assetName, assetUrl } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const { version, date } = latestVersion();
+const { m, t, tr, rich, date: formatDate } = useI18n(Astro);
+const words = m.download;
+const macos = t("site.minimumMacOS");
+
+const downloads = [
+  { arch: "arm64" as const, ...words.choose.appleSilicon },
+  { arch: "x86_64" as const, ...words.choose.intel },
+];
+---
+
+<Page
+  title={words.title}
+  heading={words.heading}
+  description={t("download.description", { version })}
+  path="/download/"
+  lead={t("download.lead", { version, macos })}
+>
+  <p class="price reveal">{t("download.price", { price: t("pending.price") })}</p>
+
+  <section class="block reveal" aria-labelledby="choose">
+    <h2 id="choose" class="title">{words.choose.heading}</h2>
+    <p class="lead">{words.choose.help}</p>
+    <ul class="builds">
+      {
+        downloads.map((item, index) => (
+          <li class="reveal" style={`--reveal-delay: ${60 + index * 60}ms`}>
+            <div class="build-copy">
+              <h3>{item.name}</h3>
+              <p class="chips">{item.chips}</p>
+              <p class="file">
+                <code>{assetName(version, item.arch)}</code>
+              </p>
+            </div>
+            <p class="actions">
+              <a
+                class="dl"
+                href={assetUrl(version, item.arch)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("download.choose.button", { arch: item.arch })}
+              </a>
+              <a
+                class="sum"
+                href={`${assetUrl(version, item.arch)}.sha256`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {words.choose.checksum}
+              </a>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+    <p
+      class="note"
+      set:html={tr(date ? "download.choose.pointsTo" : "download.choose.pointsToUndated", {
+        version,
+        date: date ? formatDate(date) : "",
+        releasesUrl: SITE.releasesUrl,
+      })}
+    />
+  </section>
+
+  <section class="block reveal" aria-labelledby="install">
+    <h2 id="install" class="title">{words.install.heading}</h2>
+    <ol class="steps">
+      {
+        words.install.items.map((item, index) => (
+          <li class="reveal" style={`--reveal-delay: ${60 + index * 50}ms`}>
+            <span class="num">{String(index + 1).padStart(2, "0")}</span>
+            <span set:html={rich(item)} />
+          </li>
+        ))
+      }
+    </ol>
+    <p class="note">{t("download.install.once", { notarisation: t("pending.notarisation") })}</p>
+  </section>
+
+  <section class="block reveal" aria-labelledby="verify">
+    <h2 id="verify" class="title">{words.verify.heading}</h2>
+    <p class="lead">{words.verify.text}</p>
+    <pre class="cmd"><code>shasum -a 256 -c Quota-{version}-arm64.zip.sha256</code></pre>
+  </section>
+
+  <section class="block reveal" aria-labelledby="update">
+    <h2 id="update" class="title">{words.update.heading}</h2>
+    <p class="lead" set:html={rich(words.update.text)} />
+  </section>
+
+  <p class="curious" set:html={tr("download.curious")} />
+</Page>
+
+<style>
+  .price {
+    margin: 0 0 1.5rem;
+    max-width: 40rem;
+    color: var(--c-muted);
+  }
+
+  .block {
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    margin: 0.75rem 0 0;
+    max-width: 40rem;
+    line-height: 1.55;
+    color: var(--c-muted);
+  }
+
+  .builds {
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .builds li {
+    display: grid;
+    gap: 1rem;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  @media (min-width: 720px) {
+    .builds li {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 1.5rem;
+    }
+  }
+
+  .build-copy h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 650;
+  }
+
+  .chips {
+    margin: 0.35rem 0 0;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .file {
+    margin: 0.65rem 0 0;
+  }
+
+  .file code {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--c-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    margin: 0;
+  }
+
+  .dl {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--c-fg);
+    background: var(--c-fg);
+    color: var(--c-bg);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .dl:hover {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+
+  .sum {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--c-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .steps {
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .steps li:last-child {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--c-accent);
+    padding-top: 0.15rem;
+  }
+
+  .note {
+    margin: 1.1rem 0 0;
+    max-width: 40rem;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .cmd {
+    margin: 1rem 0 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+  }
+
+  .cmd code {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    white-space: pre;
+  }
+
+  .curious {
+    margin: 2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+</style>

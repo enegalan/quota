@@ -1,0 +1,159 @@
+---
+import { PAST, TODAY, TODAY_PLAN, fmt } from "../../data/example.ts";
+import { useI18n } from "../../i18n/index.ts";
+
+const { t, month, weekdays } = useI18n(Astro);
+
+const planned = new Map(TODAY_PLAN.days.map((d) => [d.date, d.percentage]));
+const past = new Map(PAST.map((d) => [d.date, d]));
+
+const LEADING_BLANKS = 1;
+const days = Array.from({ length: 31 }, (_, i) => `2026-12-${String(i + 1).padStart(2, "0")}`);
+const cells: (string | null)[] = [...Array(LEADING_BLANKS).fill(null), ...days];
+while (cells.length % 7 !== 0) cells.push(null);
+const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+
+const heads = weekdays("short");
+const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
+---
+
+<div class="cal">
+  <header>
+    <h3>{monthLabel}</h3>
+    <p>{t("product.calendar.daily")}</p>
+  </header>
+  <table>
+    <caption class="sr-only">{t("product.calendar.caption", { month: monthLabel })}</caption>
+    <thead>
+      <tr>
+        {heads.map((head) => (
+          <th scope="col">{head}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {weeks.map((week) => (
+        <tr>
+          {week.map((date) => {
+            if (!date) return <td class="empty" />;
+            const prior = past.get(date);
+            const isToday = date === TODAY;
+            const value = prior ? prior.used : (planned.get(date) ?? null);
+            return (
+              <td aria-current={isToday ? "date" : undefined} class:list={[isToday && "today", prior && "spent"]}>
+                <span class="day">{Number(date.slice(8))}</span>
+                <span class="val">{value === null ? "" : value === 0 ? "0" : fmt(value)}</span>
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="legend">
+    <li><i class="spent"></i>{t("product.calendar.legendUsed")}</li>
+    <li><i class="plan"></i>{t("product.calendar.legendPlanned")}</li>
+  </ul>
+</div>
+
+<style>
+  .cal {
+    border-top: 1px solid var(--c-line);
+    padding-top: 1rem;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+
+  header p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--c-muted);
+  }
+
+  table {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: center;
+  }
+
+  th {
+    padding-bottom: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 650;
+    color: var(--c-muted);
+  }
+
+  td {
+    padding: 0.45rem 0.15rem;
+    border-top: 1px solid var(--c-line);
+    font-variant-numeric: tabular-nums;
+    vertical-align: top;
+  }
+
+  td.empty {
+    border-top-color: transparent;
+  }
+
+  .day {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .val {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--c-muted);
+  }
+
+  .today {
+    outline: 1px solid var(--c-accent);
+    outline-offset: -1px;
+  }
+
+  .spent .val {
+    color: var(--c-fg);
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.75rem;
+    color: var(--c-muted);
+  }
+
+  .legend i {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.35rem;
+    border: 1px solid var(--c-line);
+    vertical-align: -0.05rem;
+  }
+
+  .legend i.spent {
+    background: var(--c-surface-2);
+  }
+</style>

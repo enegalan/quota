@@ -1,0 +1,257 @@
+---
+import Page from "../layouts/Page.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { providerLogo } from "../data/provider-logos.ts";
+import { latestVersion } from "../lib/changelog.ts";
+import { SITE, href } from "../lib/site.ts";
+import { localizedProviders } from "../i18n/providers.ts";
+import { localeOf, useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { m, tr, link } = useI18n(Astro);
+const words = m.privacy;
+const providers = localizedProviders(localeOf(Astro)).map((provider) => {
+  const logo = providerLogo(provider.slug, provider.name);
+  return {
+    ...provider,
+    label: logo.label,
+    icon: logo.icon ? href(`/providers/${logo.icon}`) : null,
+  };
+});
+const withRequests = providers.filter((p) => p.requests.length > 0);
+const withoutRequests = providers.filter((p) => p.requests.length === 0);
+---
+
+<Page
+  title={words.title}
+  heading={words.heading}
+  description={words.description}
+  path="/privacy/"
+  lead={words.lead}
+>
+  <section class="block reveal" aria-labelledby="rules">
+    <h2 id="rules" class="title">{words.rules.heading}</h2>
+    <dl class="rules">
+      {
+        words.rules.items.map((item, index) => (
+          <div class="reveal" style={`--reveal-delay: ${60 + index * 50}ms`}>
+            <dt>{item.title}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="block reveal" aria-labelledby="on-disk">
+    <h2 id="on-disk" class="title">{words.onYourMac.heading}</h2>
+    <p class="lead" set:html={tr("privacy.onYourMac.text")} />
+  </section>
+
+  <section class="block reveal" aria-labelledby="network">
+    <h2 id="network" class="title">{words.requests.heading}</h2>
+    <p class="lead">{words.requests.lead}</p>
+
+    <h3 class="sub">{words.requests.toProviders}</h3>
+    <ul class="calls" aria-label={words.requests.caption}>
+      {
+        withRequests.map((provider, index) => (
+          <li class="reveal" style={`--reveal-delay: ${40 + index * 35}ms`}>
+            <a class="call-name" href={link(`/providers/${provider.slug}/`)}>
+              {provider.icon && (
+                <span
+                  class="mark"
+                  style={`--mark: url(${provider.icon})`}
+                  aria-hidden="true"
+                />
+              )}
+              {provider.label}
+            </a>
+            <ul class="urls">
+              {provider.requests.map((request) => (
+                <li>
+                  <code>{request.url}</code>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+      {
+        withoutRequests.length > 0 && (
+          <li class="reveal local">
+            <p class="call-name static">
+              {withoutRequests.map((p) => p.label).join(" · ")}
+            </p>
+            <p class="none">{words.requests.none}</p>
+          </li>
+        )
+      }
+    </ul>
+    <p class="note">{words.requests.undocumented}</p>
+
+    <h3 class="sub">{words.requests.toGithub}</h3>
+    <p class="lead tight" set:html={tr("privacy.requests.github")} />
+  </section>
+
+  <p class="checked" set:html={tr("privacy.checked", { version, issuesUrl: SITE.issuesUrl })} />
+
+  <div class="close reveal">
+    <DownloadButton version={version} />
+  </div>
+</Page>
+
+<style>
+  .block {
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .block:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .sub {
+    margin: 1.75rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+
+  .lead {
+    margin: 0.75rem 0 0;
+    max-width: 40rem;
+    line-height: 1.55;
+    color: var(--c-muted);
+  }
+
+  .lead.tight {
+    margin-top: 0.6rem;
+  }
+
+  .rules {
+    margin: 1.75rem 0 0;
+  }
+
+  .rules > div {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .rules > div:last-child {
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .rules dt {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1.1rem;
+    font-weight: 650;
+  }
+
+  .rules dd {
+    margin: 0.35rem 0 0;
+    color: var(--c-muted);
+  }
+
+  .calls {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .calls > li {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  @media (min-width: 720px) {
+    .calls > li {
+      grid-template-columns: minmax(8rem, 12rem) 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+  }
+
+  .call-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-sans);
+    font-weight: 650;
+    text-decoration: none;
+    color: var(--c-fg);
+  }
+
+  .call-name:hover {
+    color: var(--c-accent);
+  }
+
+  .call-name.static {
+    margin: 0;
+    color: var(--c-fg);
+  }
+
+  .mark {
+    display: block;
+    width: 1.2rem;
+    height: 1.2rem;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  .urls {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .urls li + li {
+    margin-top: 0.35rem;
+  }
+
+  .urls code,
+  .none {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--c-muted);
+    word-break: break-all;
+  }
+
+  .none {
+    margin: 0;
+  }
+
+  .note {
+    margin: 1rem 0 0;
+    max-width: 40rem;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .checked {
+    margin: 2rem 0 0;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .close {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--c-line);
+  }
+</style>
