@@ -23,7 +23,7 @@ How much of the whole limit is used and how much remains.
 
 ### Today
 
-**Planned**, **Used** and **Remaining** for today. [How these are calculated](/quota/docs/concepts/how-it-works/#todays-allowance).
+**Planned**, **Used** and **Remaining** for today. [How these are calculated](../../concepts/how-it-works/#todays-allowance).
 
 ### Usage history
 
@@ -43,7 +43,7 @@ A month view of the plan. **Today**, the **Selected** day and days **Outside per
 
 ### Policy
 
-Change the [policy](/quota/docs/concepts/policies/) and click **Save Policy**.
+Change the [policy](../../concepts/policies/) and click **Save Policy**.
 
 ### Removing a quota
 

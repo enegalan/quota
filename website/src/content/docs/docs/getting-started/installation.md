@@ -45,12 +45,12 @@ Some integrations read credentials that other apps keep in your Keychain (for ex
 
 On first run Quota has nothing installed. The window greets you with **Welcome to Quota** and a **Browse Integrations** button, and the menu bar popover says _"Connect an integration to start tracking usage."_
 
-Next: [create your first quota](/quota/docs/getting-started/first-quota/).
+Next: [create your first quota](../first-quota/).
 
 ## Updating
 
-Quota checks GitHub for a new release about once a day (you can turn this off in [Settings](/quota/docs/guides/settings/#updates)). When there is one, it opens the release page in your browser. **It does not download or install anything by itself.** Download the new zip and replace the app in Applications.
+Quota checks GitHub for a new release about once a day (you can turn this off in [Settings](../../guides/settings/#updates)). When there is one, it opens the release page in your browser. **It does not download or install anything by itself.** Download the new zip and replace the app in Applications.
 
 ## Uninstalling
 
-Quit Quota (menu bar › **Quit**), then delete **Quota.app**. Your quotas and history live in `~/Library/Application Support/Quota/`. Delete that folder too if you want to remove everything. See [Data and files](/quota/docs/help/data-and-files/).
+Quit Quota (menu bar › **Quit**), then delete **Quota.app**. Your quotas and history live in `~/Library/Application Support/Quota/`. Delete that folder too if you want to remove everything. See [Data and files](../../help/data-and-files/).

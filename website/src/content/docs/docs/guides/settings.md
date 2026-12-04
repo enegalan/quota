@@ -44,7 +44,7 @@ For each integration, choose:
 | **Today's share nearly spent**            | Off         |
 | **Warn when N% of today's share is left** | 10% (1–50%) |
 
-See [Notifications](/quota/docs/guides/notifications/).
+See [Notifications](../notifications/).
 
 ## Refresh
 

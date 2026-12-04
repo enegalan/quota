@@ -26,7 +26,7 @@ JetBrains AI, Windsurf and Gemini CLI make **no network requests**.
 
 ## How integrations run
 
-Each integration is a separate small program that Quota starts for every reading. It gets a **minimal environment** (`PATH`, `HOME`, locale, temp folder and its own ID and version) and no arguments. It talks to Quota only through a JSON protocol on standard input and output. See [Plugin protocol](/quota/docs/developers/plugin-protocol/).
+Each integration is a separate small program that Quota starts for every reading. It gets a **minimal environment** (`PATH`, `HOME`, locale, temp folder and its own ID and version) and no arguments. It talks to Quota only through a JSON protocol on standard input and output. See [Plugin protocol](../../developers/plugin-protocol/).
 
 ## Why Quota isn't sandboxed
 

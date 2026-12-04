@@ -20,7 +20,7 @@ Each provider lives in `Integrations/<id>/` as **its own Swift package**, depend
 ## From a provider to the menu bar
 
 1. **Schedule**: a timer checks every minute which integrations are due (or the user refreshes, opens the popover, or the network returns).
-2. **Host**: the app launches the integration's executable and talks to it over [the plugin protocol](/quota/docs/developers/plugin-protocol/): `describe` → `connect` → `fetchUsage`, then shuts it down.
+2. **Host**: the app launches the integration's executable and talks to it over [the plugin protocol](../plugin-protocol/): `describe` → `connect` → `fetchUsage`, then shuts it down.
 3. **File**: the reading is validated and stored as a snapshot and timeline points (`~/Library/Application Support/Quota/`).
 4. **Plan**: the allocation engine (`Core/AllocationEngine.swift`) rebuilds the plan for every quota watching that limit.
 5. **Present**: the menu bar label, popover and window re-render. Notification rules are evaluated.

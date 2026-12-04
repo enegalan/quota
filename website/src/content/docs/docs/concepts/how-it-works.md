@@ -22,7 +22,7 @@ A limit can be **planned** (turned into a quota) only if its window lasts **at l
 
 A **quota** watches one limit of one provider and plans it. You can have several quotas, but only **one per provider and limit**.
 
-A quota has a name, the limit it watches, and a [policy](/quota/docs/concepts/policies/). Its period is always the limit's current window.
+A quota has a name, the limit it watches, and a [policy](../policies/). Its period is always the limit's current window.
 
 ## Today's allowance
 
@@ -54,12 +54,12 @@ Since the plan always spreads _what remains_ over _the days that remain_, anythi
 
 ## Renewal
 
-When a limit resets, the provider reports a new window. Quota notices, closes the old cycle (its completed days stay in [usage history](/quota/docs/guides/quota-window/#usage-history)) and starts planning the new window automatically.
+When a limit resets, the provider reports a new window. Quota notices, closes the old cycle (its completed days stay in [usage history](../../guides/quota-window/#usage-history)) and starts planning the new window automatically.
 
 If a provider stops reporting the limit a quota watches, the quota keeps its last data and shows _"The provider is no longer reporting …"_. You can then choose another limit to watch with **Watch instead**.
 
 ## When readings happen
 
-Quota asks each integration for fresh usage on a schedule: every 5 minutes by default, adjustable from 1 minute to 1 hour in [Settings](/quota/docs/guides/settings/#refresh). It also asks when you open the popover, when you press **Refresh** (<kbd>⌘</kbd><kbd>R</kbd>), and when your network comes back. After failures it waits longer between attempts, and background refresh pauses in Low Power Mode.
+Quota asks each integration for fresh usage on a schedule: every 5 minutes by default, adjustable from 1 minute to 1 hour in [Settings](../../guides/settings/#refresh). It also asks when you open the popover, when you press **Refresh** (<kbd>⌘</kbd><kbd>R</kbd>), and when your network comes back. After failures it waits longer between attempts, and background refresh pauses in Low Power Mode.
 
 Readings older than 30 minutes are considered ageing, and older than an hour stale. Quota tells you when it's showing older data.

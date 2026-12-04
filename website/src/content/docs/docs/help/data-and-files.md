@@ -26,7 +26,7 @@ Everything Quota knows is stored locally in:
 
 Files are written atomically. If one is ever unreadable, Quota sets it aside with a `.corrupt` suffix instead of overwriting it.
 
-Credentials are **not** stored here. Quota reads them from where each tool keeps them. See [Privacy & security](/quota/docs/help/privacy/).
+Credentials are **not** stored here. Quota reads them from where each tool keeps them. See [Privacy & security](../privacy/).
 
 ## Resetting Quota
 

@@ -3,11 +3,15 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 
-// GitHub Pages project site: https://enegalan.github.io/quota/
-// If a custom domain is configured later, set `site` to it and `base` to '/'.
+// Where the site is served. Defaults to the domain root (Cloudflare).
+// GitHub Pages serves it under /quota: its workflow sets BASE_PATH=/quota.
+//   SITE_URL   public origin, used for canonical and Open Graph URLs
+//   BASE_PATH  path prefix, '/' unless the site lives in a subfolder
+const site = process.env.SITE_URL || 'https://enegalan.github.io';
+const base = process.env.BASE_PATH || '/';
 export default defineConfig({
-  site: 'https://enegalan.github.io',
-  base: '/quota',
+  site,
+  base,
   trailingSlash: 'ignore',
   integrations: [
     starlight({

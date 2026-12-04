@@ -35,7 +35,7 @@ A dash means the value isn't known yet: no reading has arrived, or the limit is 
 
 ## "None of this provider's limits last long enough to plan as a quota"
 
-Only limits with a window of at least a week can become quotas. See [Limits and windows](/quota/docs/concepts/how-it-works/#limits-and-windows).
+Only limits with a window of at least a week can become quotas. See [Limits and windows](../../concepts/how-it-works/#limits-and-windows).
 
 ## macOS keeps asking about Keychain access
 

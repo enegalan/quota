@@ -18,7 +18,7 @@ Quota shows one entry per integration, separated by `|`. Each entry has the inte
 
 A dash `—` means the value isn't known yet. With no integration connected the item reads `Quota · —`.
 
-Everything here is configurable in [Settings › Menu Bar](/quota/docs/guides/settings/#menu-bar): logos or names, which figures to show, the value style (_Used and total_, _Used only_ or _Remaining only_), and which integrations and limits appear. To put a specific quota first, **pin** it.
+Everything here is configurable in [Settings › Menu Bar](../settings/#menu-bar): logos or names, which figures to show, the value style (_Used and total_, _Used only_ or _Remaining only_), and which integrations and limits appear. To put a specific quota first, **pin** it.
 
 ## The popover
 

@@ -113,8 +113,8 @@ ProviderPlugin(handler: AcmeProvider()).serve()
 
 - **Read, never write** another tool's credentials. Return an account label, never a secret.
 - Only limits with a window of **at least a week** can become quotas. Shorter ones still show in the menu bar.
-- Map failures to the right [error code](/quota/docs/developers/plugin-protocol/#error-codes). HTTP 401/403 → `authenticationFailed`, 429 → `rateLimited`.
-- Remember the plugin gets a [minimal environment](/quota/docs/developers/plugin-protocol/#environment). Don't rely on shell variables.
+- Map failures to the right [error code](../plugin-protocol/#error-codes). HTTP 401/403 → `authenticationFailed`, 429 → `rateLimited`.
+- Remember the plugin gets a [minimal environment](../plugin-protocol/#environment). Don't rely on shell variables.
 - Write tests against recorded fixtures. Tests run with the network blocked.
 
 ## Try it

@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-Quota aims for low noise: three kinds of alert, each with its own switch in [Settings › Notifications](/quota/docs/guides/settings/#notifications).
+Quota aims for low noise: three kinds of alert, each with its own switch in [Settings › Notifications](../settings/#notifications).
 
 ## Limit reached
 
