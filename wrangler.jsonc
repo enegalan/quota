@@ -1,0 +1,20 @@
+// Cloudflare Workers deployment of the website (website/ → static assets).
+// Runs from the repository root: wrangler builds the site itself (`build`),
+// so the dashboard needs no root directory and no build command.
+//   Deploy command:                      npx wrangler deploy
+//   Non-production branch deploy command: npx wrangler preview
+{
+  "$schema": "./website/node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "quota",
+  "compatibility_date": "2026-12-01",
+  "build": {
+    "command": "cd website && npm ci && npm run build"
+  },
+  "assets": {
+    "directory": "./website/dist",
+    "not_found_handling": "404-page"
+  },
+  // Required by `wrangler preview`.
+  "previews": {}
+}
