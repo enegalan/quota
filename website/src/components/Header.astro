@@ -1,0 +1,209 @@
+---
+import { SITE, href } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const { t, link } = useI18n(Astro);
+
+const links = [
+  { label: t("nav.home"), path: "/" },
+  { label: t("nav.howItWorks"), path: "/how-it-works/" },
+  { label: t("nav.providers"), path: "/providers/" },
+  { label: t("nav.privacy"), path: "/privacy/" },
+  { label: t("nav.changelog"), path: "/changelog/" },
+];
+
+const isCurrent = (target: string) =>
+  path === target || (target !== "/" && path.startsWith(target.slice(0, -1) + "/"));
+---
+
+<header class="top">
+  <div class="container-page top-inner">
+    <a href={link("/")} class="mark">
+      <img src={href("/app-icon.png")} alt="" width="24" height="24" />
+      <span>Quota</span>
+    </a>
+
+    <nav aria-label={t("nav.main")} class="rail">
+      {links.map((item) => (
+        <a
+          href={link(item.path)}
+          aria-current={isCurrent(item.path) ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">{t("nav.github")}</a>
+    </nav>
+
+    <div class="end">
+      <a href={link("/download/")} class="get">{t("nav.download")}</a>
+      <details class="more">
+        <summary>{t("nav.menu")}</summary>
+        <nav aria-label={t("nav.menu")}>
+          {links.map((item) => (
+            <a
+              href={link(item.path)}
+              aria-current={isCurrent(item.path) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+          <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">{t("nav.github")}</a>
+        </nav>
+      </details>
+    </div>
+
+  </div>
+</header>
+
+<script>
+  const hero = document.querySelector(".hero");
+  if (hero instanceof HTMLElement) {
+    const sync = () => {
+      document.body.classList.toggle("scrolled", window.scrollY > Math.min(hero.offsetHeight * 0.55, 420));
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+  }
+</script>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    border-bottom: 1px solid color-mix(in oklab, var(--c-line) 70%, transparent);
+    background: color-mix(in oklab, var(--c-bg) 72%, transparent);
+    backdrop-filter: blur(14px);
+  }
+
+  :global(body:has(.hero):not(.scrolled)) .top {
+    border-bottom-color: transparent;
+    background: transparent;
+    backdrop-filter: none;
+  }
+
+  :global(body:has(.hero):not(.scrolled)) .mark,
+  :global(body:has(.hero):not(.scrolled)) .get,
+  :global(body:has(.hero):not(.scrolled)) .more summary {
+    color: #f2f2f2;
+  }
+
+  :global(body:has(.hero):not(.scrolled)) .get {
+    border-bottom-color: #f2f2f2;
+  }
+
+  .top-inner {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--c-fg);
+  }
+
+  .mark img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .rail {
+    display: none;
+    gap: 0.15rem;
+  }
+
+  @media (min-width: 900px) {
+    .rail {
+      display: flex;
+    }
+  }
+
+  .rail a {
+    padding: 0.4rem 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    color: var(--c-muted);
+    text-decoration: none;
+  }
+
+  .rail a:hover,
+  .rail a[aria-current="page"] {
+    color: var(--c-fg);
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .get {
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--c-fg);
+    text-decoration: none;
+    border-bottom: 1px solid var(--c-fg);
+  }
+
+  .more {
+    position: relative;
+  }
+
+  @media (min-width: 900px) {
+    .more {
+      display: none;
+    }
+  }
+
+  .more summary {
+    list-style: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    display: flex;
+    min-width: 12rem;
+    flex-direction: column;
+    border: 1px solid var(--c-line);
+    background: var(--c-surface);
+    padding: 0.35rem;
+  }
+
+  .more nav a {
+    padding: 0.7rem 0.75rem;
+    font-family: var(--font-sans);
+    color: var(--c-fg);
+    text-decoration: none;
+  }
+
+  .more nav a:hover {
+    background: var(--c-surface-2);
+  }
+</style>

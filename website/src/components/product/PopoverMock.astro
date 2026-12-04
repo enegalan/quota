@@ -1,0 +1,131 @@
+---
+import { useI18n } from "../../i18n/index.ts";
+import {
+  PERIOD_END,
+  DAYS_LEFT,
+  TODAY_PLANNED,
+  USED_OVERALL,
+  USED_TODAY,
+  fmt,
+} from "../../data/example.ts";
+
+const { t, date } = useI18n(Astro);
+const remainingToday = Math.max(TODAY_PLANNED - USED_TODAY, 0);
+const barShare = Math.min(USED_TODAY / TODAY_PLANNED, 1) * 100;
+---
+
+<div class="pop">
+  <header>
+    <p class="title">Cursor</p>
+    <p class="tag">{t("product.inMenuBar")}</p>
+  </header>
+  <p class="mail">you@example.com</p>
+  <p class="spent">{t("product.planUsed", { percent: USED_OVERALL.toFixed(1) })}</p>
+  <p class="today">{t("product.today")}</p>
+  <p class="figure">
+    <span>{fmt(TODAY_PLANNED)}%</span>
+    <span class="hint">{t("product.planned")}</span>
+  </p>
+  <div
+    class="meter"
+    role="img"
+    aria-label={t("product.barLabel", { used: fmt(USED_TODAY), planned: fmt(TODAY_PLANNED) })}
+  >
+    <span style={`width: ${barShare.toFixed(1)}%`}></span>
+  </div>
+  <p class="pair">
+    <span>{fmt(USED_TODAY)}% {t("product.used")}</span>
+    <span>{fmt(remainingToday)}% {t("product.remaining")}</span>
+  </p>
+  <p class="foot">{t("product.daysRemaining", { days: DAYS_LEFT, date: date(PERIOD_END) })}</p>
+</div>
+
+<style>
+  .pop {
+    border-top: 1px solid var(--c-line);
+    padding: 1.25rem 0 0.25rem;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 650;
+  }
+
+  .tag,
+  .mail,
+  .spent,
+  .today,
+  .hint,
+  .foot {
+    color: var(--c-muted);
+  }
+
+  .tag,
+  .today {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .mail,
+  .spent {
+    margin: 0.45rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .today {
+    margin-top: 1.25rem;
+  }
+
+  .figure {
+    margin: 0.35rem 0 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 2.75rem;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+
+  .hint {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+  }
+
+  .meter {
+    margin-top: 0.85rem;
+    height: 3px;
+    background: var(--c-surface-2);
+  }
+
+  .meter > span {
+    display: block;
+    height: 100%;
+    background-image: var(--c-grad);
+  }
+
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    margin: 0.65rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .foot {
+    margin: 1rem 0 0;
+    font-size: 0.85rem;
+  }
+</style>

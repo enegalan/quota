@@ -1,0 +1,253 @@
+---
+import Page from "../../layouts/Page.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
+import DownloadButton from "../../components/DownloadButton.astro";
+import { PROVIDERS } from "../../data/providers.ts";
+import { providerLogo } from "../../data/provider-logos.ts";
+import { loadCatalogue } from "../../lib/catalogue.ts";
+import { latestVersion } from "../../lib/changelog.ts";
+import { SITE, href } from "../../lib/site.ts";
+import { localizedProviders } from "../../i18n/providers.ts";
+import { localeOf, useI18n } from "../../i18n/index.ts";
+
+const version = latestVersion().version;
+const { t, tr, link } = useI18n(Astro);
+const providers = localizedProviders(localeOf(Astro)).map((provider) => {
+  const logo = providerLogo(provider.slug, provider.name);
+  return {
+    ...provider,
+    label: logo.label,
+    icon: logo.icon ? href(`/providers/${logo.icon}`) : null,
+  };
+});
+const known = new Set(PROVIDERS.map((p) => p.providersMdName ?? p.name));
+const upcoming = loadCatalogue().filter((row) => !known.has(row.name));
+
+const statusKey = (status: string) => {
+  const key = status.toLowerCase();
+  return (
+    (["next", "candidate", "planned", "research"] as const).find((k) => k === key) ?? "research"
+  );
+};
+---
+
+<Page
+  title={t("providers.indexTitle")}
+  heading={t("providers.indexTitle")}
+  description={t("providers.indexDescription")}
+  path="/providers/"
+  lead={t("providers.indexLead")}
+>
+  <section class="block reveal" aria-labelledby="in-the-app">
+    <h2 id="in-the-app" class="title">{t("providers.today.heading")}</h2>
+    <p class="lead">{t("providers.today.text", { version })}</p>
+    <ul class="tools">
+      {
+        providers.map((provider, index) => (
+          <li class="reveal" style={`--reveal-delay: ${40 + index * 40}ms`}>
+            <a class="tool" href={link(`/providers/${provider.slug}/`)}>
+              <span class="tool-head">
+                {provider.icon && (
+                  <span
+                    class="mark"
+                    style={`--mark: url(${provider.icon})`}
+                    aria-hidden="true"
+                  />
+                )}
+                <span class="tool-name">{provider.label}</span>
+                <StatusBadge status={provider.status} />
+              </span>
+              <span class="tool-kind">{provider.kind}</span>
+              <span class="tool-summary">{provider.summary}</span>
+              <span class="tool-meters">
+                <span class="meters-label">{t("providers.today.measures")}</span>
+                {provider.measures.map((m) => m.name).join(" · ")}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="note" set:html={tr("providers.today.legend")} />
+  </section>
+
+  <section class="block reveal" aria-labelledby="not-yet">
+    <h2 id="not-yet" class="title">{t("providers.notYet.heading")}</h2>
+    <p class="lead" set:html={tr("providers.notYet.text")} />
+    <ul class="upcoming" aria-label={t("providers.notYet.caption")}>
+      {
+        upcoming.map((row, index) => (
+          <li class="reveal" style={`--reveal-delay: ${40 + index * 30}ms`}>
+            <span class="up-name">{row.name}</span>
+            <StatusBadge status={statusKey(row.status)} />
+            <span class="up-paces">{row.paces}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p
+      class="note"
+      set:html={tr("providers.notYet.generated", {
+        catalogueUrl: `${SITE.repoUrl}/blob/main/PROVIDERS.md`,
+        issuesUrl: SITE.issuesUrl,
+      })}
+    />
+  </section>
+
+  <div class="close reveal">
+    <DownloadButton version={version} />
+  </div>
+</Page>
+
+<style>
+  .block {
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .block:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.55rem, 3vw, 2.1rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+
+  .lead {
+    margin: 0.7rem 0 0;
+    max-width: 40rem;
+    color: var(--c-muted);
+  }
+
+  .tools {
+    display: grid;
+    gap: 0;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 800px) {
+    .tools {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 2.5rem;
+    }
+  }
+
+  .tool {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--c-line);
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .tool:hover .tool-name {
+    color: var(--c-accent);
+  }
+
+  .tool-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .mark {
+    display: block;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  .tool-name {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .tool-kind {
+    font-size: 0.85rem;
+    color: var(--c-muted);
+  }
+
+  .tool-summary {
+    margin-top: 0.15rem;
+    max-width: 36rem;
+    line-height: 1.45;
+  }
+
+  .tool-meters {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .meters-label {
+    font-family: var(--font-sans);
+    font-weight: 650;
+    color: var(--c-fg);
+    margin-right: 0.35rem;
+  }
+
+  .upcoming {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--c-line);
+  }
+
+  .upcoming li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem 1rem;
+    align-items: center;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .up-name {
+    font-family: var(--font-sans);
+    font-weight: 650;
+  }
+
+  .up-paces {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  @media (min-width: 720px) {
+    .upcoming li {
+      grid-template-columns: minmax(8rem, 14rem) auto 1fr;
+    }
+
+    .up-paces {
+      grid-column: auto;
+      text-align: right;
+    }
+  }
+
+  .note {
+    margin: 1.25rem 0 0;
+    max-width: 40rem;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .close {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--c-line);
+  }
+</style>

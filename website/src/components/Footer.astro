@@ -1,0 +1,138 @@
+---
+import { latestVersion } from "../lib/changelog.ts";
+import { SITE, href } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { t, link } = useI18n(Astro);
+---
+
+<footer class="foot">
+  <div class="container-page foot-grid">
+    <div>
+      <a href={link("/")} class="mark">
+        <img src={href("/app-icon.png")} alt="" width="24" height="24" />
+        Quota
+      </a>
+      <p class="blurb">{t("footer.blurb")}</p>
+      <p class="ver">{t("footer.currentVersion", { version })}</p>
+    </div>
+
+    <nav aria-label={t("footer.product")}>
+      <h2>{t("footer.product")}</h2>
+      <ul>
+        <li><a href={link("/download/")}>{t("nav.download")}</a></li>
+        <li><a href={link("/how-it-works/")}>{t("nav.howItWorks")}</a></li>
+        <li><a href={link("/providers/")}>{t("nav.providers")}</a></li>
+        <li><a href={link("/privacy/")}>{t("nav.privacy")}</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label={t("footer.project")}>
+      <h2>{t("footer.project")}</h2>
+      <ul>
+        <li><a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">{t("footer.repository")}</a></li>
+        <li><a href={SITE.contributingUrl} target="_blank" rel="noopener noreferrer">{t("footer.contributing")}</a></li>
+        <li><a href={link("/changelog/")}>{t("nav.changelog")}</a></li>
+        <li><a href={SITE.issuesUrl} target="_blank" rel="noopener noreferrer">{t("footer.reportIssue")}</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2>{t("footer.goodToKnow")}</h2>
+      <p class="blurb">{t("pending.analytics")}</p>
+    </div>
+  </div>
+  <p class="legal container-page">{t("footer.disclaimer")}</p>
+</footer>
+
+<style>
+  .foot {
+    margin-top: 2rem;
+    border-top: 1px solid var(--c-line);
+    background: var(--c-surface);
+  }
+
+  .foot-grid {
+    display: grid;
+    gap: 2rem;
+    padding: 2.75rem 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .foot-grid {
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--c-fg);
+  }
+
+  .mark img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .blurb,
+  .ver {
+    margin: 0.75rem 0 0;
+    max-width: 18rem;
+    font-size: 0.9rem;
+    color: var(--c-muted);
+  }
+
+  .foot h2 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .foot ul {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .foot li + li {
+    margin-top: 0.4rem;
+  }
+
+  .foot a {
+    font-family: var(--font-sans);
+    font-size: 0.92rem;
+    color: var(--c-fg);
+    text-decoration: none;
+  }
+
+  .foot a:hover {
+    color: var(--c-accent);
+  }
+
+  .legal {
+    margin: 0;
+    padding: 1rem 1.25rem 1.5rem;
+    border-top: 1px solid var(--c-line);
+    font-size: 0.75rem;
+    color: var(--c-muted);
+  }
+
+  @media (min-width: 640px) {
+    .legal {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+</style>

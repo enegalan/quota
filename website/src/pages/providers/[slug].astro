@@ -1,0 +1,139 @@
+---
+import Page from "../../layouts/Page.astro";
+import StatusBadge from "../../components/StatusBadge.astro";
+import DownloadButton from "../../components/DownloadButton.astro";
+import { PROVIDERS } from "../../data/providers.ts";
+import { latestVersion } from "../../lib/changelog.ts";
+import { SITE } from "../../lib/site.ts";
+import { localeOf, useI18n } from "../../i18n/index.ts";
+import { localizeProvider, localizedProviders } from "../../i18n/providers.ts";
+
+export function getStaticPaths() {
+  return PROVIDERS.map((provider) => ({
+    params: { slug: provider.slug },
+    props: { slug: provider.slug },
+  }));
+}
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const locale = localeOf(Astro);
+const { t, tr, link } = useI18n(Astro);
+const provider = localizeProvider(
+  locale,
+  PROVIDERS.find((p) => p.slug === slug)!,
+);
+const version = latestVersion().version;
+const others = localizedProviders(locale).filter((p) => p.slug !== provider.slug);
+const heading = t("providers.page.title", { name: provider.name });
+---
+
+<Page
+  title={heading}
+  heading={heading}
+  description={t("providers.page.description", { name: provider.name })}
+  path={`/providers/${provider.slug}/`}
+  lead={provider.summary}
+  trail={[{ name: t("nav.providers"), path: "/providers/" }]}
+>
+  <div class="prose-page">
+    <p class="not-prose flex flex-wrap items-center gap-3">
+      <StatusBadge status={provider.status} />
+      <span class="text-sm text-muted">{provider.kind}</span>
+      <a
+        class="link text-sm"
+        href={provider.vendorSite}
+        rel="noopener"
+      >
+        {t("providers.page.website", { name: provider.name })}
+      </a>
+    </p>
+
+    <h2>{t("providers.page.measures")}</h2>
+    <ul>
+      {provider.measures.map((measure) => (
+        <li>
+          <strong>{measure.name}</strong>
+          {measure.note && <span class="text-muted"> — {measure.note}</span>}
+        </li>
+      ))}
+    </ul>
+    <p set:html={tr("providers.page.measuresNote")} />
+
+    <h2>{t("providers.page.connects")}</h2>
+    <p>{t("providers.page.connectsLead")}</p>
+    <ul>
+      {provider.connects.map((line) => (
+        <li>{line}</li>
+      ))}
+    </ul>
+
+    <h2>{t("providers.page.requests")}</h2>
+    {provider.requests.length === 0 ? (
+      <p>{t("providers.page.requestsNone")}</p>
+    ) : (
+      <>
+        <p>{t("providers.page.requestsLead")}</p>
+        <ul>
+          {provider.requests.map((request) => (
+            <li>
+              <code>{request.url}</code>: {request.purpose}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    {(provider.undocumentedSource || provider.caveats.length > 0) && (
+      <>
+        <h2>{t("providers.page.thingsToKnow")}</h2>
+        <ul>
+          {provider.undocumentedSource && (
+            <li>{t("providers.page.undocumented", { name: provider.name })}</li>
+          )}
+          {provider.caveats.map((caveat) => (
+            <li>{caveat}</li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    <p class="mt-10 text-sm text-muted">{t("providers.page.checked", { version })}</p>
+  </div>
+
+  <div class="mt-10">
+    <DownloadButton version={version} />
+  </div>
+
+  <nav
+    aria-label={t("providers.page.others")}
+    class="mt-16 border-t border-line pt-8"
+  >
+    <h2 class="text-lg font-semibold">{t("providers.page.others")}</h2>
+    <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      {others.map((other) => (
+        <li>
+          <a
+            class="link"
+            href={link(`/providers/${other.slug}/`)}
+          >
+            {other.name}
+          </a>
+        </li>
+      ))}
+      <li>
+        <a
+          class="link"
+          href={SITE.issuesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("providers.page.askAnother")}
+        </a>
+      </li>
+    </ul>
+  </nav>
+</Page>

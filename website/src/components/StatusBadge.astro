@@ -1,0 +1,47 @@
+---
+import type { ProviderStatus } from "../data/providers.ts";
+import { useI18n } from "../i18n/index.ts";
+
+interface Props {
+  status: ProviderStatus | "planned" | "candidate" | "research" | "next";
+}
+
+const { status } = Astro.props;
+const { t } = useI18n(Astro);
+
+const MARK = {
+  available: "●",
+  experimental: "◐",
+  next: "›",
+  candidate: "+",
+  planned: "–",
+  research: "?",
+} as const;
+---
+
+<span class:list={["state", status]}>
+  <span aria-hidden="true">{MARK[status]}</span>
+  {t(`status.${status}`)}
+</span>
+
+<style>
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .available {
+    color: var(--c-ok);
+  }
+
+  .experimental {
+    color: var(--c-warn);
+  }
+</style>

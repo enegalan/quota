@@ -1,0 +1,69 @@
+---
+import { useI18n } from "../i18n/index.ts";
+
+interface Props {
+  version: string;
+  detail?: boolean;
+}
+
+const { version, detail = true } = Astro.props;
+const { t, link } = useI18n(Astro);
+---
+
+<div class="get-block">
+  <a href={link("/download/")} class="get-link">
+    <span class="get-label">{t("downloadButton.label", { version })}</span>
+    <span class="get-arrow" aria-hidden="true">→</span>
+  </a>
+  {
+    detail && (
+      <p class="get-detail">{t("downloadButton.detail", { macos: t("site.minimumMacOS") })}</p>
+    )
+  }
+</div>
+
+<style>
+  .get-block {
+    max-width: 28rem;
+  }
+
+  .get-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--c-fg);
+    background: var(--c-fg);
+    color: var(--c-bg);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      border-color 0.15s;
+  }
+
+  .get-link:hover {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+
+  .get-label {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .get-arrow {
+    font-size: 1.15rem;
+  }
+
+  .get-detail {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+</style>

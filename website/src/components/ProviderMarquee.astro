@@ -1,0 +1,136 @@
+---
+import { PROVIDERS } from "../data/providers.ts";
+import { providerLogo } from "../data/provider-logos.ts";
+import { href } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const { t, link } = useI18n(Astro);
+
+const items = PROVIDERS.map((provider) => {
+  const logo = providerLogo(provider.slug, provider.name);
+  return {
+    href: link(`/providers/${provider.slug}/`),
+    label: logo.label,
+    icon: logo.icon ? href(`/providers/${logo.icon}`) : null,
+  };
+});
+
+/** Duplicate the track so the CSS loop can scroll without a seam. */
+const track = [...items, ...items];
+---
+
+<section class="marquee reveal" aria-label={t("nav.providers")}>
+  <div class="marquee-frame" role="presentation">
+    <ul class="marquee-track">
+      {
+        track.map((item, index) => (
+          <li aria-hidden={index >= items.length ? "true" : undefined}>
+            <a href={item.href} tabindex={index >= items.length ? -1 : undefined}>
+              {item.icon && (
+                <span
+                  class="marquee-mark"
+                  style={`--mark: url(${item.icon})`}
+                  aria-hidden="true"
+                />
+              )}
+              <span class="marquee-name">{item.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .marquee {
+    padding: 1.35rem 0;
+    border-top: 1px solid var(--c-line);
+    overflow: hidden;
+  }
+
+  .marquee-frame {
+    position: relative;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 2.75rem;
+    margin: 0;
+    padding: 0.35rem 1.25rem;
+    list-style: none;
+    animation: marquee-scroll 42s linear infinite;
+  }
+
+  .marquee-frame:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-track a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--c-muted);
+    transition: color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .marquee-track a:hover {
+    color: var(--c-fg);
+  }
+
+  .marquee-mark {
+    display: block;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask: var(--mark) center / contain no-repeat;
+    mask: var(--mark) center / contain no-repeat;
+  }
+
+  .marquee-name {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  @keyframes marquee-scroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 72rem;
+      margin-inline: auto;
+      justify-content: center;
+      gap: 1.5rem 2rem;
+    }
+
+    .marquee-track li[aria-hidden="true"] {
+      display: none;
+    }
+
+    .marquee-frame {
+      mask-image: none;
+    }
+  }
+</style>

@@ -1,0 +1,236 @@
+---
+import { useI18n } from "../../i18n/index.ts";
+import {
+  PERIOD_END,
+  DAYS_LEFT,
+  TODAY_PLANNED,
+  USED_TODAY,
+  fmt,
+} from "../../data/example.ts";
+
+const { t, date } = useI18n(Astro);
+const remainingToday = Math.max(TODAY_PLANNED - USED_TODAY, 0);
+const barShare = Math.min(USED_TODAY / TODAY_PLANNED, 1) * 100;
+---
+
+<figure class="signal">
+  <div
+    class="stage"
+    role="img"
+    aria-label={`${t("product.today")}: ${fmt(TODAY_PLANNED)}% ${t("product.planned")}`}
+  >
+    <div class="readout">
+      <p class="kicker">{t("product.today")}</p>
+      <p class="figure">
+        <span data-count={TODAY_PLANNED}>0.00</span><span class="unit">%</span>
+      </p>
+      <p class="planned">{t("product.planned")}</p>
+      <div class="bar" aria-hidden="true">
+        <span style={`--w: ${barShare.toFixed(1)}%`}></span>
+      </div>
+      <p class="bar-note">
+        {t("product.barLabel", {
+          used: fmt(USED_TODAY),
+          planned: fmt(TODAY_PLANNED),
+        })}
+      </p>
+    </div>
+    <dl class="meta">
+      <div>
+        <dt>{t("product.used")}</dt>
+        <dd><span data-count={USED_TODAY}>0.00</span>%</dd>
+      </div>
+      <div>
+        <dt>{t("product.remaining")}</dt>
+        <dd><span data-count={remainingToday}>0.00</span>%</dd>
+      </div>
+      <div class="wide">
+        <dt>{t("product.daysRemaining", { days: DAYS_LEFT, date: date(PERIOD_END) })}</dt>
+      </div>
+    </dl>
+  </div>
+  <figcaption>{t("home.glimpse.caption")}</figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const host = document.currentScript && document.currentScript.previousElementSibling;
+    if (!host || !host.classList || !host.classList.contains("signal")) return;
+
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+    const animate = () => {
+      const nodes = host.querySelectorAll("[data-count]");
+      if (!nodes.length || host.dataset.counted === "1") return;
+      host.dataset.counted = "1";
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        nodes.forEach((node) => {
+          node.textContent = Number(node.dataset.count).toFixed(2);
+        });
+        return;
+      }
+
+      const duration = 1100;
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        const e = easeOut(p);
+        nodes.forEach((node) => {
+          node.textContent = (Number(node.dataset.count) * e).toFixed(2);
+        });
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    const rect = host.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.9 && rect.bottom > 0) {
+      animate();
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        io.disconnect();
+        animate();
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -10% 0px" },
+    );
+    io.observe(host);
+  })();
+</script>
+
+<style>
+  .signal {
+    margin: 0;
+  }
+
+  .stage {
+    display: grid;
+    gap: 1.75rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--c-line);
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  @media (min-width: 720px) {
+    .stage {
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: end;
+      gap: 2.5rem;
+    }
+  }
+
+  .kicker {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .figure {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-mono);
+    font-size: clamp(3.2rem, 10vw, 5rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .unit {
+    font-size: 0.4em;
+    margin-left: 0.05em;
+    color: var(--c-muted);
+  }
+
+  .planned {
+    margin: 0.55rem 0 0;
+    font-size: 1.05rem;
+    color: var(--c-muted);
+  }
+
+  .bar {
+    margin-top: 1.15rem;
+    height: 4px;
+    background: var(--c-surface-2);
+  }
+
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: var(--w);
+    background-image: var(--c-grad);
+  }
+
+  .bar-note {
+    margin: 0.55rem 0 0;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .meta .wide {
+    grid-column: 1 / -1;
+  }
+
+  .meta dt {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+
+  .meta dd {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta .wide dt {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--c-fg);
+  }
+
+  figcaption {
+    margin: 0.85rem 0 0;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bar > span {
+      transform-origin: left center;
+      animation: fill 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>

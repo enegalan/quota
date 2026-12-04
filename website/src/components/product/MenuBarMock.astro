@@ -1,0 +1,40 @@
+---
+import { useI18n } from "../../i18n/index.ts";
+import { TODAY_PLANNED, fmt } from "../../data/example.ts";
+
+const { t } = useI18n(Astro);
+---
+
+<div
+  class="bar"
+  role="img"
+  aria-label={t("product.menuBarLabel", { percent: fmt(TODAY_PLANNED) })}
+>
+  <span class="side">{t("product.menuBar")}</span>
+  <span class="chip">
+    Quota · {fmt(TODAY_PLANNED)}%
+  </span>
+</div>
+
+<style>
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--c-line);
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+  }
+
+  .side {
+    color: var(--c-muted);
+  }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
