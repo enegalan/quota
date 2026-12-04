@@ -1,5 +1,6 @@
 ---
 import Page from "../layouts/Page.astro";
+import VersionSelect from "../components/VersionSelect.astro";
 import { loadChangelog } from "../lib/changelog.ts";
 import { SITE } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
@@ -22,27 +23,20 @@ const { t, tr, date } = useI18n(Astro);
     })}
   />
 
-  <details class="mt-6 max-w-3xl rounded-xl border-2 border-line bg-surface p-4">
-    <summary class="cursor-pointer text-sm font-semibold">{t("changelog.jump")}</summary>
-    <ul class="mt-3 flex flex-wrap gap-2 text-sm tabular-nums">
-      {releases.map((release) => (
-        <li>
-          <a
-            class="link"
-            href={`#${release.anchor}`}
-          >
-            {release.version}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </details>
+  <div class="mt-6">
+    <VersionSelect
+      versions={releases.map((r) => ({
+        label: r.unreleased ? t("changelog.unreleased") : r.version,
+        anchor: r.anchor,
+      }))}
+    />
+  </div>
 
-  <div class="mt-10 max-w-3xl space-y-12">
+  <div class="mt-10 max-w-3xl space-y-12 border-l-2 border-line pl-6 sm:pl-10">
     {releases.map((release) => (
       <article
         id={release.anchor}
-        class="scroll-mt-24"
+        class="scroll-mt-24 reveal"
         aria-labelledby={`${release.anchor}-title`}
       >
         <h2
@@ -74,10 +68,10 @@ const { t, tr, date } = useI18n(Astro);
         )}
         {release.sections.map((section) => (
           <section class="mt-5">
-            <h3 class="text-sm font-semibold tracking-wide text-muted uppercase">
+            <h3 class="inline-block rounded-full bg-hl px-3 py-1 text-xs font-semibold tracking-wide text-on-hl uppercase">
               {section.category}
             </h3>
-            <ul class="mt-2 list-disc space-y-2 pl-6 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:border [&_code]:border-line [&_code]:bg-surface-2 [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.875em]">
+            <ul class="mt-3 space-y-3 [&_li]:border-b [&_li]:border-line/20 [&_li]:pb-3 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:border [&_code]:border-line [&_code]:bg-surface-2 [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.875em]">
               {section.items.map((item) => (
                 <li set:html={item} />
               ))}

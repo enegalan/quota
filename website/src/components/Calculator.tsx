@@ -34,8 +34,11 @@ const pct = (value: number) => `${value.toFixed(2)}%`;
 export default function Calculator({ locale, messages: words, weekdayNames, initial }: Props) {
   const ids = { used: useId(), today: useId(), renewal: useId(), policy: useId() };
   const [used, setUsed] = useState(String(initial.usedBeforeToday));
-  const [today, setToday] = useState(initial.today);
-  const [renewal, setRenewal] = useState(initial.renewal);
+  const [today, setToday] = useState(todayIso);
+  const [renewal, setRenewal] = useState(() => {
+    const interval = Math.max(0, Math.round((Date.parse(`${initial.renewal}T00:00:00Z`) - Date.parse(`${initial.today}T00:00:00Z`)) / 86_400_000));
+    return new Date(Date.parse(`${todayIso()}T00:00:00Z`) + interval * 86_400_000).toISOString().slice(0, 10);
+  });
   const [policy, setPolicy] = useState<PolicyKind>("weekdays");
   const [custom, setCustom] = useState<WeekdayWeights>({ ...EVEN_WEIGHTS, 6: 2 });
 
@@ -147,7 +150,7 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
         {policy === "custom" && (
           <fieldset className="sm:col-span-2">
             <legend className="text-sm font-semibold">{words.weights}</legend>
-            <div className="mt-2 grid grid-cols-4 gap-3 sm:grid-cols-7">
+            <div className="mt-2 grid grid-cols-2 gap-3 xs:grid-cols-4 sm:grid-cols-7">
               {WEEKDAYS.map((day, index) => (
                 <label
                   key={day}
@@ -200,7 +203,7 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
               })}
             </p>
             <h3 className="mt-6 text-base font-semibold">{words.nextDays}</h3>
-            <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm tabular-nums sm:grid-cols-4">
+            <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 text-sm tabular-nums xs:grid-cols-2 sm:grid-cols-4">
               {result.days.slice(0, 8).map((day) => (
                 <li
                   key={day.date}

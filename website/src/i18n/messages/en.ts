@@ -34,7 +34,6 @@ export const en = {
   },
 
   layout: {
-    skipToContent: "Skip to content",
     breadcrumb: "Breadcrumb",
     titleWithSite: "{title} - {site}",
   },
@@ -45,10 +44,12 @@ export const en = {
     home: "Home",
     howItWorks: "How it works",
     providers: "Providers",
+    screenshots: "Screenshots",
     privacy: "Privacy",
     changelog: "Changelog",
     github: "GitHub",
     download: "Download",
+    downloadPage: "Download page",
   },
 
   footer: {
@@ -66,13 +67,22 @@ export const en = {
 
   downloadButton: {
     label: "Download Quota {version}",
+    forArch: "ZIP for {arch}",
+    appleSilicon: "Apple Silicon",
+    intel: "Intel",
+    docs: "Read the docs",
+    newTab: "(opens in a new tab)",
+    otherBuilds: "Other downloads",
+    zip: "ZIP download",
+    allReleases: "All releases",
     detail:
-      "For {macos} or later, on Apple Silicon (`arm64`) and Intel (`x86_64`). [Which file do I need?](/download/)",
+      "For {macos} or later. The main button is the Apple Silicon build; Intel Macs use the Intel link.",
+    which: "Which file do I need?",
   },
 
   status: {
     available: "Available",
-    experimental: "Experimental",
+    experimental: "Limited",
     next: "Next",
     candidate: "Candidate",
     planned: "Planned",
@@ -98,6 +108,7 @@ export const en = {
     noAccount: "No account. Your usage data stays on your Mac.",
     howPrivacyWorks: "How privacy works",
     exampleSticker: "Example figures",
+    seeScreenshots: "See more screenshots",
     figureCaption:
       "Illustration of Quota’s menu bar item and popover. The figures are an example, not real usage.",
     problem: {
@@ -120,7 +131,7 @@ export const en = {
       items: [
         {
           title: "Connect your AI subscriptions",
-          text: "Pick the services you use and set each quota’s renewal date. Quota finds the sign-in those tools already keep on your Mac.",
+          text: "Pick the services you use. Quota finds the sign-in those tools already keep on your Mac and shows their limits right away. Add a renewal date to get a daily allowance.",
         },
         {
           title: "Quota calculates your daily allowance",
@@ -170,38 +181,83 @@ export const en = {
         },
       ],
     },
+    marquee: { label: "Integrations that ship in Quota" },
+    connectOnly: {
+      heading: "Connect a tool and see its limits. No quota to set up.",
+      lead: "As soon as a tool is connected, Quota shows every limit that provider reports: the 5-hour session, weekly, monthly or whatever it offers. You do not have to enter a quota or a renewal date for that.",
+      onlyTitle: "Just connected",
+      onlyText: "Usage bars and reset times for each limit the provider reports.",
+      planTitle: "With a quota added",
+      planText: "Optional. Add a renewal date and Quota also works out your daily allowance and plans the days until renewal.",
+      limitsLabel: "Limits shown for {name}",
+    },
     providers: {
       heading: "Works with the tools you already use",
+      lead: "Quota does not ask you to set anything up. It looks for the sign-in each tool already keeps on your Mac, and reads usage in one of two ways.",
+      apiTitle: "Asks the provider",
+      apiText:
+        "Reads your sign-in on your Mac, then asks the provider’s own endpoint for your usage.",
+      localTitle: "Reads local files",
+      localText: "Reads state the tool already keeps on your Mac. No network request of its own.",
+      experimental: "Reports only when a local snapshot exists.",
       all: "All providers and what each one measures",
     },
     privacy: {
       heading: "Private by design",
       items: [
         {
-          title: "No account, no backend",
-          text: "Quota has no sign-up and no server of its own.",
+          title: "No account, no cloud",
+          text: "No backend and no sync. Quota keeps its data in Application Support on your Mac.",
         },
         {
-          title: "Usage data stays on your Mac",
-          text: "The only requests leave for the providers themselves, and for GitHub to check for new versions.",
+          title: "No telemetry",
+          text: "No analytics and no crash reporting in the app. Requests go only to your providers and to GitHub, once a day, to check for updates. You can turn the update check off.",
         },
         {
-          title: "Credentials stay out of files and logs",
-          text: "Quota does not write them to preferences, logs or diagnostic dumps.",
+          title: "Read-only sign-ins",
+          text: "Quota reads the sign-in your tools already keep and never writes it back. It is not put in preferences, logs or the diagnostic dump.",
         },
         {
-          title: "Source code you can read",
-          text: "Every integration is a small package in the public repository.",
+          title: "Nothing to paste",
+          text: "No API keys to enter. If a tool is signed in on your Mac, Quota can look for its sign-in there.",
         },
       ],
       more: "Read the full privacy details",
     },
-    fit: {
-      heading: "Where Quota does not fit",
-      macOnly: "**Only for macOS.** Quota needs {macos} or later.",
-      notSandboxed:
-        "**Not sandboxed.** It reads the local state of provider apps and makes network requests for you, so macOS’s sandbox would block it.",
-      firstLaunch: "**First launch needs a confirmation.** {notarisation}",
+    faq: {
+      heading: "Questions and limits",
+      items: [
+        {
+          question: "Which Macs does Quota run on?",
+          answer:
+            "Only macOS. Quota needs {macos} or later, and there are separate builds for Apple Silicon and Intel.",
+        },
+        {
+          question: "Why does macOS ask me to confirm the first launch?",
+          answer:
+            "Quota is not notarised, so macOS blocks the first launch. Open System Settings, go to Privacy & Security and choose Open Anyway. This happens once.",
+        },
+        {
+          question: "Why is Quota not sandboxed?",
+          answer:
+            "It reads the local state of provider apps and makes network requests for you, which the macOS sandbox would block. Install it only from the official releases.",
+        },
+        {
+          question: "Does Quota need an account or an API key?",
+          answer:
+            "No. It reads the sign-in your tools already keep on your Mac. A tool that is not signed in shows as disconnected.",
+        },
+        {
+          question: "Which limits can Quota plan?",
+          answer:
+            "Limits whose window lasts at least a week can become quotas. Shorter windows, such as a 5-hour session, stay in the menu bar as limits.",
+        },
+        {
+          question: "Can an integration stop working?",
+          answer:
+            "Yes. Several providers have no documented public usage API, so the source can change without notice. The integration then stops reporting until Quota is updated.",
+        },
+      ],
     },
     open: {
       heading: "Open to contributions",
@@ -220,6 +276,30 @@ export const en = {
     description:
       "Quota spreads the usage you have left over the days until renewal. See the arithmetic, the weekday weights and a worked example you can try yourself.",
     lead: "Quota takes what you have left, counts the days until renewal and divides. Weekday weights decide how it divides.",
+    flow: {
+      heading: "From your tools to your menu bar",
+      label: "Four stages: connect, read, plan, show",
+      items: [
+        {
+          title: "Connect",
+          text: "Quota finds the sign-in each tool already keeps on your Mac. You add the renewal date.",
+        },
+        {
+          title: "Read",
+          text: "On each refresh it asks the provider for your usage, or reads local files, depending on the tool.",
+        },
+        {
+          title: "Plan",
+          text: "It divides what is left over the days until renewal, using your policy.",
+        },
+        {
+          title: "Show",
+          text: "Today’s allowance and the days left appear in the menu bar and the popover.",
+        },
+      ],
+      privacy:
+        "What each integration reads and requests: [privacy details](/privacy/) and [providers](/providers/).",
+    },
     inputs: {
       heading: "Three inputs",
       items: [
@@ -315,6 +395,30 @@ export const en = {
 
   product: {
     menuBar: "Menu bar",
+    popover: {
+      title: "Usage overview",
+      count: "2 integrations",
+      session: "5-hour session",
+      weekly: "Weekly",
+      used: "{percent}% used",
+      today: "Today",
+      optional: "Optional",
+      todayLine: "{used}% / {planned}% today",
+      todayLeft: "{percent}% remaining today",
+      resets: "Resets Dec 14, 2026.",
+      menuBar: "Today {today}% – 5h {session}% – 1w {weekly}%",
+      menuBarNoQuota: "5h {session}% – 1w {weekly}%",
+      updated: "Updated 2 minutes ago.",
+      open: "Open",
+      refresh: "Refresh",
+      quit: "Quit",
+      claudeSession: "Resets Dec 10, 2026 at 6:30 PM.",
+      claudeWeekly: "Resets Dec 14, 2026 at 9:00 AM.",
+      codexSession: "Resets Dec 10, 2026 at 8:15 PM.",
+      codexWeekly: "Resets Dec 13, 2026 at 11:40 AM.",
+    },
+    popoverLabel:
+      "Example of the Quota popover with invented figures: Claude and Codex, each with a 5-hour session and a weekly limit shown as usage bars plus today’s planned allowance, the menu bar item above it, and Open, Refresh and Quit buttons.",
     menuBarLabel: "A macOS menu bar showing Quota with {percent}% planned for today",
     inMenuBar: "In the menu bar",
     planUsed: "{percent}% of the plan used",
@@ -345,6 +449,21 @@ export const en = {
     },
   },
 
+  screenshots: {
+    title: "Screenshots",
+    description:
+      "See how Quota looks for each AI tool it supports: Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, Antigravity and JetBrains AI.",
+    lead: "One popover for each tool Quota supports, with the limits it reads for that tool. Connecting a tool is enough to see them; a quota is optional.",
+    note: "These are illustrations drawn in HTML with invented figures and the example account user@example.com. Most show a tool that is only connected, with no quota and so no daily allowance; some add the optional quota. Real screenshots of version {version} are still to come.",
+    sectionLabel: "Example popover for {name}",
+    popoverLabel:
+      "Example of the Quota popover for {name} with invented figures: one usage bar for each of these limits: {measures}.",
+    menuLine: "In the menu bar:",
+    quotaLine: "Drawn with an optional quota added, which brings today’s allowance. Without one, you only get the limit bars.",
+    measuresLine: "Limits shown: {list}.",
+    more: "What Quota measures for {name}",
+    count: "1 integration",
+  },
   providers: {
     indexTitle: "Supported AI providers",
     indexDescription:
@@ -356,7 +475,7 @@ export const en = {
       text: "Included in Quota {version}. Each one links to what it measures and how it connects.",
       measures: "Measures:",
       legend:
-        "**Available** means Quota reads real usage from the provider. **Experimental** means the integration ships in the app but has no usage source of its own yet.",
+        "**Available** means Quota reads real usage from the provider. **Limited** means the integration has no usage source of its own yet.",
     },
     notYet: {
       heading: "Not available yet",
@@ -462,7 +581,7 @@ export const en = {
         requests: [],
         caveats: [
           "The plugin makes no network request. It reads ~/.gemini/quota_usage_snapshot.json when other tooling has left one there, and otherwise has nothing to report.",
-          "It stays experimental while there is no public usage meter for Quota to read.",
+          "There is no public usage meter for Quota to read yet.",
         ],
       },
       windsurf: {

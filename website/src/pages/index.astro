@@ -1,19 +1,45 @@
 ---
 import Base from "../layouts/Base.astro";
 import DownloadButton from "../components/DownloadButton.astro";
-import StatusBadge from "../components/StatusBadge.astro";
-import MenuBarMock from "../components/product/MenuBarMock.astro";
-import PopoverMock from "../components/product/PopoverMock.astro";
+import PopoverDemo from "../components/product/PopoverDemo.astro";
+import IntegrationMarquee from "../components/IntegrationMarquee.astro";
+import Faq from "../components/Faq.astro";
+import Icon from "../components/Icon.astro";
 import CalendarMock from "../components/product/CalendarMock.astro";
 import HistoryChart from "../components/product/HistoryChart.astro";
 import { PROVIDERS } from "../data/providers.ts";
 import { TODAY_PLANNED, USED_OVERALL, fmt } from "../data/example.ts";
 import { latestVersion } from "../lib/changelog.ts";
-import { SITE, canonical } from "../lib/site.ts";
+import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
+import { SITE, canonical, href } from "../lib/site.ts";
 import { localePath, useI18n } from "../i18n/index.ts";
 
 const version = latestVersion().version;
 const { locale, m, t, tr, link } = useI18n(Astro);
+
+const FEATURE_ICONS = [
+  "menubar",
+  "gauge",
+  "layers",
+  "calendar",
+  "sliders",
+  "refresh",
+  "chart",
+  "bell",
+] as const;
+const PRIVACY_ICONS = ["cloud", "eye", "lock", "key"] as const;
+
+const logoOf = (slug: string) => ({
+  ...PROVIDER_LOGOS[slug]!,
+  src: href(`/providers/${PROVIDER_LOGOS[slug]!.file}`),
+});
+const viaApi = PROVIDERS.filter((p) => p.requests.length > 0);
+const viaFiles = PROVIDERS.filter((p) => p.requests.length === 0);
+
+const faqItems = m.home.faq.items.map((item) => ({
+  question: item.question,
+  answer: item.answer.replace("{macos}", t("site.minimumMacOS")),
+}));
 
 const jsonLd = [
   {
@@ -39,15 +65,18 @@ const jsonLd = [
   path="/"
   jsonLd={jsonLd}
 >
-  <section class="container-page grid items-center gap-12 py-14 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-    <div>
+  <section class="container-page grid items-center gap-10 py-8 md:py-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+    <div class="reveal">
       <h1
-        class="text-5xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl"
+        class="text-5xl leading-[1.02] font-semibold tracking-tight text-balance sm:text-6xl lg:text-[4.25rem]"
         set:html={tr("home.heading")}
       />
       <p class="mt-6 max-w-xl text-lg text-muted text-pretty sm:text-xl">{t("site.description")}</p>
       <div class="mt-9">
-        <DownloadButton version={version} />
+        <DownloadButton
+          version={version}
+          docs
+        />
       </div>
       <p class="mt-6 text-sm text-muted">
         {t("home.noAccount")}{" "}
@@ -60,18 +89,30 @@ const jsonLd = [
       </p>
     </div>
 
-    <figure class="relative mx-auto w-full max-w-md lg:max-w-none">
+    <figure
+      class="reveal relative mx-auto w-full max-w-md pt-8 lg:max-w-none"
+      style="--reveal-delay: 120ms"
+    >
       <span
-        class="sticker absolute -top-6 left-28 z-10"
+        class="sticker absolute top-0 right-2 z-10 sm:right-8"
         aria-hidden="true"
       >
         {t("home.exampleSticker")}
       </span>
-      <MenuBarMock />
-      <PopoverMock />
-      <figcaption class="mt-3 text-sm text-muted">{t("home.figureCaption")}</figcaption>
+      <PopoverDemo />
+      <figcaption class="mt-4 text-center text-sm text-muted">{t("home.figureCaption")}</figcaption>
+      <p class="mt-3 text-center">
+        <a
+          class="link"
+          href={link("/screenshots/")}
+        >
+          {t("home.seeScreenshots")}
+        </a>
+      </p>
     </figure>
   </section>
+
+  <IntegrationMarquee />
 
   <section
     class="container-page py-12 md:py-16"
@@ -79,19 +120,22 @@ const jsonLd = [
   >
     <h2
       id="problem"
-      class="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+      class="reveal max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
     >
       {t("home.problem.heading")}
     </h2>
-    <div class="mt-10 grid gap-5 md:grid-cols-2">
-      <div class="card p-7">
+    <div class="comparison mt-10 grid md:grid-cols-2">
+      <div class="reveal p-7 sm:p-10">
         <p class="eyebrow">{t("home.problem.dashboardLabel")}</p>
         <p class="mt-4 text-3xl font-semibold tabular-nums">
           {t("home.problem.dashboardValue", { percent: USED_OVERALL.toFixed(1) })}
         </p>
         <p class="mt-2 text-muted">{t("home.problem.dashboardText")}</p>
       </div>
-      <div class="card bg-hl p-7 text-on-hl">
+      <div
+        class="comparison-result reveal p-7 sm:p-10"
+        style="--reveal-delay: 90ms"
+      >
         <p class="eyebrow">{t("home.problem.quotaLabel")}</p>
         <p class="mt-4 text-3xl font-semibold tabular-nums">
           {t("home.problem.quotaValue", { percent: fmt(TODAY_PLANNED) })}
@@ -107,14 +151,21 @@ const jsonLd = [
   >
     <h2
       id="plan"
-      class="max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+      class="reveal max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
     >
       {t("home.plan.heading")}
     </h2>
-    <p class="mt-4 max-w-2xl text-lg text-muted">{t("home.plan.lead")}</p>
+    <p class="reveal mt-4 max-w-2xl text-lg text-muted">{t("home.plan.lead")}</p>
     <div class="mt-10 grid gap-5 md:grid-cols-2">
-      <CalendarMock />
-      <HistoryChart />
+      <div class="reveal h-full">
+        <CalendarMock />
+      </div>
+      <div
+        class="reveal h-full"
+        style="--reveal-delay: 90ms"
+      >
+        <HistoryChart />
+      </div>
     </div>
     <p class="mt-4 text-sm text-muted">{t("home.plan.note", { version })}</p>
   </section>
@@ -125,13 +176,16 @@ const jsonLd = [
   >
     <h2
       id="steps"
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
     >
       {t("home.steps.heading")}
     </h2>
-    <ol class="mt-10 grid gap-5 md:grid-cols-3">
+    <ol class="home-steps mt-10 grid gap-5 md:grid-cols-3">
       {m.home.steps.items.map((step, index) => (
-        <li class="card p-7">
+        <li
+          class="reveal py-4 pr-6"
+          style={`--reveal-delay: ${index * 90}ms`}
+        >
           <span class="inline-flex size-9 items-center justify-center rounded-lg border-2 border-line bg-pop text-on-hl text-base font-semibold tabular-nums">
             {index + 1}
           </span>
@@ -156,15 +210,23 @@ const jsonLd = [
   >
     <h2
       id="features"
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
     >
       {t("home.features.heading")}
     </h2>
-    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {m.home.features.items.map((feature) => (
-        <li class="card p-6">
-          <h3 class="text-base font-semibold">{feature.title}</h3>
-          <p class="mt-2 text-sm text-muted">{feature.text}</p>
+    <ul class="features mt-10">
+      {m.home.features.items.map((feature, index) => (
+        <li
+          class="feature-row reveal"
+          style={`--reveal-delay: ${(index % 4) * 70}ms`}
+        >
+          <span class="feature-icon">
+            <Icon name={FEATURE_ICONS[index] ?? "check"} />
+          </span>
+          <div>
+            <h3 class="text-lg font-semibold">{feature.title}</h3>
+            <p class="mt-2 text-sm text-muted">{feature.text}</p>
+          </div>
         </li>
       ))}
     </ul>
@@ -176,26 +238,65 @@ const jsonLd = [
   >
     <h2
       id="providers"
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
     >
       {t("home.providers.heading")}
     </h2>
-    <ul class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {PROVIDERS.map((provider) => (
-        <li>
-          <a
-            href={link(`/providers/${provider.slug}/`)}
-            class="card flex h-full flex-col gap-3 p-5 transition-colors hover:bg-surface-2"
-          >
-            <span class="text-base font-semibold">{provider.name}</span>
-            <span>
-              <StatusBadge status={provider.status} />
+    <p class="reveal mt-4 max-w-2xl text-lg text-muted">{t("home.providers.lead")}</p>
+    <div class="flow mt-10">
+      {[
+        {
+          key: "api",
+          icon: "globe",
+          title: t("home.providers.apiTitle"),
+          text: t("home.providers.apiText"),
+          list: viaApi,
+        },
+        {
+          key: "files",
+          icon: "file",
+          title: t("home.providers.localTitle"),
+          text: t("home.providers.localText"),
+          list: viaFiles,
+        },
+      ].map((group, gi) => (
+        <div
+          class="integration-group reveal flex flex-col p-6"
+          style={`--reveal-delay: ${gi * 90}ms`}
+        >
+          <div class="flex items-center gap-3">
+            <span class="feature-icon">
+              <Icon name={group.icon as "globe" | "file"} />
             </span>
-          </a>
-        </li>
+            <h3 class="text-xl font-semibold">{group.title}</h3>
+          </div>
+          <p class="mt-3 text-sm text-muted">{group.text}</p>
+          <ul class="mt-5 grid gap-2 sm:grid-cols-2">
+            {group.list.map((provider) => {
+              const logo = logoOf(provider.slug);
+              return (
+                <li>
+                  <a
+                    href={link("/providers/")}
+                    class="provider-chip"
+                  >
+                    <img
+                      src={logo.src}
+                      alt=""
+                      width="24"
+                      height="24"
+                      loading="lazy"
+                    />
+                    <span class="font-semibold">{logo.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       ))}
-    </ul>
-    <p class="mt-6">
+    </div>
+    <p class="mt-4">
       <a
         class="link"
         href={link("/providers/")}
@@ -206,64 +307,61 @@ const jsonLd = [
   </section>
 
   <section
-    class="container-page py-12 md:py-16"
+    class="private-band"
     aria-labelledby="privacy"
   >
-    <h2
-      id="privacy"
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
-    >
-      {t("home.privacy.heading")}
-    </h2>
-    <ul class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {m.home.privacy.items.map((item) => (
-        <li class="card p-6">
-          <h3 class="text-base font-semibold">{item.title}</h3>
-          <p class="mt-2 text-sm text-muted">{item.text}</p>
+    <div class="container-page">
+      <h2
+        id="privacy"
+        class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
+      >
+        {t("home.privacy.heading")}
+      </h2>
+    </div>
+    <ul class="private-grid mt-10">
+      {m.home.privacy.items.map((item, index) => (
+        <li
+          class="reveal"
+          style={`--reveal-delay: ${index * 80}ms`}
+        >
+          <span class="feature-icon">
+            <Icon name={PRIVACY_ICONS[index] ?? "shield"} />
+          </span>
+          <h3 class="mt-4 text-xl font-semibold">{item.title}</h3>
+          <p class="mt-2">{item.text}</p>
         </li>
       ))}
     </ul>
-    <p class="mt-6">
+    <div class="container-page mt-8">
       <a
-        class="link"
+        class="link footer-link"
         href={link("/privacy/")}
       >
         {t("home.privacy.more")}
       </a>
-    </p>
+    </div>
   </section>
 
   <section
     class="container-page py-12 md:py-16"
-    aria-labelledby="fit"
+    aria-labelledby="faq"
   >
     <h2
-      id="fit"
-      class="text-3xl font-semibold tracking-tight sm:text-4xl"
+      id="faq"
+      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
     >
-      {t("home.fit.heading")}
+      {t("home.faq.heading")}
     </h2>
-    <ul class="mt-8 grid max-w-3xl gap-4 text-lg">
-      <li
-        class="card p-5"
-        set:html={tr("home.fit.macOnly", { macos: t("site.minimumMacOS") })}
-      />
-      <li
-        class="card p-5"
-        set:html={tr("home.fit.notSandboxed")}
-      />
-      <li
-        class="card p-5"
-        set:html={tr("home.fit.firstLaunch", { notarisation: t("pending.notarisation") })}
-      />
-    </ul>
+    <div class="mt-8 max-w-3xl">
+      <Faq items={faqItems} />
+    </div>
   </section>
 
   <section
     class="container-page py-12 md:py-16"
     aria-labelledby="open"
   >
-    <div class="card grid gap-6 p-8 md:grid-cols-[1.4fr_1fr] md:items-center">
+    <div class="contribution-banner reveal grid gap-6 p-5 sm:p-8 md:grid-cols-[1.4fr_1fr] md:items-center">
       <div>
         <h2
           id="open"
@@ -298,12 +396,143 @@ const jsonLd = [
   >
     <h2
       id="cta"
-      class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+      class="reveal text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
     >
       {t("home.cta.heading")}
     </h2>
-    <div class="mt-8 flex justify-center text-left">
-      <DownloadButton version={version} />
+    <div class="reveal mt-8 flex justify-center text-left">
+      <DownloadButton
+        version={version}
+        center
+      />
     </div>
   </section>
 </Base>
+
+<style is:global>
+  .features {
+    display: grid;
+    gap: 0 2.5rem;
+    grid-template-columns: 1fr;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40rem) {
+    .features {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 64rem) {
+    .features {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .feature-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--c-line) 25%, transparent);
+  }
+  .feature-row .feature-icon { flex: 0 0 auto; }
+  .comparison { overflow: hidden; border: 2px solid var(--c-line); border-radius: 1.25rem; }
+  .comparison-result { background: var(--c-hl); color: var(--c-on-hl); }
+  .comparison p.text-3xl { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; }
+  .home-steps { border-top: 2px solid var(--c-line); }
+  .integration-group { border-top: 3px solid var(--c-accent); background: var(--c-surface-2); }
+  .contribution-banner { background: var(--c-hl); color: var(--c-on-hl); border: 2px solid var(--c-line); border-radius: var(--radius-xl); }
+  .contribution-banner .text-muted { color: var(--c-on-hl); }
+  .feature-icon {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .flow {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 52rem) {
+    .flow {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .provider-chip {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.7rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.6rem;
+    background: var(--c-surface-2);
+    text-decoration: none;
+    transition:
+      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.15s;
+  }
+  .provider-chip:hover {
+    transform: translateY(-2px);
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .provider-chip:active {
+    transform: translateY(0);
+  }
+  .provider-chip img {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.3rem;
+    object-fit: contain;
+  }
+  .private-band {
+    width: 100%;
+    padding: 4rem 0;
+    border-block: 2px solid var(--c-line);
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .private-grid {
+    display: grid;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    grid-template-columns: 1fr;
+    border-top: 2px solid var(--c-line);
+  }
+  .private-grid > li {
+    padding: 2rem 1.5rem;
+    border-bottom: 2px solid var(--c-line);
+  }
+  @media (min-width: 40rem) {
+    .private-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .private-grid > li:nth-child(odd) {
+      border-right: 2px solid var(--c-line);
+    }
+  }
+  @media (min-width: 64rem) {
+    .private-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .private-grid > li {
+      border-right: 2px solid var(--c-line);
+      border-bottom: 0;
+      padding: 2rem;
+    }
+    .private-grid > li:last-child {
+      border-right: 0;
+    }
+  }
+  .private-band .link {
+    color: var(--c-on-hl);
+  }
+  .private-band .feature-icon { background: var(--c-pop); border-color: var(--c-on-hl); }
+</style>

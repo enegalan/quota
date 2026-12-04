@@ -1,5 +1,7 @@
 ---
-import { SITE, href } from "../lib/site.ts";
+import AppleLogo from "./AppleLogo.astro";
+import { latestVersion } from "../lib/changelog.ts";
+import { DEFAULT_ARCH, SITE, assetUrl, href } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
 
 interface Props {
@@ -8,14 +10,17 @@ interface Props {
 
 const { path } = Astro.props;
 const { t, link } = useI18n(Astro);
+const version = latestVersion().version;
 
 const links = [
   { label: t("nav.home"), path: "/" },
   { label: t("nav.howItWorks"), path: "/how-it-works/" },
   { label: t("nav.providers"), path: "/providers/" },
+  { label: t("nav.screenshots"), path: "/screenshots/" },
   { label: t("nav.privacy"), path: "/privacy/" },
   { label: t("nav.changelog"), path: "/changelog/" },
 ];
+const menuLinks = [{ label: t("nav.downloadPage"), path: "/download/" }, ...links];
 
 const isCurrent = (target: string) =>
   path === target || (target !== "/" && path.startsWith(target.slice(0, -1) + "/"));
@@ -39,7 +44,7 @@ const isCurrent = (target: string) =>
 
     <nav
       aria-label={t("nav.main")}
-      class="hidden items-center gap-1 md:flex"
+      class="hidden items-center gap-1 lg:flex"
     >
       {links.map((item) => (
         <a
@@ -52,21 +57,29 @@ const isCurrent = (target: string) =>
       ))}
       <a
         href={SITE.repoUrl}
-        rel="noopener"
+        target="_blank"
+        rel="noopener noreferrer"
         class="rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-hl hover:text-on-hl"
       >
         {t("nav.github")}
+        <span class="sr-only"> {t("downloadButton.newTab")}</span>
       </a>
     </nav>
 
     <div class="flex items-center gap-2">
       <a
-        href={link("/download/")}
-        class="btn-primary !min-h-10 !px-4 !py-2 !text-sm"
+        href={assetUrl(version, DEFAULT_ARCH)}
+        rel="noopener"
+        class="btn-primary !hidden !min-h-10 !px-4 !py-2 !text-sm xs:!inline-flex"
       >
+        <AppleLogo />
         {t("nav.download")}
+        <span class="sr-only">
+          {" "}
+          {t("downloadButton.forArch", { arch: t("downloadButton.appleSilicon") })}
+        </span>
       </a>
-      <details class="relative md:hidden">
+      <details class="relative lg:hidden">
         <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-line bg-hl text-on-hl shadow-[3px_3px_0_var(--c-shadow)] [&::-webkit-details-marker]:hidden">
           <span class="sr-only">{t("nav.menu")}</span>
           <svg
@@ -85,7 +98,7 @@ const isCurrent = (target: string) =>
           aria-label={t("nav.menu")}
           class="absolute right-0 mt-2 flex w-56 flex-col rounded-xl border-2 border-line bg-surface p-2 shadow-[6px_6px_0_var(--c-shadow)]"
         >
-          {links.map((item) => (
+          {menuLinks.map((item) => (
             <a
               href={link(item.path)}
               aria-current={isCurrent(item.path) ? "page" : undefined}
@@ -96,10 +109,12 @@ const isCurrent = (target: string) =>
           ))}
           <a
             href={SITE.repoUrl}
-            rel="noopener"
+            target="_blank"
+            rel="noopener noreferrer"
             class="rounded-lg px-3 py-3 text-base font-medium hover:bg-surface-2"
           >
             {t("nav.github")}
+            <span class="sr-only"> {t("downloadButton.newTab")}</span>
           </a>
         </nav>
       </details>

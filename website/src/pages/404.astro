@@ -13,8 +13,8 @@ const { t, tr, link } = useI18n(Astro);
   noindex
 >
   <section class="container-page py-20 md:py-28">
-    <p class="eyebrow">{t("notFound.code")}</p>
-    <h1 class="mt-4 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+    <p class="error-code">{t("notFound.code")}</p>
+    <h1 class="mt-6 max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
       {t("notFound.heading")}
     </h1>
     <p class="mt-5 max-w-xl text-lg text-muted">{t("notFound.lead")}</p>
@@ -38,3 +38,13 @@ const { t, tr, link } = useI18n(Astro);
     />
   </section>
 </Base>
+
+<style>
+  .error-code {
+    color: var(--c-accent);
+    font-size: clamp(3.5rem, 12vw, 9rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 1;
+  }
+</style>

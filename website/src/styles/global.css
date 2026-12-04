@@ -115,8 +115,8 @@
     border-radius: 4px;
   }
   ::selection {
-    background: var(--c-hl);
-    color: var(--c-on-hl);
+    background: var(--c-fg);
+    color: var(--c-bg);
   }
   :root {
     scrollbar-color: var(--c-fg) var(--c-bg);
@@ -170,6 +170,10 @@
     @apply rounded-xl border-2 border-line bg-surface;
     box-shadow: 6px 6px 0 var(--c-shadow);
   }
+  /* Open sections use a shared rule and whitespace instead of repeated boxes. */
+  .editorial-item {
+    border-top: 2px solid var(--c-line);
+  }
   a.card {
     transition:
       transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
@@ -213,24 +217,14 @@
   }
   .marker {
     @apply inline-block -rotate-1 rounded-lg border-2 border-line bg-hl px-3 text-on-hl;
+    position: relative;
+    top: 0.12em;
     box-decoration-break: clone;
     box-shadow: 4px 4px 0 var(--c-shadow);
   }
   .sticker {
     @apply inline-block rounded-lg border-2 border-line bg-pop px-3 py-1 text-sm font-semibold text-on-hl;
     box-shadow: 3px 3px 0 var(--c-shadow);
-    animation: sticker-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-  }
-}
-
-@keyframes sticker-pop {
-  from {
-    transform: scale(0.6) rotate(-14deg);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) rotate(6deg);
-    opacity: 1;
   }
 }
 
@@ -249,4 +243,10 @@
   a.card:hover {
     transform: none;
   }
+}
+
+/* Native <details> FAQ: the panel opens with a short height and fade transition where
+   the browser supports `interpolate-size`; elsewhere it simply opens. */
+:root {
+  interpolate-size: allow-keywords;
 }

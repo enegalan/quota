@@ -1,0 +1,216 @@
+---
+import Page from "../layouts/Page.astro";
+import PopoverDemo from "../components/product/PopoverDemo.astro";
+import StatusBadge from "../components/StatusBadge.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
+import { latestVersion } from "../lib/changelog.ts";
+import { href } from "../lib/site.ts";
+import { localizedProviders } from "../i18n/providers.ts";
+import { localeOf, useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { t } = useI18n(Astro);
+const providers = localizedProviders(localeOf(Astro));
+
+// Invented figures, repeated in a fixed order so the page builds the same every time.
+const USED = [62, 38, 81, 18];
+
+// The short names the app draws in the menu bar for each limit
+// (`menuBarLabel` in Integrations/<id>/Sources/*Constants.swift).
+const MENU_LABEL: Record<string, string> = {
+  "5-hour session": "5h",
+  Weekly: "1w",
+  Monthly: "1m",
+  Daily: "1d",
+};
+// Limits that only some plans report. They are not drawn here.
+const OPTIONAL = /Opus|Sonnet/;
+// Some tools are drawn with an optional quota added, to show what it brings.
+const WITH_QUOTA: Record<string, { used: number; planned: number }> = {
+  "claude-code": { used: 1.2, planned: 5.8 },
+  codex: { used: 2.1, planned: 11.9 },
+  cursor: { used: 0.8, planned: 4.6 },
+  copilot: { used: 1.5, planned: 7.2 },
+};
+
+const sections = providers.map((provider, index) => {
+  const logo = PROVIDER_LOGOS[provider.slug];
+  const rows = provider.measures
+    .filter((measure) => !OPTIONAL.test(measure.name))
+    .slice(0, 4)
+    .map((measure, i) => ({
+      label: measure.name,
+      used: USED[(i + index) % USED.length],
+      reset: t("product.popover.resets"),
+    }));
+  const known = rows.every((row) => MENU_LABEL[row.label]);
+  const today = WITH_QUOTA[provider.slug];
+  const figures = rows.map((row) => `${MENU_LABEL[row.label]} ${row.used}%`).join(" – ");
+  const menu = known ? (today ? `${t("product.popover.today")} ${today.used}% – ${figures}` : figures) : undefined;
+  return {
+    provider,
+    logo: logo?.file ?? "claude.png",
+    id: `shot-${provider.slug}`,
+    rows,
+    menu,
+    card: {
+      name: provider.name,
+      logo: logo?.file ?? "claude.png",
+      account: "user@example.com",
+      menu,
+      today,
+      optional: Boolean(today),
+      rows,
+    },
+  };
+});
+---
+
+<Page
+  title={t("screenshots.title")}
+  description={t("screenshots.description")}
+  path="/screenshots/"
+  lead={t("screenshots.lead")}
+>
+  <p class="max-w-2xl text-sm text-muted">{t("screenshots.note", { version })}</p>
+
+  <nav
+    class="mt-6"
+    aria-label={t("screenshots.title")}
+  >
+    <ul class="flex flex-wrap gap-2">
+      {sections.map(({ provider, logo, id }) => (
+        <li>
+          <a
+            href={`#${id}`}
+            class="shot-chip"
+          >
+            <img
+              src={href(`/providers/${logo}`)}
+              alt=""
+              width="20"
+              height="20"
+            />
+            {provider.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="mt-10 space-y-6">
+    {sections.map(({ provider, logo, id, rows, card, menu }, index) => (
+      <section
+        id={id}
+        aria-labelledby={`${id}-h`}
+        class={`shot reveal ${index % 2 ? "shot-alt" : ""}`}
+      >
+        <div class="shot-text">
+          <h2
+            id={`${id}-h`}
+            class="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight"
+          >
+            <img
+              src={href(`/providers/${logo}`)}
+              alt=""
+              width="36"
+              height="36"
+              class="shot-logo"
+            />
+            {provider.name}
+            {provider.status === "experimental" && <StatusBadge status="experimental" />}
+          </h2>
+          <p class="mt-3 text-muted">{provider.summary}</p>
+          <p class="mt-3 text-sm">
+            {t("screenshots.measuresLine", { list: rows.map((row) => row.label).join(", ") })}
+          </p>
+          {WITH_QUOTA[provider.slug] && (
+            <p class="mt-3 text-sm">{t("screenshots.quotaLine")}</p>
+          )}
+          {menu && (
+            <p class="mt-3 text-sm">
+              {t("screenshots.menuLine")} <span class="shot-menu">{menu}</span>
+            </p>
+          )}
+        </div>
+        <div class="shot-pop">
+          <PopoverDemo
+            cards={[card]}
+            menuBar={Boolean(menu)}
+            count={t("screenshots.count")}
+            label={t("screenshots.popoverLabel", {
+              name: provider.name,
+              measures: rows.map((row) => row.label).join(", "),
+            })}
+          />
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <div class="mt-12">
+    <DownloadButton version={version} />
+  </div>
+</Page>
+
+<style is:global>
+  .shot-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border: 2px solid var(--c-line);
+    border-radius: 999px;
+    background: var(--c-surface);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition:
+      transform 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .shot-chip img,
+  .shot-logo {
+    border-radius: 0.4rem;
+  }
+  .shot-chip:hover {
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    transform: translateY(-2px);
+  }
+  .shot-chip:active {
+    transform: translateY(0);
+  }
+  .shot {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    padding: 1.5rem;
+    border: 2px solid var(--c-line);
+    border-radius: 1rem;
+    background: var(--c-surface);
+    scroll-margin-top: 6rem;
+  }
+  .shot-menu {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: #2f6f73;
+    color: #fff;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .shot-pop {
+    min-width: 0;
+    padding: 1rem 1rem 1.5rem;
+  }
+  @media (min-width: 56rem) {
+    .shot {
+      grid-template-columns: 1fr 1fr;
+      padding: 2rem;
+    }
+    .shot-alt .shot-text {
+      order: 2;
+    }
+  }
+</style>

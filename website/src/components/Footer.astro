@@ -57,6 +57,14 @@ const { t, link } = useI18n(Astro);
         <li>
           <a
             class="link footer-link"
+            href={link("/screenshots/")}
+          >
+            {t("nav.screenshots")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
             href={link("/privacy/")}
           >
             {t("nav.privacy")}

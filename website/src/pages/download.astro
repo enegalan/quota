@@ -1,6 +1,8 @@
 ---
 import Page from "../layouts/Page.astro";
 import DownloadButton from "../components/DownloadButton.astro";
+import AppleLogo from "../components/AppleLogo.astro";
+import Faq from "../components/Faq.astro";
 import { latestVersion } from "../lib/changelog.ts";
 import { faqJsonLd } from "../lib/faq.ts";
 import { SITE, assetName, assetUrl } from "../lib/site.ts";
@@ -48,7 +50,7 @@ const faq = words.faq.items;
     <p class="mt-2 max-w-3xl text-muted">{words.choose.help}</p>
     <ul class="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
       {downloads.map((item) => (
-        <li class="card flex flex-col p-6">
+        <li class="editorial-item flex flex-col p-6">
           <h3 class="text-lg font-semibold">{item.name}</h3>
           <p class="text-sm text-muted">{item.chips}</p>
           <p class="mt-3 text-sm">
@@ -60,6 +62,7 @@ const faq = words.faq.items;
               href={assetUrl(version, item.arch)}
               rel="noopener"
             >
+              <AppleLogo />
               {t("download.choose.button", { arch: item.arch })}
             </a>
             <a
@@ -100,12 +103,7 @@ const faq = words.faq.items;
     </p>
 
     <h2 id="faq">{words.faq.heading}</h2>
-    {faq.map((item) => (
-      <div>
-        <h3>{item.question}</h3>
-        <p>{item.answer}</p>
-      </div>
-    ))}
+    <Faq items={faq} />
   </div>
 
   <div class="mt-12">

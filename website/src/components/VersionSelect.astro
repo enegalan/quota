@@ -1,0 +1,325 @@
+---
+import { useI18n } from "../i18n/index.ts";
+
+interface Props {
+  versions: { label: string; anchor: string }[];
+}
+
+const { versions } = Astro.props;
+const { t } = useI18n(Astro);
+---
+
+<div
+  class="vs"
+  data-version-select
+>
+  <!-- Keep version links available without JavaScript, collapsed by default. -->
+  <details
+    class="vs-fallback"
+  >
+    <summary class="cursor-pointer font-semibold">{t("changelog.jump")}</summary>
+    <ul class="mt-3 flex flex-wrap gap-2 text-sm tabular-nums" aria-label={t("changelog.jump")}>
+      {versions.map((v) => (
+        <li>
+          <a
+            class="link"
+            href={`#${v.anchor}`}
+          >
+            {v.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+
+  <div
+    class="vs-control"
+    hidden
+  >
+    <span
+      id="vs-label"
+      class="vs-label"
+    >
+      {t("changelog.jump")}
+    </span>
+    <div class="vs-wrap">
+      <button
+        type="button"
+        class="vs-button"
+        id="vs-button"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="vs-list"
+        aria-labelledby="vs-label vs-value"
+      >
+        <span
+          id="vs-value"
+          class="tabular-nums"
+        >
+          {versions[0]?.label}
+        </span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="vs-chevron"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      <ul
+        id="vs-list"
+        class="vs-list"
+        role="listbox"
+        aria-labelledby="vs-label"
+        tabindex="-1"
+        hidden
+      >
+        {versions.map((v, i) => (
+          <li
+            id={`vs-opt-${i}`}
+            role="option"
+            data-anchor={v.anchor}
+            aria-selected={i === 0 ? "true" : "false"}
+            class="tabular-nums"
+          >
+            {v.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .vs {
+    max-width: 48rem;
+  }
+  .vs-fallback {
+    padding: 1rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-surface);
+  }
+  .vs-fallback[hidden] {
+    display: none;
+  }
+  .vs-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .vs-control[hidden] {
+    display: none;
+  }
+  .vs-label {
+    font-weight: 800;
+  }
+  .vs-wrap {
+    position: relative;
+  }
+  .vs-button {
+    display: inline-flex;
+    min-width: 11rem;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--c-shadow);
+    transition:
+      transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.12s;
+  }
+  .vs-button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--c-shadow);
+  }
+  .vs-button:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--c-shadow);
+  }
+  .vs-chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vs-button[aria-expanded="true"] .vs-chevron {
+    transform: rotate(180deg);
+  }
+  .vs-list {
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    top: calc(100% + 0.5rem);
+    min-width: 100%;
+    max-height: 18rem;
+    margin: 0;
+    padding: 0.35rem;
+    overflow-y: auto;
+    list-style: none;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-surface);
+    box-shadow: 6px 6px 0 var(--c-shadow);
+    animation: vs-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vs-list[hidden] {
+    display: none;
+  }
+  .vs-list [role="option"] {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .vs-list [role="option"][data-active] {
+    background: var(--c-surface-2);
+    outline: 2px solid var(--c-focus);
+    outline-offset: -2px;
+  }
+  .vs-list [role="option"]:hover {
+    background: var(--c-surface-2);
+  }
+  .vs-list [role="option"][aria-selected="true"]::after {
+    content: "✓";
+    color: var(--c-accent);
+  }
+  @keyframes vs-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vs-list {
+      animation: none;
+    }
+    .vs-chevron,
+    .vs-button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-version-select]");
+  if (root) {
+    const fallback = root.querySelector<HTMLElement>(".vs-fallback")!;
+    const control = root.querySelector<HTMLElement>(".vs-control")!;
+    const button = root.querySelector<HTMLButtonElement>(".vs-button")!;
+    const list = root.querySelector<HTMLElement>(".vs-list")!;
+    const value = root.querySelector<HTMLElement>("#vs-value")!;
+    const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+    control.hidden = false;
+    fallback.hidden = true;
+
+    let active = 0;
+    const isOpen = () => !list.hidden;
+
+    const setActive = (index: number) => {
+      active = Math.max(0, Math.min(options.length - 1, index));
+      options.forEach((o, i) =>
+        i === active ? o.setAttribute("data-active", "") : o.removeAttribute("data-active"),
+      );
+      list.setAttribute("aria-activedescendant", options[active]!.id);
+      options[active]!.scrollIntoView({ block: "nearest" });
+    };
+    const open = () => {
+      list.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      list.focus();
+      setActive(options.findIndex((o) => o.getAttribute("aria-selected") === "true"));
+    };
+    const close = (returnFocus = true) => {
+      list.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      list.removeAttribute("aria-activedescendant");
+      if (returnFocus) button.focus();
+    };
+    const select = (index: number) => {
+      options.forEach((o, i) => o.setAttribute("aria-selected", String(i === index)));
+      value.textContent = options[index]!.textContent!.trim();
+      const anchor = options[index]!.dataset.anchor!;
+      close();
+      history.replaceState(null, "", `#${anchor}`);
+      const target = document.getElementById(anchor);
+      target?.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+      target?.setAttribute("tabindex", "-1");
+      target?.focus({ preventScroll: true });
+    };
+
+    button.addEventListener("click", () => (isOpen() ? close() : open()));
+    button.addEventListener("keydown", (e) => {
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        if (!isOpen()) open();
+      }
+    });
+    list.addEventListener("keydown", (e) => {
+      switch (e.key) {
+        case "ArrowDown":
+          e.preventDefault();
+          setActive(active + 1);
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          setActive(active - 1);
+          break;
+        case "Home":
+          e.preventDefault();
+          setActive(0);
+          break;
+        case "End":
+          e.preventDefault();
+          setActive(options.length - 1);
+          break;
+        case "Enter":
+        case " ":
+          e.preventDefault();
+          select(active);
+          break;
+        case "Escape":
+          e.preventDefault();
+          close();
+          break;
+        case "Tab":
+          close(false);
+          break;
+      }
+    });
+    options.forEach((o, i) => o.addEventListener("click", () => select(i)));
+    document.addEventListener("pointerdown", (e) => {
+      if (isOpen() && !root.contains(e.target as Node)) close(false);
+    });
+    list.addEventListener("focusout", (e) => {
+      if (isOpen() && !root.contains(e.relatedTarget as Node | null)) close(false);
+    });
+
+    // Reflect a version in the URL on load.
+    const fromHash = options.findIndex((o) => `#${o.dataset.anchor}` === location.hash);
+    if (fromHash > 0) {
+      options.forEach((o, i) => o.setAttribute("aria-selected", String(i === fromHash)));
+      value.textContent = options[fromHash]!.textContent!.trim();
+    }
+  }
+</script>

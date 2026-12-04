@@ -1,0 +1,117 @@
+---
+import { PROVIDERS } from "../data/providers.ts";
+import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
+import { href } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+/**
+ * Endless strip of the integrations that ship in the app. The track holds the list twice and
+ * slides by half its width, right to left, so the loop has no visible jump. The second copy is
+ * hidden from assistive technology and from view when motion is reduced.
+ */
+const { t } = useI18n(Astro);
+const items = PROVIDERS.map((p) => ({ ...PROVIDER_LOGOS[p.slug]!, slug: p.slug }));
+---
+
+<section
+  class="marquee-section"
+  aria-label={t("home.marquee.label")}
+>
+  <div
+    class="marquee"
+    data-marquee
+    id="integration-marquee"
+  >
+    <ul class="marquee-track">
+      {items.map((item) => (
+        <li>
+          <img
+            src={href(`/providers/${item.file}`)}
+            alt=""
+            width="28"
+            height="28"
+            loading="lazy"
+          />
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
+    <ul
+      class="marquee-track marquee-copy"
+      aria-hidden="true"
+    >
+      {items.map((item) => (
+        <li>
+          <img
+            src={href(`/providers/${item.file}`)}
+            alt=""
+            width="28"
+            height="28"
+            loading="lazy"
+          />
+          <span>{item.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .marquee-section {
+    overflow: hidden;
+    border-block: 2px solid var(--c-line);
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-left 38s linear infinite;
+    mask-image: none;
+  }
+  .marquee-section:hover .marquee {
+    animation-play-state: paused;
+  }
+  .marquee-track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2.5rem;
+    margin: 0;
+    padding: 1rem 1.25rem;
+    list-style: none;
+  }
+  .marquee-track li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .marquee-track img {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.4rem;
+    object-fit: contain;
+  }
+  @keyframes marquee-left {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      width: auto;
+      animation: none;
+    }
+    .marquee-copy {
+      display: none;
+    }
+    .marquee-track {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+</style>

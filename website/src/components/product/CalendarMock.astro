@@ -18,12 +18,12 @@ const heads = weekdays("short");
 const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
 ---
 
-<div class="card p-5">
+<div class="card h-full p-3 sm:p-5">
   <div class="flex items-baseline justify-between">
     <h3 class="text-base font-semibold">{monthLabel}</h3>
     <p class="text-sm text-muted">{t("product.calendar.daily")}</p>
   </div>
-  <table class="mt-4 w-full table-fixed border-separate border-spacing-1 text-center">
+  <table class="mt-4 w-full table-fixed border-separate border-spacing-0.5 text-center sm:border-spacing-1">
     <caption class="sr-only">{t("product.calendar.caption", { month: monthLabel })}</caption>
     <thead>
       <tr>
@@ -48,22 +48,25 @@ const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
             return (
               <td
                 aria-current={isToday ? "date" : undefined}
-                class:list={[
-                  "rounded-lg border px-0.5 py-1.5 text-xs tabular-nums",
-                  isToday ? "border-accent ring-2 ring-accent" : "border-line",
-                  prior || isToday ? "bg-surface-2" : "bg-surface",
-                ]}
+                class="p-0"
               >
-                <span class="block font-semibold">{Number(date.slice(8))}</span>
-                <span class="block text-muted">
-                  {value === null ? "" : value === 0 ? "0" : fmt(value)}
-                </span>
-                {prior?.over && (
-                  <>
-                    <span aria-hidden="true">▲</span>
-                    <span class="sr-only">{t("product.calendar.overSr")}</span>
-                  </>
-                )}
+                <div
+                  class:list={[
+                    "cal-cell flex aspect-square flex-col items-center justify-center rounded-lg border text-[0.7rem] leading-none tabular-nums sm:text-xs",
+                    isToday ? "border-accent ring-2 ring-accent" : "border-line",
+                    prior?.over
+                      ? "border-2 border-dashed bg-pop text-on-hl"
+                      : prior || isToday
+                        ? "bg-surface-2"
+                        : "bg-surface",
+                  ]}
+                >
+                  <span class="font-semibold">{Number(date.slice(8))}</span>
+                  <span class:list={[prior?.over ? "" : "text-muted", "mt-1"]}>
+                    {value === null ? "" : value === 0 ? "0" : fmt(value)}
+                  </span>
+                  {prior?.over && <span class="sr-only">{t("product.calendar.overSr")}</span>}
+                </div>
               </td>
             );
           })}
@@ -81,7 +84,8 @@ const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
       {t("product.calendar.legendPlanned")}
     </li>
     <li>
-      <span aria-hidden="true">▲</span> {t("product.calendar.legendOver")}
+      <span class="inline-block size-3 rounded-sm border-2 border-dashed border-line bg-pop align-middle"></span>
+      {t("product.calendar.legendOver")}
     </li>
   </ul>
 </div>
