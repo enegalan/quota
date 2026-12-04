@@ -4,8 +4,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const DIST = new URL("../dist/", import.meta.url).pathname;
-const BASE = "/quota";
-const ORIGIN = "https://enegalan.github.io";
+const BASE = (process.env.BASE_PATH ?? "/quota").replace(/\/+$/, "");
+const ORIGIN = process.env.SITE_URL || "https://enegalan.github.io";
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {

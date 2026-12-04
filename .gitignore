@@ -28,3 +28,4 @@ Integrations/*/Package.resolved
 Plugins/*/.build/
 Plugins/*/.swiftpm/
 Plugins/*/Package.resolved
+.wrangler/
