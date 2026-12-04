@@ -1,0 +1,32 @@
+---
+import { t, useTranslations, type Locale } from '../i18n';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useTranslations(locale);
+---
+
+<section id="faq" class="rule scroll-mt-16">
+  <SectionHead index="08" label={t(locale, 'sections.faq')} lead={t(locale, 'faq.lead')} rest={t(locale, 'faq.rest')} />
+  <div class="border-t border-line">
+    {dict.faq.items.map((item) => (
+      <details class="faq group border-b border-line">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-6 px-6 py-5 md:px-12">
+          <span class="font-medium">{item.q}</span>
+          <span class="plus font-mono text-faint" aria-hidden="true">+</span>
+        </summary>
+        <p class="max-w-3xl px-6 pb-6 text-sm leading-relaxed text-muted md:px-12">{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { background: rgb(255 255 255 / 0.015); }
+  .plus { transition: transform 0.3s, color 0.3s; }
+  .faq[open] .plus { transform: rotate(45deg); color: #e39ad0; }
+</style>

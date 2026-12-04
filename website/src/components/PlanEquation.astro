@@ -1,0 +1,78 @@
+---
+import { t, useTranslations, type Locale } from '../i18n';
+import SectionHead from './SectionHead.astro';
+import Figure from './Figure.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+// Worked example: 62% of a weekly quota left, 5 days to go (Wed→Sun),
+// "Workdays only" => only Wed, Thu, Fri get a share => 62 / 3 = 20.7% today.
+const weekdays = useTranslations(locale).policies.days;
+const days = [2, 3, 4, 5, 6].map((i) => ({ d: weekdays[i], on: i <= 4, today: i === 2 }));
+---
+
+<section id="how" class="scroll-mt-16">
+  <SectionHead index="01" label={t(locale, 'sections.plan')} lead={t(locale, 'plan.lead')} rest={t(locale, 'plan.rest')} />
+  <div class="px-6 pb-20 md:px-12">
+    <Figure fig={t(locale, 'plan.figure')} title={t(locale, 'plan.figureTitle')}>
+      <div class="grid items-stretch md:grid-cols-[1fr_auto_1fr_auto_1.5fr_auto_1.2fr]" data-equation>
+        <div class="term"><p class="num"><span data-count="62">0</span><span class="unit">%</span></p><p class="label mt-3 !text-[0.6rem]">{t(locale, 'plan.remaining')}</p></div>
+        <span class="op">÷</span>
+        <div class="term"><p class="num"><span data-count="5">0</span></p><p class="label mt-3 !text-[0.6rem]">{t(locale, 'plan.daysLeft')}</p></div>
+        <span class="op">×</span>
+        <div class="term">
+          <div class="flex justify-center gap-1">
+            {days.map((x, i) => <span class:list={['day', x.on ? 'day-on' : 'day-off', x.today && 'day-today']} style={`--j:${i}`}>{x.d}</span>)}
+          </div>
+          <p class="label mt-3 !text-[0.6rem]">{t(locale, 'plan.policy')} · <span class="text-fg">{t(locale, 'plan.policyName')}</span></p>
+        </div>
+        <span class="op">=</span>
+        <div class="term"><p class="num text-sand"><span data-count="20.7" data-decimals="1">0</span><span class="unit">%</span></p><p class="label mt-3 !text-[0.6rem]">{t(locale, 'plan.today')}</p></div>
+      </div>
+      <p class="border-t border-line px-5 py-4 text-center text-sm text-muted">{t(locale, 'plan.note')}</p>
+    </Figure>
+  </div>
+</section>
+
+<script>
+  function countUp(root: Element) {
+    root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      const target = Number(el.dataset.count);
+      const decimals = Number(el.dataset.decimals ?? 0);
+      const start = performance.now();
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - start) / 1500);
+        el.textContent = (target * (1 - Math.pow(1 - p, 4))).toFixed(decimals);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    root.classList.add('is-live');
+  }
+  document.querySelectorAll('[data-equation]').forEach((el) => {
+    const fig = el.closest('[data-reveal]');
+    if (!fig || fig.classList.contains('is-in')) countUp(el);
+    else fig.addEventListener('reveal', () => countUp(el), { once: true });
+  });
+</script>
+
+<style>
+  .term { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2.2rem 1rem; text-align: center; }
+  .num { font-family: var(--font-mono); font-size: clamp(2.4rem, 4.4vw, 3.6rem); font-weight: 500; letter-spacing: -0.05em; line-height: 1; }
+  .unit { font-size: 0.5em; opacity: 0.6; }
+  .op { display: grid; place-items: center; padding: 0 0.5rem; font-family: var(--font-serif); font-size: 2.4rem; color: var(--color-faint); }
+  .day {
+    display: grid; place-items: center; width: 2.4rem; height: 2.9rem; border-radius: 0.3rem;
+    font-family: var(--font-mono); font-size: 0.62rem; border: 1px solid var(--line);
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.5s, transform 0.5s; transition-delay: calc(var(--j) * 80ms + 250ms);
+  }
+  :global(.is-live) .day { opacity: 1; transform: none; }
+  .day-on { background: linear-gradient(180deg, rgb(181 123 224 / 0.3), rgb(74 163 223 / 0.12)); color: white; }
+  .day-off { color: var(--color-faint); }
+  .day-today { border-color: #e39ad0; }
+  @media (max-width: 767px) { .op { padding: 0; font-size: 1.8rem; } .term { padding: 1.2rem; } }
+  @media (prefers-reduced-motion: reduce) { .day { opacity: 1; transform: none; } }
+</style>

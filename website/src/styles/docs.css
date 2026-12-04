@@ -1,0 +1,368 @@
+/*
+ * Starlight theme matching the landing page: near-black canvas, hairlines,
+ * mono labels, serif display titles, white primary buttons. The sand gradient
+ * is the only accent.
+ */
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+:root {
+  --sl-font: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --q-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --q-sand: linear-gradient(90deg, #4aa3df 0%, #8b8cf0 30%, #b57be0 50%, #e39ad0 72%, #efa97a 100%);
+  --q-line: rgb(255 255 255 / 0.08);
+  --sl-nav-height: 4rem;
+  --sl-content-width: 46rem;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sl-color-accent-low: rgb(181 123 224 / 0.14);
+  --sl-color-accent: #b57be0;
+  --sl-color-accent-high: #e0c6f5;
+  --sl-color-white: #ededf0;
+  --sl-color-gray-1: #dcdce2;
+  --sl-color-gray-2: #b4b4bd;
+  --sl-color-gray-3: #8b8b95;
+  --sl-color-gray-4: #5c5c66;
+  --sl-color-gray-5: rgb(255 255 255 / 0.1);
+  --sl-color-gray-6: #121214;
+  --sl-color-gray-7: #0f0f11;
+  --sl-color-black: #0a0a0b;
+  --sl-color-bg: #0a0a0b;
+  --sl-color-bg-nav: rgb(10 10 11 / 0.72);
+  --sl-color-bg-sidebar: transparent;
+  --sl-color-bg-inline-code: rgb(255 255 255 / 0.06);
+  --sl-color-hairline: var(--q-line);
+  --sl-color-hairline-light: var(--q-line);
+  --sl-color-hairline-shade: var(--q-line);
+  --sl-color-text-accent: #d9b8f2;
+}
+
+html {
+  background: #0a0a0b;
+}
+body {
+  background: transparent !important;
+}
+
+::selection {
+  background: #b57be0;
+  color: white;
+}
+
+/* ---------- Header: the shared SiteNav fills it ---------- */
+header.header {
+  padding: 0;
+  border-bottom: 1px solid var(--q-line);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+}
+/* Leave room for Starlight's mobile menu button (fixed, top right). */
+@media (max-width: 49.99rem) {
+  header.header .site-nav {
+    padding-inline-end: calc(var(--sl-nav-pad-x) + var(--sl-menu-button-size) + 0.75rem);
+  }
+}
+
+site-search button[data-open-modal] {
+  height: 2.25rem;
+  border-radius: 0.3rem;
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.02);
+  font-size: 0.85rem;
+}
+@media (min-width: 50rem) {
+  site-search button[data-open-modal] {
+    width: 13rem;
+  }
+}
+site-search button[data-open-modal]:hover {
+  border-color: rgb(255 255 255 / 0.32);
+}
+
+/* ---------- Sidebar: mono group labels, sand bar on the active page ---------- */
+.sidebar-pane {
+  border-inline-end: 1px solid var(--q-line);
+}
+#starlight__sidebar .group-label .large,
+#starlight__sidebar summary .large {
+  font-family: var(--sl-font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-4);
+}
+#starlight__sidebar a {
+  font-size: 0.9rem;
+  color: var(--sl-color-gray-3);
+  border-radius: 0;
+  border-inline-start: 1px solid var(--q-line);
+  padding-inline-start: 0.9rem;
+  transition: color 0.2s;
+}
+#starlight__sidebar a:hover {
+  color: var(--sl-color-white);
+}
+#starlight__sidebar a[aria-current='page'],
+#starlight__sidebar a[aria-current='page']:hover {
+  background: none;
+  color: var(--sl-color-white);
+  font-weight: 500;
+  border-image: linear-gradient(180deg, #4aa3df, #b57be0, #efa97a) 1;
+  border-inline-start-width: 2px;
+}
+#starlight__sidebar ul ul {
+  border-inline-start: 0;
+}
+
+/* ---------- Page title: serif display ---------- */
+.content-panel {
+  border-top-color: var(--q-line);
+}
+h1#_top {
+  font-family: var(--q-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.sl-markdown-content :is(h2, h3, h4) {
+  letter-spacing: -0.025em;
+  font-weight: 580;
+}
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--q-line);
+}
+
+/* Thin, quiet scrollbars */
+.sidebar-pane,
+.right-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.sl-markdown-content {
+  color: var(--sl-color-gray-2);
+  line-height: 1.7;
+}
+.sl-markdown-content strong {
+  color: var(--sl-color-white);
+}
+.sl-markdown-content a:not(.card a, .sl-link-button, .sl-link-card a) {
+  color: var(--sl-color-white);
+  text-decoration-color: rgb(181 123 224 / 0.6);
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a:not(.card a, .sl-link-button, .sl-link-card a):hover {
+  text-decoration-color: #e39ad0;
+}
+.sl-markdown-content blockquote {
+  border-inline-start: 2px solid;
+  border-image: linear-gradient(180deg, #4aa3df, #b57be0, #efa97a) 1;
+  color: var(--sl-color-white);
+}
+
+/* Tables: hairlines, mono header */
+.sl-markdown-content table {
+  border-collapse: collapse;
+}
+.sl-markdown-content :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--q-line);
+}
+.sl-markdown-content th {
+  font-family: var(--sl-font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3);
+  background: none;
+}
+
+/* Code */
+.sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--q-line);
+  border-radius: 0.25rem;
+}
+.expressive-code {
+  --ec-brdRad: 0.3rem;
+  --ec-brdCol: var(--q-line);
+  --ec-frm-edBg: #0f0f11;
+  --ec-frm-trmBg: #0f0f11;
+  --ec-frm-edActTabBg: #0f0f11;
+  --ec-frm-trmTtbBg: #121214;
+  --ec-frm-edTabBarBg: #121214;
+}
+
+/* Asides: flat panels with a coloured hairline */
+.starlight-aside {
+  border: 1px solid var(--q-line);
+  border-inline-start-width: 2px;
+  border-radius: 0.3rem;
+  background: #0f0f11;
+}
+.starlight-aside--note {
+  border-inline-start-color: #8b8cf0;
+}
+.starlight-aside--tip {
+  border-inline-start-color: #8fd6a8;
+}
+.starlight-aside--caution {
+  border-inline-start-color: #e8bd7c;
+}
+.starlight-aside--danger {
+  border-inline-start-color: #e3707a;
+}
+.starlight-aside__title {
+  font-family: var(--sl-font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Kbd keys */
+kbd {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8em;
+  padding: 0.1em 0.45em;
+  border-radius: 0.25em;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  background: rgb(255 255 255 / 0.05);
+}
+
+/* ---------- Table of contents ---------- */
+.right-sidebar {
+  border-inline-start: 1px solid var(--q-line);
+}
+.right-sidebar h2 {
+  font-family: var(--sl-font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-4);
+}
+starlight-toc a {
+  color: var(--sl-color-gray-3);
+}
+starlight-toc a[aria-current='true'],
+starlight-toc a[aria-current='true']:hover {
+  color: var(--sl-color-white);
+}
+
+/* ---------- Buttons ---------- */
+.sl-link-button {
+  border-radius: 0.3rem;
+  font-weight: 520;
+}
+.sl-link-button.primary {
+  background: #f2f2f4;
+  color: #0a0a0b;
+  border-color: #f2f2f4;
+}
+.sl-link-button.primary:hover {
+  background: #fff;
+  color: #0a0a0b;
+}
+.sl-link-button.minimal,
+.sl-link-button.secondary {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  color: var(--sl-color-white);
+}
+
+/* ---------- Docs home (splash) ---------- */
+.hero {
+  padding-block: 4rem 2rem;
+}
+.hero h1 {
+  font-family: var(--q-serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 7vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-white);
+}
+.hero .tagline {
+  color: var(--sl-color-gray-3);
+  max-width: 38rem;
+}
+
+/* Cards: flat panels with corner ticks */
+.card {
+  position: relative;
+  background: rgb(255 255 255 / 0.012);
+  border: 1px solid var(--q-line) !important;
+  border-radius: 0;
+}
+.card::before,
+.card::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: rgb(255 255 255 / 0.45);
+  border-style: solid;
+  pointer-events: none;
+}
+.card::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+.card::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 1px 1px 0;
+}
+.card .title {
+  font-size: 1.05rem;
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+.card .icon {
+  color: #b57be0;
+  background: none;
+  border: 1px solid var(--q-line);
+  border-radius: 0.25rem;
+}
+
+.sl-link-card {
+  border: 1px solid var(--q-line);
+  border-radius: 0;
+  background: rgb(255 255 255 / 0.012);
+}
+.sl-link-card:hover {
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.03);
+}
+.sl-link-card .title {
+  color: var(--sl-color-white);
+}
+
+/* ---------- Footer / pagination ---------- */
+.pagination-links a {
+  border: 1px solid var(--q-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.pagination-links a:hover {
+  border-color: rgb(255 255 255 / 0.28);
+}
+.pagination-links .link-title {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .q-dust {
+    display: none;
+  }
+}

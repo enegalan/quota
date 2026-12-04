@@ -1,0 +1,259 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+
+/*
+ * Quota — editorial / technical system.
+ * Near-black canvas, a framed grid of hairlines, mono annotations, a serif
+ * display face. The multicolour sand is the only accent: data, figures and
+ * one italic word per headline.
+ */
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --color-ink: #0a0a0b;
+  --color-panel: #0f0f11;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-fg: #ededf0;
+  --color-muted: #8b8b95;
+  --color-faint: #5c5c66;
+}
+
+:root {
+  --sand: linear-gradient(90deg, #4aa3df 0%, #8b8cf0 30%, #b57be0 50%, #e39ad0 72%, #efa97a 100%);
+  --line: rgb(255 255 255 / 0.08);
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: #b57be0;
+  color: white;
+}
+
+.dust {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+@layer components {
+  /* ---------- Frame: the page is drawn inside two vertical hairlines ---------- */
+  .frame {
+    max-width: 1280px;
+    margin-inline: auto;
+    border-inline: 1px solid var(--line);
+  }
+
+  .rule {
+    border-top: 1px solid var(--line);
+  }
+
+  /* "+" marks where hairlines cross */
+  .cross {
+    position: relative;
+  }
+  .cross::before,
+  .cross::after {
+    content: '+';
+    position: absolute;
+    top: -0.62rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1;
+    color: var(--color-faint);
+    pointer-events: none;
+  }
+  .cross::before { left: -0.33rem; }
+  .cross::after { right: -0.33rem; }
+
+  /* ---------- Type ---------- */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .label-accent {
+    background: var(--sand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+  }
+
+  .sand-italic {
+    font-family: var(--font-serif);
+    font-style: italic;
+    background: linear-gradient(90deg, #4aa3df, #8b8cf0, #b57be0, #e39ad0, #efa97a, #e39ad0, #b57be0, #4aa3df);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sand-shift 14s linear infinite;
+    padding-right: 0.06em;
+  }
+
+  .text-sand {
+    background: var(--sand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Two-tone statement: bold lead, the rest muted (Laravel-style) */
+  .statement {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    font-weight: 560;
+    text-wrap: balance;
+  }
+  .statement .rest {
+    color: var(--color-faint);
+  }
+
+  .prose-muted {
+    color: var(--color-muted);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    height: 2.6rem;
+    padding: 0 1.05rem;
+    border-radius: 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 520;
+    white-space: nowrap;
+    transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: #f2f2f4;
+    color: #0a0a0b;
+  }
+  .btn-primary:hover { background: white; }
+  .btn-ghost {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    color: var(--color-fg);
+  }
+  .btn-ghost:hover { border-color: rgb(255 255 255 / 0.32); background: rgb(255 255 255 / 0.03); }
+
+  /* ---------- Panels & figures ---------- */
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+  }
+
+  .figure {
+    position: relative;
+    border: 1px solid var(--line);
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 32px 32px;
+    background-color: rgb(255 255 255 / 0.008);
+  }
+  .figure::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, var(--color-ink) 95%);
+    pointer-events: none;
+  }
+  .figure > * { position: relative; z-index: 1; }
+
+  /* Corner ticks for figures */
+  .ticks { position: absolute !important; inset: -1px; pointer-events: none; z-index: 2; }
+  .ticks i {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgb(255 255 255 / 0.5);
+    border-style: solid;
+  }
+  .ticks i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  .ticks i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  .ticks i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  .ticks i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+  /* ---------- Badges ---------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid;
+    white-space: nowrap;
+  }
+  .badge::before { content: ''; width: 5px; height: 5px; border-radius: 99px; background: currentColor; }
+  .badge-official { color: #8fd6a8; border-color: rgb(143 214 168 / 0.25); }
+  .badge-unofficial { color: #e8bd7c; border-color: rgb(232 189 124 / 0.25); }
+  .badge-experimental { color: #e39ad0; border-color: rgb(227 154 208 / 0.3); }
+  .badge-local { color: #9fc4ea; border-color: rgb(159 196 234 / 0.25); }
+
+  .logo-invert { filter: invert(1) brightness(0.95); }
+
+  /* ---------- Reveal ---------- */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s cubic-bezier(.2,.8,.2,1), transform 0.8s cubic-bezier(.2,.8,.2,1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+}
+
+@keyframes sand-shift {
+  to { background-position: 300% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+}

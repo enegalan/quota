@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import { getLocale, localizedPath, locales, t, type Locale } from '../i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = getLocale(Astro.props.locale ?? Astro.currentLocale);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const title = t(locale, 'meta.title');
+const description = t(locale, 'meta.description');
+const canonical = new URL(localizedPath(locale), Astro.site).href;
+const ogImage = new URL(`${base}/og.png`, Astro.site).href;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href={canonical} />
+    {locales.map((l) => <link rel="alternate" hreflang={l} href={new URL(localizedPath(l), Astro.site).href} />)}
+    <link rel="icon" type="image/png" href={`${base}/favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+  </head>
+  <body class="min-h-screen">
+    <canvas class="dust" data-dust aria-hidden="true"></canvas>
+    <slot />
+    <script>
+      import { initAmbient } from '../scripts/ambient';
+      import { mountDust } from '../scripts/dust';
+      import { initScramble } from '../scripts/scramble';
+      initAmbient();
+      initScramble('.label-accent');
+      const dust = document.querySelector<HTMLCanvasElement>('[data-dust]');
+      if (dust) mountDust(dust);
+    </script>
+  </body>
+</html>

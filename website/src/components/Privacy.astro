@@ -1,0 +1,33 @@
+---
+import { t, useTranslations, type Locale } from '../i18n';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useTranslations(locale);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section id="privacy" class="rule scroll-mt-16">
+  <SectionHead index="05" label={t(locale, 'sections.privacy')} lead={t(locale, 'privacy.lead')} rest={t(locale, 'privacy.rest')} />
+  <div class="grid border-t border-line sm:grid-cols-2 xl:grid-cols-4">
+    {dict.privacy.items.map((p, i) => (
+      <div class="pitem px-6 py-10 md:px-8" data-reveal style={`--d:${i * 80}ms`}>
+        <p class="font-mono text-[0.65rem] text-faint">0{i + 1}</p>
+        <h3 class="mt-6 font-serif text-[1.7rem] leading-tight">{p.title}</h3>
+        <p class="mt-3 text-sm leading-relaxed text-muted">{p.body}</p>
+      </div>
+    ))}
+  </div>
+  <p class="border-t border-line px-6 py-4 font-mono text-[0.68rem] text-faint md:px-12">
+    → <a class="underline decoration-white/20 underline-offset-4 hover:text-fg" href={`${base}/docs/help/privacy/`}>docs / privacy &amp; security</a>
+  </p>
+</section>
+
+<style>
+  .pitem { border-bottom: 1px solid var(--line); }
+  @media (min-width: 640px) { .pitem:nth-child(odd) { border-right: 1px solid var(--line); } }
+  @media (min-width: 1280px) { .pitem { border-bottom: 0; border-right: 1px solid var(--line); } .pitem:last-child { border-right: 0; } }
+</style>

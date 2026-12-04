@@ -1,0 +1,307 @@
+{
+  "meta": {
+    "title": "Quota — Your AI quota, paced to the day",
+    "description": "Quota is a native macOS menu bar app that turns your AI subscription limits into a daily allowance. Claude Code, Codex, Copilot, Cursor, JetBrains AI, Windsurf and more. Local-first, no account, no telemetry."
+  },
+  "nav": {
+    "how": "How it works",
+    "features": "Features",
+    "integrations": "Integrations",
+    "privacy": "Privacy",
+    "faq": "FAQ",
+    "docs": "Docs",
+    "github": "GitHub",
+    "download": "Download"
+  },
+  "hero": {
+    "label": "The AI quota planner for macOS",
+    "titleA": "Your AI quota,",
+    "titleB": "paced to the day.",
+    "subtitle": "Dashboards tell you how much you've used. Quota tells you how much you can use today, so your Claude, Codex, Copilot or Cursor limits last until they renew.",
+    "download": "Download for macOS",
+    "docs": "Read the docs",
+    "requirements": "v{version} · macOS 14+ · Apple Silicon & Intel · Free, MIT licensed",
+    "figure": "Fig. 001",
+    "figureTitle": "The allowance engine",
+    "figureCaption": "Thousands of grains of sand: read, paced, answered.",
+    "hint": "Move through the sand · click to scatter",
+    "phases": { "read": "Read", "pace": "Pace", "answer": "Answer" },
+    "readout": {
+      "title": "quota — live",
+      "read": "claude-code · weekly 38% used · resets Mon 09:00",
+      "pace": "policy: workdays only · 3 of 5 days left get a share",
+      "answer": "today's allowance → 62% ÷ 3 = 20.7%"
+    }
+  },
+  "download": {
+    "appleSilicon": "Apple Silicon",
+    "intel": "Intel",
+    "latest": "All releases",
+    "checksum": "Verify the download",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "providers": {
+    "label": "Works with the tools you already use",
+    "official": "Supported",
+    "unofficial": "Unofficial",
+    "experimental": "Experimental",
+    "local": "Fully local"
+  },
+  "sections": {
+    "plan": "The plan",
+    "menubar": "Menu bar",
+    "policies": "Policies",
+    "features": "Features",
+    "privacy": "Privacy",
+    "integrations": "Integrations",
+    "install": "Install",
+    "faq": "FAQ"
+  },
+  "plan": {
+    "lead": "Not a dashboard. A plan.",
+    "rest": "Every reading answers one question: how much of my remaining quota can I use today, without running out before it renews?",
+    "figure": "Fig. 002",
+    "figureTitle": "Today's allowance, worked out",
+    "remaining": "remaining",
+    "daysLeft": "days left",
+    "policy": "policy",
+    "policyName": "Workdays only",
+    "today": "today",
+    "note": "Recalculated automatically every time a provider reports new usage. No manual entry, ever."
+  },
+  "menubar": {
+    "lead": "Today's allowance, one glance away.",
+    "rest": "Quota sits next to your clock. Click it for what's planned, used, left, and when it resets.",
+    "figure": "Fig. 003",
+    "figureTitle": "Menu bar and usage overview",
+    "click": "Click the menu bar item",
+    "overview": "Usage overview",
+    "weekly": "Weekly",
+    "used": "used",
+    "todayPlan": "Today's plan",
+    "usedToday": "Used",
+    "remainingToday": "Remaining",
+    "daysRemaining": "days remaining",
+    "resets": "Resets Mon 09:00",
+    "updated": "Updated 1 min ago",
+    "open": "Open",
+    "quit": "Quit",
+    "options": [
+      { "title": "Logos or names", "body": "Show each integration's logo or its name." },
+      { "title": "Your figures", "body": "Used and total, used only, or remaining only." },
+      {
+        "title": "Pick the limits",
+        "body": "Choose which quotas and limits each integration shows."
+      },
+      { "title": "Pin what matters", "body": "Put the quota you care about most first." }
+    ]
+  },
+  "policies": {
+    "lead": "Spend it the way you actually work.",
+    "rest": "Spread your quota evenly, weight it per weekday, or paint a custom plan on a calendar. Shares always add up to exactly 100%.",
+    "figure": "Fig. 004",
+    "figureTitle": "Allocation policies, live",
+    "even": "Even",
+    "evenDesc": "The same share every day until renewal.",
+    "weekly": "Weekly",
+    "weeklyDesc": "A weight per weekday. Presets: Equal week, Workdays only, Boost weekends.",
+    "custom": "Custom",
+    "customDesc": "Set a share per day. Click a bar to change its weight.",
+    "days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "presetWorkdays": "Workdays only",
+    "presetWeekends": "Boost weekends",
+    "presetEqual": "Equal week",
+    "hint": "Click a bar to change its weight. The total is always 100%."
+  },
+  "features": {
+    "lead": "Built for more than one subscription.",
+    "rest": "Every provider side by side, each with its own cycle, policy and history.",
+    "groups": [
+      {
+        "label": "Planning",
+        "items": [
+          {
+            "title": "Multiple quotas",
+            "body": "One quota per limit window, each with its own renewal cycle and policy."
+          },
+          {
+            "title": "Monthly calendar",
+            "body": "Your plan day by day for the whole cycle, with planned, used and remaining."
+          },
+          {
+            "title": "Usage history",
+            "body": "Measured usage against the plan. Days you couldn't be seen are gaps, never zeros."
+          },
+          {
+            "title": "Renews on its own",
+            "body": "When a limit resets, Quota closes the cycle and starts planning the next one."
+          }
+        ]
+      },
+      {
+        "label": "Every day",
+        "items": [
+          {
+            "title": "Notifications",
+            "body": "Limit reached, sign-in required, and today's share nearly spent. Each one switchable."
+          },
+          { "title": "Keyboard first", "body": "⌘N new quota, ⌘R refresh, ⌘O open, ⌘, settings." },
+          {
+            "title": "Rename & repoint",
+            "body": "Rename a quota, change its policy, or point it at another limit."
+          },
+          {
+            "title": "Drag to reorder",
+            "body": "Order integrations in the popover, and the menu bar follows."
+          }
+        ]
+      },
+      {
+        "label": "Under the hood",
+        "items": [
+          {
+            "title": "Plug-in integrations",
+            "body": "Each provider is a small integration you install, update or remove from the app."
+          },
+          {
+            "title": "Smart refresh",
+            "body": "Every 1 to 60 minutes per integration. Backs off after failures, pauses in Low Power Mode."
+          },
+          {
+            "title": "Native & light",
+            "body": "Swift and SwiftUI, macOS 14+, Apple Silicon and Intel."
+          },
+          {
+            "title": "Update check",
+            "body": "Checks GitHub once a day and takes you straight to the new release."
+          }
+        ]
+      }
+    ]
+  },
+  "history": {
+    "figure": "Fig. 005",
+    "title": "Usage history",
+    "plan": "Plan",
+    "used": "Used",
+    "over": "Over plan",
+    "unknown": "Not observed"
+  },
+  "notifications": {
+    "figure": "Fig. 006",
+    "title": "Notification Centre",
+    "now": "now",
+    "items": [
+      {
+        "title": "Claude Code · Weekly",
+        "body": "The allowance for Weekly is used up. It resets on 2026-12-08."
+      },
+      { "title": "Cursor", "body": "Cursor needs to be signed in again." },
+      { "title": "Codex · Weekly", "body": "2.07% of today's 20.70% is left." }
+    ]
+  },
+  "privacy": {
+    "lead": "Your usage never leaves your Mac.",
+    "rest": "No servers means nothing to sign up for and nothing to leak.",
+    "items": [
+      {
+        "title": "No account, no cloud",
+        "body": "No backend and no sync. Data stays in Application Support on your Mac."
+      },
+      {
+        "title": "Zero telemetry",
+        "body": "No analytics, no tracking. Network calls go only to your providers and to GitHub for updates."
+      },
+      {
+        "title": "Read-only credentials",
+        "body": "Quota reuses your tools' existing sign-in. It never writes them, logs them or copies them."
+      },
+      {
+        "title": "No API keys to paste",
+        "body": "Nothing to configure. If the tool works on your Mac, Quota can read its usage."
+      }
+    ]
+  },
+  "integrations": {
+    "lead": "Eight providers and counting.",
+    "rest": "Each integration reads the sign-in of a tool you already use. Install, update or remove them from inside the app.",
+    "limits": "Limits",
+    "source": "Signs in with",
+    "roadmap": "Next",
+    "roadmapItems": "Copilot CLI · Amazon Q Developer · Sourcegraph Cody · Supermaven · Zed AI",
+    "disclaimer": "Most providers don't publish a usage API. Quota reads the same endpoints or local files their own apps use, which may change without notice.",
+    "more": "Integration docs"
+  },
+  "install": {
+    "lead": "Up and running in a minute.",
+    "rest": "Free, open source, and no account.",
+    "steps": [
+      {
+        "title": "Download",
+        "body": "Get the zip for Apple Silicon or Intel and move Quota to Applications."
+      },
+      {
+        "title": "Open Anyway",
+        "body": "Quota isn't notarised yet. On first launch: System Settings › Privacy & Security › Open Anyway."
+      },
+      {
+        "title": "Connect & plan",
+        "body": "Install an integration, create a quota, pick a policy. Done."
+      }
+    ]
+  },
+  "faq": {
+    "lead": "Straight answers.",
+    "rest": "What Quota does, and what it doesn't.",
+    "items": [
+      { "q": "Is Quota free?", "a": "Yes. Quota is free and open source under the MIT license." },
+      {
+        "q": "Do I need to give Quota an API key?",
+        "a": "No. Quota reuses the sign-in of the tools you already have installed, like Claude Code, the Codex CLI or Cursor. It only reads those credentials and never writes or refreshes them."
+      },
+      {
+        "q": "Why does macOS warn me when I open it?",
+        "a": "Builds aren't notarised by Apple yet, so Gatekeeper asks for confirmation the first time. Open System Settings › Privacy & Security and click Open Anyway."
+      },
+      {
+        "q": "Does it update itself?",
+        "a": "Not automatically. Quota checks GitHub once a day and, when a new version is out, opens the release page so you can download it."
+      },
+      {
+        "q": "Can I plan Claude's 5-hour window?",
+        "a": "Short windows like 5 hours show in the menu bar as limits, but only windows of a week or longer can become planned quotas."
+      },
+      {
+        "q": "Is the usage data official?",
+        "a": "Most providers don't offer a public usage API, so Quota uses the same undocumented endpoints or local files their apps use. Cursor and Windsurf are marked unofficial, and Gemini CLI is experimental because there's no live usage source yet."
+      },
+      {
+        "q": "Homebrew or the App Store?",
+        "a": "Not yet. Downloads are on GitHub Releases, with SHA-256 checksums for each build."
+      },
+      {
+        "q": "Which languages and platforms?",
+        "a": "The app is in English and runs on macOS 14 or later, on Apple Silicon and Intel. No widgets, no Windows or Linux version."
+      }
+    ]
+  },
+  "cta": {
+    "titleA": "Never run out",
+    "titleB": "before reset.",
+    "subtitle": "Pace your AI quota and make it last the whole cycle."
+  },
+  "footer": {
+    "tagline": "Your AI quota, paced to the day.",
+    "product": "Product",
+    "resources": "Resources",
+    "project": "Project",
+    "license": "MIT License",
+    "releases": "Releases",
+    "changelog": "Changelog",
+    "issues": "Report an issue",
+    "source": "Source code",
+    "trademarks": "Product names and logos are trademarks of their respective owners. Quota is an independent project and is not affiliated with, endorsed by, or sponsored by any of them.",
+    "language": "Language"
+  }
+}

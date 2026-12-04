@@ -1,0 +1,34 @@
+---
+// Docs header: the same SiteNav as the landing page, with Starlight's
+// search in the `search` slot.
+import Search from '@astrojs/starlight/components/Search.astro';
+import SiteNav from '../SiteNav.astro';
+---
+
+<canvas class="q-dust" aria-hidden="true"></canvas>
+
+<SiteNav active="docs">
+  <div slot="search" class="q-search print:hidden"><Search /></div>
+</SiteNav>
+
+<script>
+  import { mountDust } from '../../scripts/dust';
+  const c = document.querySelector<HTMLCanvasElement>('canvas.q-dust');
+  if (c) mountDust(c);
+</script>
+
+<style>
+  .q-dust {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+  .q-search {
+    display: flex;
+    margin-inline-end: 0.25rem;
+  }
+</style>

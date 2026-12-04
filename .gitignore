@@ -28,3 +28,10 @@ Integrations/*/Package.resolved
 Plugins/*/.build/
 Plugins/*/.swiftpm/
 Plugins/*/Package.resolved
+
+# Website
+website/node_modules/
+website/dist/
+website/.astro/
+website/.wrangler/
+.wrangler/

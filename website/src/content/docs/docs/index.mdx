@@ -1,0 +1,67 @@
+---
+title: Quota documentation
+description: Everything about Quota, the macOS menu bar app that turns your AI subscription limits into a daily allowance.
+template: splash
+hero:
+  tagline: Quota turns the limits of your AI subscriptions into a daily allowance, so they last until they renew. Learn how it works, set it up, and get the most out of it.
+  actions:
+    - text: Get started
+      link: getting-started/installation/
+      icon: right-arrow
+      variant: primary
+    - text: Download
+      link: https://github.com/enegalan/quota/releases/latest
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components"
+
+## What Quota answers
+
+Most dashboards answer _"how much have I used?"_. Quota answers the question that matters day to day:
+
+> How much of my remaining quota can I use **today**, without running out before it renews?
+
+<CardGrid>
+  <Card title="Reads your usage" icon="seti:config">
+    Quota reuses the sign-in of the tools you already have (Claude Code, Codex, Copilot, Cursor and
+    more) and reads how much of each limit is used. No API keys to paste.
+  </Card>
+  <Card title="Paces it" icon="random">
+    It spreads what's left across the days until the limit resets, following a policy you choose:
+    even, per weekday, or a custom calendar.
+  </Card>
+  <Card title="Answers in the menu bar" icon="laptop">
+    Today's allowance sits next to your clock and updates on its own whenever a provider reports new
+    usage.
+  </Card>
+  <Card title="Stays on your Mac" icon="approve-check-circle">
+    No account, no servers, no telemetry. Credentials live in the macOS Keychain.
+  </Card>
+</CardGrid>
+
+## Where to go next
+
+<CardGrid>
+  <LinkCard
+    title="Install Quota"
+    description="Download, first launch and the Gatekeeper prompt."
+    href="getting-started/installation/"
+  />
+  <LinkCard
+    title="Create your first quota"
+    description="Connect an integration and get a daily allowance."
+    href="getting-started/first-quota/"
+  />
+  <LinkCard
+    title="How the allowance is calculated"
+    description="Quotas, limits, windows and policies explained."
+    href="concepts/how-it-works/"
+  />
+  <LinkCard
+    title="Integrations"
+    description="What each provider exposes and how Quota signs in."
+    href="integrations/overview/"
+  />
+</CardGrid>

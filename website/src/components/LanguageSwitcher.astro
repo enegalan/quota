@@ -1,0 +1,18 @@
+---
+import { localeNames, locales, localizedPath, t, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+
+<label class="relative">
+  <span class="sr-only">{t(locale, 'footer.language')}</span>
+  <select
+    class="h-9 cursor-pointer appearance-none rounded-full border border-white/10 bg-white/5 px-3 text-sm text-[#d6d6e3] outline-none hover:bg-white/10"
+    onchange="window.location.href = this.value"
+  >
+    {locales.map((l) => <option value={localizedPath(l)} selected={l === locale}>{localeNames[l]}</option>)}
+  </select>
+</label>

@@ -1,0 +1,122 @@
+---
+import { t, useTranslations, type Locale } from '../i18n';
+import SectionHead from './SectionHead.astro';
+import Figure from './Figure.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const dict = useTranslations(locale);
+const tabs = [
+  { id: 'even', label: dict.policies.even, desc: dict.policies.evenDesc },
+  { id: 'weekly', label: dict.policies.weekly, desc: dict.policies.weeklyDesc },
+  { id: 'custom', label: dict.policies.custom, desc: dict.policies.customDesc },
+];
+const presets = [
+  { id: 'workdays', label: dict.policies.presetWorkdays },
+  { id: 'weekends', label: dict.policies.presetWeekends },
+  { id: 'equal', label: dict.policies.presetEqual },
+];
+---
+
+<section id="policies" class="rule scroll-mt-16">
+  <SectionHead index="03" label={t(locale, 'sections.policies')} lead={t(locale, 'policies.lead')} rest={t(locale, 'policies.rest')} />
+  <div class="px-6 pb-20 md:px-12">
+    <Figure fig={t(locale, 'policies.figure')} title={t(locale, 'policies.figureTitle')}>
+      <div data-playground data-descs={tabs.map((x) => x.desc).join('|')}>
+        <div class="flex flex-col border-b border-line md:flex-row md:items-stretch md:justify-between">
+          <div role="tablist" aria-label={t(locale, 'sections.policies')} class="flex">
+            {tabs.map((tab, i) => (
+              <button type="button" role="tab" data-tab={tab.id} aria-selected={i === 1 ? 'true' : 'false'} class="tab border-r border-line px-6 py-3.5 text-sm">{tab.label}</button>
+            ))}
+          </div>
+          <div class="presets flex flex-wrap items-center gap-2 px-4 py-3" data-presets>
+            {presets.map((p, i) => (
+              <button type="button" data-preset={p.id} aria-pressed={i === 0 ? 'true' : 'false'} class="preset rounded-[0.25rem] border border-line px-2.5 py-1 font-mono text-[0.68rem]">{p.label}</button>
+            ))}
+          </div>
+        </div>
+        <p class="px-6 pt-5 text-sm text-muted" data-desc>{tabs[1].desc}</p>
+        <div class="grid h-64 grid-cols-7 items-end gap-2 px-6 pt-6 pb-6 md:h-72 md:gap-5" data-chart>
+          {dict.policies.days.map((d, i) => (
+            <button type="button" class="col flex h-full flex-col items-center justify-end gap-2" data-col={i} tabindex="-1">
+              <span class="font-mono text-xs tabular-nums text-fg/80" data-share>0%</span>
+              <span class="bar w-full rounded-[0.2rem]" data-bar></span>
+              <span class="font-mono text-[0.62rem] text-faint uppercase">{d}</span>
+            </button>
+          ))}
+        </div>
+        <p class="border-t border-line px-6 py-3 font-mono text-[0.68rem] text-faint" data-hint hidden>{t(locale, 'policies.hint')}</p>
+      </div>
+    </Figure>
+  </div>
+</section>
+
+<script>
+  type Mode = 'even' | 'weekly' | 'custom';
+  const PRESETS: Record<string, number[]> = {
+    workdays: [1, 1, 1, 1, 1, 0, 0],
+    weekends: [1, 1, 1, 1, 1, 2, 2],
+    equal: [1, 1, 1, 1, 1, 1, 1],
+  };
+  document.querySelectorAll<HTMLElement>('[data-playground]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const presetsBox = root.querySelector<HTMLElement>('[data-presets]')!;
+    const presetBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-preset]')];
+    const desc = root.querySelector<HTMLElement>('[data-desc]')!;
+    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const cols = [...root.querySelectorAll<HTMLButtonElement>('[data-col]')];
+    const descs = (root.dataset.descs ?? '').split('|');
+    let mode: Mode = 'weekly';
+    let preset = 'workdays';
+    let custom: number[] = [3, 1, 2, 4, 1, 0, 1];
+    const weights = (): number[] => (mode === 'even' ? PRESETS.equal : mode === 'weekly' ? PRESETS[preset] : custom);
+    function render() {
+      const w = weights();
+      const total = w.reduce((a, b) => a + b, 0) || 1;
+      const max = Math.max(...w.map((x) => x / total));
+      cols.forEach((col, i) => {
+        const share = (w[i] / total) * 100;
+        const bar = col.querySelector<HTMLElement>('[data-bar]')!;
+        bar.style.height = `${Math.max(1, (share / 100 / max) * 80)}%`;
+        bar.classList.toggle('is-zero', share === 0);
+        col.querySelector<HTMLElement>('[data-share]')!.textContent = `${share.toFixed(share % 1 === 0 ? 0 : 1)}%`;
+        col.tabIndex = mode === 'custom' ? 0 : -1;
+        col.classList.toggle('is-editable', mode === 'custom');
+      });
+      tabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.tab === mode)));
+      presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === preset)));
+      presetsBox.classList.toggle('is-hidden', mode !== 'weekly');
+      hint.hidden = mode !== 'custom';
+      desc.textContent = descs[tabs.findIndex((tab) => tab.dataset.tab === mode)] ?? desc.textContent;
+    }
+    tabs.forEach((tab) => tab.addEventListener('click', () => { mode = tab.dataset.tab as Mode; render(); }));
+    presetBtns.forEach((b) => b.addEventListener('click', () => { preset = b.dataset.preset!; render(); }));
+    cols.forEach((col, i) => col.addEventListener('click', () => {
+      if (mode !== 'custom') return;
+      custom = custom.map((v, j) => (j === i ? (v + 1) % 6 : v));
+      if (!custom.some((v) => v > 0)) custom[i] = 1;
+      render();
+    }));
+    render();
+  });
+</script>
+
+<style>
+  .tab { position: relative; color: var(--color-muted); transition: color 0.25s, background 0.25s; }
+  .tab:hover { color: var(--color-fg); }
+  .tab[aria-selected='true'] { color: var(--color-fg); background: rgb(255 255 255 / 0.03); }
+  .tab[aria-selected='true']::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--sand); }
+  .presets { transition: opacity 0.3s; }
+  .presets.is-hidden { opacity: 0; pointer-events: none; }
+  .preset { color: var(--color-muted); transition: all 0.2s; }
+  .preset:hover { color: var(--color-fg); }
+  .preset[aria-pressed='true'] { color: var(--color-fg); border-color: rgb(227 154 208 / 0.55); }
+  .bar { min-height: 2px; background: linear-gradient(180deg, #efa97a, #e39ad0 30%, #b57be0 60%, #4aa3df); transition: height 0.7s cubic-bezier(.2,.9,.25,1.05), opacity 0.4s; }
+  .bar.is-zero { opacity: 0.25; }
+  .col { cursor: default; }
+  .col.is-editable { cursor: pointer; }
+  .col.is-editable:hover .bar { filter: brightness(1.2); }
+  .col:focus-visible { outline: 1px solid #e39ad0; outline-offset: 4px; }
+</style>

@@ -1,0 +1,33 @@
+---
+import AppleIcon from './AppleIcon.astro';
+import { t, type Locale } from '../i18n';
+import { APP_VERSION, assetZip, RELEASES_URL } from '../data/site';
+
+interface Props {
+  locale: Locale;
+  secondary?: 'docs' | 'none';
+  align?: 'start' | 'center';
+}
+const { locale, secondary = 'docs', align = 'start' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class:list={['flex flex-col gap-4', align === 'center' ? 'items-center' : 'items-start']}>
+  <div class:list={['flex flex-wrap gap-3', align === 'center' && 'justify-center']}>
+    <a href={assetZip(APP_VERSION, 'arm64')} data-arch="arm64" class="btn btn-primary">
+      <AppleIcon size={16} />
+      {t(locale, 'hero.download')}
+      <span aria-hidden="true">›</span>
+    </a>
+    {secondary === 'docs' && (
+      <a href={`${base}/docs/`} class="btn btn-ghost">{t(locale, 'hero.docs')}</a>
+    )}
+  </div>
+  <p class:list={['flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.7rem] text-faint', align === 'center' && 'justify-center']}>
+    <a href={assetZip(APP_VERSION, 'arm64')} data-arch="arm64" class="hover:text-fg">{t(locale, 'download.appleSilicon')}</a>
+    <span>/</span>
+    <a href={assetZip(APP_VERSION, 'x86_64')} data-arch="x86_64" class="hover:text-fg">{t(locale, 'download.intel')}</a>
+    <span>/</span>
+    <a href={RELEASES_URL} class="hover:text-fg">{t(locale, 'download.latest')}</a>
+  </p>
+</div>
