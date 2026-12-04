@@ -16,11 +16,16 @@ export default defineConfig({
       logo: { src: './src/assets/hourglass.png', alt: 'Quota' },
       favicon: '/favicon.png',
       customCss: ['./src/styles/docs.css'],
+      // Same header, palette and dark-only look as the landing page.
+      components: {
+        Header: './src/components/docs/Header.astro',
+        ThemeProvider: './src/components/docs/ThemeProvider.astro',
+        ThemeSelect: './src/components/docs/ThemeSelect.astro',
+      },
       // English only for now. To add a language, add it here and translate
       // src/content/docs/docs/** into src/content/docs/<lang>/docs/**.
       defaultLocale: 'root',
       locales: { root: { label: 'English', lang: 'en' } },
-      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/enegalan/quota' }],
       editLink: { baseUrl: 'https://github.com/enegalan/quota/edit/main/website/' },
       lastUpdated: false,
       sidebar: [

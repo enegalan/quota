@@ -1,0 +1,169 @@
+---
+// Docs header: the same bar as the landing page (logo, section links, GitHub,
+// Download), with Starlight's search in the middle.
+import Search from '@astrojs/starlight/components/Search.astro';
+import { REPO_URL } from '../../data/site';
+import { t } from '../../i18n';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const links = [
+  [`${base}/#how`, t('en', 'nav.how')],
+  [`${base}/#features`, t('en', 'nav.features')],
+  [`${base}/#integrations`, t('en', 'nav.integrations')],
+  [`${base}/#privacy`, t('en', 'nav.privacy')],
+];
+---
+
+<canvas class="q-dust" aria-hidden="true"></canvas>
+
+<div class="q-header">
+  <div class="q-left">
+    <a href={`${base}/`} class="q-brand" aria-label="Quota home">
+      <img src={`${base}/hourglass.png`} alt="" width="18" height="30" />
+      <span>Quota</span>
+    </a>
+    <a href={`${base}/docs/`} class="q-docs">Docs</a>
+    <ul class="q-links">
+      {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+    </ul>
+  </div>
+  <div class="q-search print:hidden"><Search /></div>
+  <div class="q-right print:hidden">
+    <a href={REPO_URL} class="q-btn q-ghost" target="_blank" rel="noopener" aria-label="GitHub">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span class="q-hide-sm">GitHub</span>
+    </a>
+    <a href={`${base}/#download`} class="q-btn q-primary">Download <span aria-hidden="true">›</span></a>
+  </div>
+</div>
+
+<script>
+  import { mountDust } from '../../scripts/dust';
+  const c = document.querySelector<HTMLCanvasElement>('canvas.q-dust');
+  if (c) mountDust(c);
+</script>
+
+<style>
+  .q-dust {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+  .q-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 100%;
+  }
+  .q-left {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .q-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+  .q-brand img {
+    height: 1.75rem;
+    width: auto;
+  }
+  .q-docs {
+    font-family: var(--sl-font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 0.25rem;
+    background: var(--q-sand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .q-links {
+    display: none;
+    list-style: none;
+    margin: 0 0 0 1.5rem;
+    padding: 0;
+    gap: 1.6rem;
+    font-size: 0.875rem;
+  }
+  .q-links a {
+    color: var(--sl-color-gray-3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .q-links a:hover {
+    color: var(--sl-color-white);
+  }
+  .q-search {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .q-right {
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .q-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    padding: 0 0.8rem;
+    border-radius: 0.3rem;
+    font-size: 0.875rem;
+    font-weight: 520;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .q-ghost {
+    color: var(--sl-color-white);
+    border: 1px solid rgb(255 255 255 / 0.14);
+  }
+  .q-ghost:hover {
+    border-color: rgb(255 255 255 / 0.32);
+  }
+  .q-primary {
+    background: #f2f2f4;
+    color: #0a0a0b;
+  }
+  .q-primary:hover {
+    background: #fff;
+    color: #0a0a0b;
+  }
+  @media (min-width: 50rem) {
+    .q-right {
+      display: flex;
+    }
+    .q-search {
+      justify-content: center;
+    }
+  }
+  @media (min-width: 72rem) {
+    .q-links {
+      display: flex;
+    }
+  }
+  @media (max-width: 40rem) {
+    .q-hide-sm {
+      display: none;
+    }
+  }
+</style>
