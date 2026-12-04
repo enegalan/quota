@@ -1,0 +1,125 @@
+---
+import { latestVersion } from "../lib/changelog.ts";
+import { SITE, href } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { t, link } = useI18n(Astro);
+---
+
+<footer class="mt-24 border-t-2 border-on-hl bg-hl text-on-hl">
+  <div class="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div>
+      <a
+        href={link("/")}
+        class="inline-flex items-center gap-2.5 rounded-lg text-lg font-semibold"
+      >
+        <img
+          src={href("/app-icon.png")}
+          alt=""
+          width="32"
+          height="32"
+          class="size-8"
+        />
+        Quota
+      </a>
+      <p class="mt-3 max-w-xs text-sm">{t("footer.blurb")}</p>
+      <p class="mt-3 text-sm">{t("footer.currentVersion", { version })}</p>
+    </div>
+
+    <nav aria-label="Product">
+      <h2 class="eyebrow">{t("footer.product")}</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li>
+          <a
+            class="link footer-link"
+            href={link("/download/")}
+          >
+            {t("nav.download")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={link("/how-it-works/")}
+          >
+            {t("nav.howItWorks")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={link("/providers/")}
+          >
+            {t("nav.providers")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={link("/screenshots/")}
+          >
+            {t("nav.screenshots")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={link("/privacy/")}
+          >
+            {t("nav.privacy")}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Project">
+      <h2 class="eyebrow">{t("footer.project")}</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li>
+          <a
+            class="link footer-link"
+            href={SITE.repoUrl}
+            rel="noopener"
+          >
+            {t("footer.repository")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={SITE.contributingUrl}
+            rel="noopener"
+          >
+            {t("footer.contributing")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={link("/changelog/")}
+          >
+            {t("nav.changelog")}
+          </a>
+        </li>
+        <li>
+          <a
+            class="link footer-link"
+            href={SITE.issuesUrl}
+            rel="noopener"
+          >
+            {t("footer.reportIssue")}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="eyebrow">{t("footer.goodToKnow")}</h2>
+      <p class="mt-3 text-sm">{t("pending.analytics")}</p>
+    </div>
+  </div>
+  <div class="border-t-2 border-on-hl">
+    <p class="container-page py-5 text-xs">{t("footer.disclaimer")}</p>
+  </div>
+</footer>

@@ -1,0 +1,138 @@
+---
+import AppleLogo from "./AppleLogo.astro";
+import { ARCHES, DEFAULT_ARCH, SITE, assetUrl } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+interface Props {
+  version: string;
+  /** Show the requirements line. */
+  detail?: boolean;
+  /** Show the per-build and all-releases links under the button. */
+  archLinks?: boolean;
+  /** Add a secondary button to the documentation next to the main one. */
+  docs?: boolean;
+  /** Centre the group. */
+  center?: boolean;
+}
+
+const { version, detail = true, archLinks = true, docs = false, center = false } = Astro.props;
+const { t, link } = useI18n(Astro);
+const main = ARCHES.find((a) => a.arch === DEFAULT_ARCH)!;
+const intel = ARCHES.find((a) => a.arch === "x86_64")!;
+---
+
+<div class:list={["download-block", center && "items-center text-center"]}>
+  <div
+    class:list={["flex w-full flex-col gap-3 sm:w-auto sm:flex-row", center && "justify-center"]}
+  >
+    <a
+      href={assetUrl(version, main.arch)}
+      rel="noopener"
+      class="btn-primary download-main !px-6 !py-3.5 !text-lg"
+    >
+      <AppleLogo />
+      <span class="flex flex-col items-start text-left leading-tight">
+        <span class="tabular-nums">{t("downloadButton.label", { version })}</span>
+        <span class="text-xs font-medium opacity-90">
+          {t("downloadButton.forArch", { arch: t("downloadButton.appleSilicon") })}
+        </span>
+      </span>
+    </a>
+    {docs && (
+      <a
+        href={SITE.docsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-secondary !px-6 !py-3.5 !text-lg"
+      >
+        {t("downloadButton.docs")}
+        <span class="sr-only"> {t("downloadButton.newTab")}</span>
+      </a>
+    )}
+  </div>
+  {archLinks && (
+    <ul
+      class:list={["arch-row", center && "justify-center"]}
+      aria-label={t("downloadButton.otherBuilds")}
+    >
+      <li>
+        <a
+          class="link"
+          href={assetUrl(version, intel.arch)}
+          rel="noopener"
+        >
+          <AppleLogo />
+          Intel
+          <span class="sr-only">
+            {" "}
+            ({intel.arch}, {t("downloadButton.zip")})
+          </span>
+        </a>
+      </li>
+      <li>
+        <a
+          class="link"
+          href={assetUrl(version, main.arch)}
+          rel="noopener"
+        >
+          <AppleLogo />
+          {t("downloadButton.appleSilicon")}
+          <span class="sr-only">
+            {" "}
+            ({main.arch}, {t("downloadButton.zip")})
+          </span>
+        </a>
+      </li>
+      <li>
+        <a
+          class="link"
+          href={SITE.releasesUrl}
+          rel="noopener"
+        >
+          {t("downloadButton.allReleases")}
+        </a>
+      </li>
+    </ul>
+  )}
+  {detail && (
+    <p class="mt-3 text-sm text-muted">
+      {t("downloadButton.detail", { macos: t("site.minimumMacOS") })}{" "}
+      <a
+        class="link"
+        href={link("/download/")}
+      >
+        {t("downloadButton.which")}
+      </a>
+    </p>
+  )}
+</div>
+
+<style>
+  .download-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .download-block.items-center {
+    align-items: center;
+  }
+  .arch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+  }
+  .arch-row :global(a) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+  }
+  .arch-row :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+</style>

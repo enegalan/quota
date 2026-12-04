@@ -1,0 +1,372 @@
+---
+import Page from "../layouts/Page.astro";
+import Calculator from "../components/Calculator.tsx";
+import Icon from "../components/Icon.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import {
+  EVEN_PLAN,
+  PERIOD_END,
+  REMAINING_AT_DAY_START,
+  TODAY,
+  TODAY_PLAN,
+  fmt,
+} from "../data/example.ts";
+import { plan, type WeekdayWeights } from "../lib/allowance.ts";
+import { latestVersion } from "../lib/changelog.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { locale, m, t, tr, rich, date, dateWithWeekday, weekdays } = useI18n(Astro);
+const words = m.howItWorks;
+
+// A weekday counts double a weekend day.
+const WEIGHTED: WeekdayWeights = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2, 7: 1 };
+const weighted = plan({
+  remaining: REMAINING_AT_DAY_START,
+  asOf: TODAY,
+  periodEnd: PERIOD_END,
+  weights: WEIGHTED,
+});
+
+/** How many days land on each share, so the text can say it without hand-typed numbers. */
+const tally = (days: { percentage: number; weekday: number }[], weekend: boolean) => {
+  const counts = new Map<number, number>();
+  for (const day of days) {
+    if ((day.weekday === 1 || day.weekday === 7) !== weekend) continue;
+    counts.set(day.percentage, (counts.get(day.percentage) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[0] - a[0]);
+};
+const describe = (entries: [number, number][]) =>
+  entries.map(([value, count]) => `${count} × ${fmt(value)}%`).join(words.example.join);
+
+const weekdayShare = TODAY_PLAN.days.find((d) => d.weekday !== 1 && d.weekday !== 7)!.percentage;
+const weekdayCount = TODAY_PLAN.days.filter((d) => d.percentage > 0).length;
+const weekendCount = TODAY_PLAN.days.length - weekdayCount;
+
+const { policies } = words.example;
+const rows = [
+  {
+    ...policies.even,
+    weekday: describe(tally(EVEN_PLAN.days, false)),
+    weekend: describe(tally(EVEN_PLAN.days, true)),
+  },
+  {
+    ...policies.weekdaysOnly,
+    weekday: describe(tally(TODAY_PLAN.days, false)),
+    weekend: describe(tally(TODAY_PLAN.days, true)),
+  },
+  {
+    ...policies.weekdaysDouble,
+    weekday: describe(tally(weighted.days, false)),
+    weekend: describe(tally(weighted.days, true)),
+  },
+];
+---
+
+<Page
+  title={words.title}
+  heading={words.heading}
+  description={words.description}
+  path="/how-it-works/"
+  lead={words.lead}
+>
+  <section aria-labelledby="flow">
+    <h2
+      id="flow"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.flow.heading}
+    </h2>
+    <ol
+      class="hiw-flow"
+      aria-label={words.flow.label}
+    >
+      {words.flow.items.map((step, i) => (
+        <li
+          class="hiw-stage reveal p-5"
+          style={`--reveal-delay: ${i * 110}ms`}
+        >
+          <span class="hiw-icon">
+            <Icon name={(["plug", "refresh", "gauge", "menubar"] as const)[i]!} />
+          </span>
+          <p class="mt-3 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</p>
+          <h3 class="text-lg font-semibold">{step.title}</h3>
+          <p class="mt-1 text-sm text-muted">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+    <p
+      class="mt-4 text-sm text-muted"
+      set:html={tr("howItWorks.flow.privacy")}
+    />
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="inputs"
+  >
+    <h2
+      id="inputs"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.inputs.heading}
+    </h2>
+    <ul class="mt-6 grid gap-5 md:grid-cols-3">
+      {words.inputs.items.map((item, i) => (
+        <li
+          class="input-item reveal p-6"
+          style={`--reveal-delay: ${i * 90}ms`}
+          set:html={rich(item)}
+        />
+      ))}
+    </ul>
+    <p class="mt-4 max-w-3xl text-muted">{words.inputs.note}</p>
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="calculation"
+  >
+    <h2
+      id="calculation"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.calculation.heading}
+    </h2>
+    <ol class="mt-6 grid gap-4 md:grid-cols-2">
+      {words.calculation.items.map((item, i) => (
+        <li
+          class="editorial-item reveal flex gap-4 p-5"
+          style={`--reveal-delay: ${i * 70}ms`}
+        >
+          <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border-2 border-line bg-pop font-semibold text-on-hl tabular-nums">
+            {i + 1}
+          </span>
+          <span>{item}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-4 max-w-3xl text-muted">{words.calculation.note}</p>
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="example"
+  >
+    <h2
+      id="example"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.example.heading}
+    </h2>
+    <p class="mt-3 max-w-3xl">
+      {t("howItWorks.example.intro", {
+        renewal: date(PERIOD_END),
+        today: dateWithWeekday(TODAY),
+        remaining: fmt(REMAINING_AT_DAY_START),
+        days: EVEN_PLAN.days.length,
+      })}
+    </p>
+    <figure class="allocation-chart reveal mt-8" aria-label={words.example.caption}>
+      <figcaption class="allocation-caption">{words.example.heading}</figcaption>
+      <div class="allocation-bars">
+        {rows.map((row, i) => {
+          const sample = [EVEN_PLAN, TODAY_PLAN, weighted][i]!;
+          const values = sample.days.slice(0, 7);
+          const maximum = Math.max(...values.map((day) => day.percentage), 1);
+          return (
+            <div class="allocation-series">
+              <h3>{row.name}</h3>
+              <div class="allocation-plot">
+                {values.map((day) => (
+                  <div class="allocation-column" title={`${day.date}: ${fmt(day.percentage)}%`}>
+                    <span class="allocation-bar" style={`--bar-height: ${Math.max(3, (day.percentage / maximum) * 100)}%`}></span>
+                    <span>{weekdays("short")[day.weekday === 1 ? 6 : day.weekday - 2]}</span>
+                  </div>
+                ))}
+              </div>
+              <p>{row.weights}</p>
+            </div>
+          );
+        })}
+      </div>
+    </figure>
+    <ul
+      class="mt-6 grid gap-5 md:grid-cols-3"
+      aria-label={words.example.caption}
+    >
+      {rows.map((row, i) => (
+        <li
+          class="editorial-item reveal p-6"
+          style={`--reveal-delay: ${i * 90}ms`}
+        >
+          <h3 class="text-lg font-semibold">{row.name}</h3>
+          <p class="text-sm text-muted">{row.weights}</p>
+          <dl class="mt-4 space-y-3 text-sm tabular-nums">
+            <div>
+              <dt class="font-semibold">{words.example.columns.weekdays}</dt>
+              <dd>{row.weekday}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold">{words.example.columns.weekend}</dt>
+              <dd>{row.weekend || words.example.none}</dd>
+            </div>
+          </dl>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-5 max-w-3xl text-muted">
+      {t("howItWorks.example.outro", {
+        weekdays: weekdayCount,
+        weekend: weekendCount,
+        remaining: fmt(REMAINING_AT_DAY_START),
+        share: fmt(weekdayShare),
+      })}
+    </p>
+  </section>
+
+  <section
+    class="mt-16 grid gap-5 md:grid-cols-2"
+    aria-labelledby="weekdays"
+  >
+    <div class="editorial-item reveal p-6">
+      <h2
+        id="weekdays"
+        class="text-xl font-semibold"
+      >
+        {words.weekdays.heading}
+      </h2>
+      <p class="mt-2 text-muted">{words.weekdays.text}</p>
+    </div>
+    <div
+      class="editorial-item reveal p-6"
+      style="--reveal-delay: 90ms"
+    >
+      <h2
+        id="policies"
+        class="text-xl font-semibold"
+      >
+        {words.policies.heading}
+      </h2>
+      <ul class="mt-2 list-disc space-y-1.5 pl-5 text-muted">
+        {words.policies.items.map((item) => (
+          <li set:html={rich(item)} />
+        ))}
+      </ul>
+    </div>
+    <div class="editorial-item reveal p-6">
+      <h2
+        id="today"
+        class="text-xl font-semibold"
+      >
+        {words.today.heading}
+      </h2>
+      <p class="mt-2 text-muted">{words.today.text}</p>
+    </div>
+    <div
+      class="editorial-item reveal p-6"
+      style="--reveal-delay: 90ms"
+    >
+      <h2
+        id="renewal"
+        class="text-xl font-semibold"
+      >
+        {words.renewal.heading}
+      </h2>
+      <p class="mt-2 text-muted">{words.renewal.text}</p>
+    </div>
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="try-it"
+  >
+    <h2
+      id="try-it"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.tryIt.heading}
+    </h2>
+    <p class="mt-2 max-w-3xl text-muted">{words.tryIt.text}</p>
+    <div class="mt-6 max-w-3xl">
+      <Calculator
+        client:only="react"
+        locale={locale}
+        messages={m.calculator}
+        weekdayNames={{ short: weekdays("short"), long: weekdays("long") }}
+        initial={{
+          usedBeforeToday: 100 - REMAINING_AT_DAY_START,
+          today: TODAY,
+          renewal: PERIOD_END,
+        }}
+      />
+    </div>
+  </section>
+
+  <div class="mt-14">
+    <DownloadButton version={version} />
+    <p
+      class="mt-5 text-sm text-muted"
+      set:html={tr("howItWorks.which")}
+    />
+  </div>
+</Page>
+
+<style is:global>
+  .hiw-flow {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    grid-template-columns: 1fr;
+    margin-top: 1.25rem;
+  }
+  @media (min-width: 52rem) {
+    .hiw-flow {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .hiw-flow > li {
+    position: relative;
+  }
+  .hiw-stage { background: var(--c-surface-2); border-radius: 1rem; }
+  .input-item { border-left: 3px solid var(--c-accent); }
+  .allocation-chart { padding: clamp(1.25rem, 3vw, 2rem); background: var(--c-surface-2); border-radius: 1.25rem; }
+  .allocation-caption { font-size: 1.25rem; font-weight: 800; }
+  .allocation-bars { display: grid; gap: 2rem; margin-top: 1.5rem; }
+  @media (min-width: 52rem) { .allocation-bars { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .allocation-series h3 { font-weight: 800; }
+  .allocation-series p { margin-top: .75rem; color: var(--c-muted); font-size: .85rem; }
+  .allocation-plot { display: flex; align-items: end; gap: .5rem; height: 9rem; margin-top: 1rem; border-bottom: 2px solid var(--c-line); }
+  .allocation-column { display: flex; flex: 1; height: 100%; min-width: 0; flex-direction: column; justify-content: end; align-items: center; gap: .35rem; font-size: .7rem; }
+  .allocation-bar { display: block; width: min(100%, 2rem); height: var(--bar-height); max-height: 80%; background: var(--c-accent); border-radius: .35rem .35rem 0 0; transform-origin: bottom; }
+  /* Connect stages with a line, keeping the icons unobstructed. */
+  .hiw-flow > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: -1.5rem;
+    top: 50%;
+    width: 1.5rem;
+    height: 2px;
+    background: var(--c-line);
+    display: none;
+  }
+  @media (min-width: 52rem) {
+    .hiw-flow > li:not(:last-child)::after {
+      display: block;
+    }
+  }
+  .hiw-icon {
+    display: inline-flex;
+    width: 2.75rem;
+    height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+</style>

@@ -1,0 +1,203 @@
+---
+import Page from "../layouts/Page.astro";
+import Faq from "../components/Faq.astro";
+import Icon from "../components/Icon.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { latestVersion } from "../lib/changelog.ts";
+import { faqJsonLd } from "../lib/faq.ts";
+import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
+import { SITE, href } from "../lib/site.ts";
+import { localizedProviders } from "../i18n/providers.ts";
+import { localeOf, useI18n } from "../i18n/index.ts";
+
+const version = latestVersion().version;
+const { m, t, tr, link } = useI18n(Astro);
+const words = m.privacy;
+const providers = localizedProviders(localeOf(Astro));
+const faq = words.faq.items;
+---
+
+<Page
+  title={words.title}
+  description={words.description}
+  path="/privacy/"
+  lead={words.lead}
+  extraJsonLd={[faqJsonLd(faq)]}
+>
+  <section
+    class="mt-16"
+    aria-labelledby="on-your-mac"
+  >
+    <div class="privacy-local reveal flex flex-col gap-4 p-6 sm:flex-row sm:items-start">
+      <span class="local-icon">
+        <Icon name="mac" />
+      </span>
+      <div>
+        <h2
+          id="on-your-mac"
+          class="text-2xl font-semibold tracking-tight"
+        >
+          {words.onYourMac.heading}
+        </h2>
+        <p
+          class="mt-2 max-w-3xl"
+          set:html={tr("privacy.onYourMac.text", undefined, "code-inline")}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="requests"
+  >
+    <h2
+      id="requests"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.requests.heading}
+    </h2>
+    <p class="mt-3 max-w-3xl text-muted">{words.requests.lead}</p>
+    <h3 class="mt-8 text-lg font-semibold">{words.requests.toProviders}</h3>
+    <ul
+      class="mt-4 grid gap-4 md:grid-cols-2"
+      aria-label={words.requests.caption}
+    >
+      {providers.map((provider, i) => {
+        const logo = PROVIDER_LOGOS[provider.slug];
+        return (
+          <li
+            class="editorial-item reveal p-5"
+            style={`--reveal-delay: ${(i % 2) * 80}ms`}
+          >
+            <div class="flex items-center gap-3">
+              {logo && (
+                <img
+                  src={href(`/providers/${logo.file}`)}
+                  alt=""
+                  width="28"
+                  height="28"
+                  class="size-7 rounded-md object-contain"
+                  loading="lazy"
+                />
+              )}
+              <h4 class="text-base font-semibold">
+                <a
+                  class="link no-underline"
+                  href={link("/providers/")}
+                >
+                  {provider.name}
+                </a>
+              </h4>
+            </div>
+            {provider.requests.length > 0 ? (
+              <ul class="mt-3 space-y-1">
+                {provider.requests.map((request) => (
+                  <li>
+                    <code class="code-inline break-all">{request.url}</code>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mt-3 text-sm text-muted">{words.requests.none}</p>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+    <p class="mt-4 max-w-3xl text-sm text-muted">{words.requests.undocumented}</p>
+
+    <div class="editorial-item reveal mt-8 flex flex-col gap-3 p-6 sm:flex-row sm:items-start">
+      <span class="feature-icon">
+        <Icon name="globe" />
+      </span>
+      <div>
+        <h3 class="text-lg font-semibold">{words.requests.toGithub}</h3>
+        <p
+          class="mt-1 max-w-3xl text-muted"
+          set:html={tr("privacy.requests.github", undefined, "code-inline")}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="mt-16 grid gap-5 md:grid-cols-2"
+    aria-label={`${words.sandbox.heading}, ${words.website.heading}`}
+  >
+    <div class="editorial-item reveal p-6">
+      <h2
+        id="sandbox"
+        class="text-xl font-semibold"
+      >
+        {words.sandbox.heading}
+      </h2>
+      <p
+        class="mt-2 text-muted"
+        set:html={tr("privacy.sandbox.text")}
+      />
+    </div>
+    <div
+      class="editorial-item reveal p-6"
+      style="--reveal-delay: 90ms"
+    >
+      <h2
+        id="website"
+        class="text-xl font-semibold"
+      >
+        {words.website.heading}
+      </h2>
+      <p class="mt-2 text-muted">
+        {t("privacy.website.text", { analytics: t("pending.analytics") })}
+      </p>
+    </div>
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="faq"
+  >
+    <h2
+      id="faq"
+      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+    >
+      {words.faq.heading}
+    </h2>
+    <div class="mt-6 max-w-3xl">
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <p
+    class="mt-10 text-sm text-muted"
+    set:html={tr("privacy.checked", { version, issuesUrl: SITE.issuesUrl })}
+  />
+
+  <div class="mt-10">
+    <DownloadButton version={version} />
+  </div>
+</Page>
+
+<style>
+  .local-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.6rem;
+    background: var(--c-pop);
+    color: var(--c-on-hl);
+  }
+  .privacy-local :global(.code-inline) {
+    color: var(--c-fg);
+    overflow-wrap: anywhere;
+  }
+  .privacy-local {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    border-radius: 1.25rem;
+  }
+</style>

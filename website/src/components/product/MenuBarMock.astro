@@ -1,0 +1,33 @@
+---
+import { TODAY_PLANNED, fmt } from "../../data/example.ts";
+import { href } from "../../lib/site.ts";
+import { useI18n } from "../../i18n/index.ts";
+
+const { t } = useI18n(Astro);
+---
+
+<div
+  class="flex items-center justify-between rounded-t-xl border-2 border-b-0 border-line bg-surface-2 px-4 py-2 text-sm"
+  role="img"
+  aria-label={t("product.menuBarLabel", { percent: fmt(TODAY_PLANNED) })}
+>
+  <span
+    class="text-muted"
+    aria-hidden="true"
+  >
+    {t("product.menuBar")}
+  </span>
+  <span
+    class="inline-flex items-center gap-2 rounded-md border-2 border-line bg-hl px-2.5 py-0.5 font-semibold text-on-hl tabular-nums"
+    aria-hidden="true"
+  >
+    <img
+      src={href("/app-icon.png")}
+      alt=""
+      width="16"
+      height="16"
+      class="size-4"
+    />
+    {fmt(TODAY_PLANNED)}%
+  </span>
+</div>

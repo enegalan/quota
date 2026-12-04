@@ -1,0 +1,252 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Neo-brutalist tokens: flat saturated colour, 2px ink borders, hard offset shadows.
+ * Raw values switch with the system scheme; utilities (bg-hl, text-on-hl ...) come from them.
+ * `node scripts/check-contrast.mjs` verifies every text/background pair, light and dark.
+ */
+:root {
+  color-scheme: light dark;
+
+  --c-bg: #fff4d6;
+  --c-surface: #ffffff;
+  --c-surface-2: #ffebb5;
+  --c-fg: #14110f;
+  --c-muted: #4a4036;
+  --c-accent: #2a44f5;
+  --c-accent-hover: #1e34d0;
+  --c-accent-active: #1627a8;
+  --c-on-accent: #ffffff;
+  --c-line: #14110f;
+  --c-line-strong: #14110f;
+  --c-focus: #e0007a;
+  --c-ok: #0b6b2e;
+  --c-warn: #8a4b00;
+  --c-over: #c4001f;
+  --c-hl: #ffd21f;
+  --c-pop: #ff5fa2;
+  --c-lime: #7cff6b;
+  --c-on-hl: #14110f;
+  --c-shadow: #14110f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --c-bg: #15111f;
+    --c-surface: #211a33;
+    --c-surface-2: #2c2344;
+    --c-fg: #fff4d6;
+    --c-muted: #cfc6e3;
+    --c-accent: #8fa2ff;
+    --c-accent-hover: #aebbff;
+    --c-accent-active: #7388ff;
+    --c-on-accent: #15111f;
+    --c-line: #fff4d6;
+    --c-line-strong: #fff4d6;
+    --c-focus: #ffd21f;
+    --c-ok: #7cff9b;
+    --c-warn: #ffd21f;
+    --c-over: #ff8fa3;
+    --c-shadow: #ff5fa2;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-active: var(--c-accent-active);
+  --color-on-accent: var(--c-on-accent);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-focus: var(--c-focus);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-over: var(--c-over);
+  --color-hl: var(--c-hl);
+  --color-pop: var(--c-pop);
+  --color-lime: var(--c-lime);
+  --color-on-hl: var(--c-on-hl);
+}
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-weight-semibold: 800;
+  --tracking-tight: -0.03em;
+  --breakpoint-xs: 30rem;
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    min-height: 100dvh;
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    line-height: 1.05;
+  }
+  a,
+  button,
+  summary,
+  input,
+  select {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid var(--c-focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--c-fg);
+    color: var(--c-bg);
+  }
+  :root {
+    scrollbar-color: var(--c-fg) var(--c-bg);
+  }
+  input,
+  select {
+    caret-color: var(--c-accent);
+    accent-color: var(--c-accent);
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .prose-page {
+    @apply max-w-3xl text-base leading-7 text-fg;
+  }
+  .prose-page h2 {
+    @apply mt-12 mb-3 text-3xl font-semibold tracking-tight;
+  }
+  .prose-page h3 {
+    @apply mt-8 mb-2 text-xl font-semibold;
+  }
+  .prose-page p,
+  .prose-page ul,
+  .prose-page ol {
+    @apply mt-3;
+  }
+  .prose-page ul {
+    @apply list-disc pl-6;
+  }
+  .prose-page ol {
+    @apply list-decimal pl-6;
+  }
+  .prose-page li {
+    @apply mt-1.5;
+  }
+  .prose-page a,
+  .link {
+    @apply font-semibold text-accent underline decoration-2 underline-offset-4 transition-colors hover:bg-hl hover:text-on-hl hover:decoration-transparent;
+  }
+  .footer-link {
+    @apply text-on-hl hover:bg-on-hl hover:text-hl;
+  }
+  .prose-page code,
+  .code-inline {
+    @apply rounded-md border-2 border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em];
+  }
+  .card {
+    @apply rounded-xl border-2 border-line bg-surface;
+    box-shadow: 6px 6px 0 var(--c-shadow);
+  }
+  /* Open sections use a shared rule and whitespace instead of repeated boxes. */
+  .editorial-item {
+    border-top: 2px solid var(--c-line);
+  }
+  a.card {
+    transition:
+      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  a.card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--c-shadow);
+  }
+  .btn,
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line px-5 py-2.5 text-base font-semibold;
+    box-shadow: 4px 4px 0 var(--c-shadow);
+    transition:
+      transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.12s;
+  }
+  .btn:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--c-shadow);
+  }
+  .btn:active,
+  .btn-primary:active,
+  .btn-secondary:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--c-shadow);
+  }
+  .btn-primary {
+    @apply bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active;
+  }
+  .btn-secondary {
+    @apply bg-hl text-on-hl;
+  }
+  /* A sticker label. Used on cards and footer headings, never above a page heading. */
+  .eyebrow {
+    @apply inline-block -rotate-2 rounded-md border-2 border-line bg-hl px-2 py-0.5 text-xs font-semibold tracking-wide text-on-hl uppercase;
+  }
+  .marker {
+    @apply inline-block -rotate-1 rounded-lg border-2 border-line bg-hl px-3 text-on-hl;
+    position: relative;
+    top: 0.12em;
+    box-decoration-break: clone;
+    box-shadow: 4px 4px 0 var(--c-shadow);
+  }
+  .sticker {
+    @apply inline-block rounded-lg border-2 border-line bg-pop px-3 py-1 text-sm font-semibold text-on-hl;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover,
+  .btn-primary:hover,
+  .btn-secondary:hover,
+  a.card:hover {
+    transform: none;
+  }
+}
+
+/* Native <details> FAQ: the panel opens with a short height and fade transition where
+   the browser supports `interpolate-size`; elsewhere it simply opens. */
+:root {
+  interpolate-size: allow-keywords;
+}

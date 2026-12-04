@@ -1,0 +1,84 @@
+---
+import Page from "../layouts/Page.astro";
+import VersionSelect from "../components/VersionSelect.astro";
+import { loadChangelog } from "../lib/changelog.ts";
+import { SITE } from "../lib/site.ts";
+import { useI18n } from "../i18n/index.ts";
+
+const releases = loadChangelog();
+const { t, tr, date } = useI18n(Astro);
+---
+
+<Page
+  title={t("changelog.title")}
+  description={t("changelog.description")}
+  path="/changelog/"
+  lead={t("changelog.lead")}
+>
+  <p
+    class="max-w-3xl text-sm text-muted"
+    set:html={tr("changelog.generated", {
+      changelogUrl: `${SITE.repoUrl}/blob/main/CHANGELOG.md`,
+      releasesUrl: SITE.releasesUrl,
+    })}
+  />
+
+  <div class="mt-6">
+    <VersionSelect
+      versions={releases.map((r) => ({
+        label: r.unreleased ? t("changelog.unreleased") : r.version,
+        anchor: r.anchor,
+      }))}
+    />
+  </div>
+
+  <div class="mt-10 max-w-3xl space-y-12 border-l-2 border-line pl-6 sm:pl-10">
+    {releases.map((release) => (
+      <article
+        id={release.anchor}
+        class="scroll-mt-24 reveal"
+        aria-labelledby={`${release.anchor}-title`}
+      >
+        <h2
+          id={`${release.anchor}-title`}
+          class="flex flex-wrap items-baseline gap-x-3 text-2xl font-semibold tracking-tight"
+        >
+          <a
+            class="rounded-lg"
+            href={`#${release.anchor}`}
+          >
+            {release.unreleased ? (
+              t("changelog.unreleased")
+            ) : (
+              <span class="tabular-nums">{release.version}</span>
+            )}
+          </a>
+          {release.date && (
+            <time
+              class="text-base font-normal text-muted tabular-nums"
+              datetime={release.date}
+            >
+              {date(release.date)}
+            </time>
+          )}
+        </h2>
+        {release.unreleased && <p class="mt-2 text-muted">{t("changelog.unreleasedNote")}</p>}
+        {release.unreleased && release.sections.length === 0 && (
+          <p class="mt-2 text-muted">{t("changelog.nothingPending")}</p>
+        )}
+        {release.sections.map((section) => (
+          <section class="mt-5">
+            <h3 class="inline-block rounded-full bg-hl px-3 py-1 text-xs font-semibold tracking-wide text-on-hl uppercase">
+              {section.category}
+            </h3>
+            <ul class="mt-3 space-y-3 [&_li]:border-b [&_li]:border-line/20 [&_li]:pb-3 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:border [&_code]:border-line [&_code]:bg-surface-2 [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.875em]">
+              {section.items.map((item) => (
+                <li set:html={item} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </article>
+    ))}
+  </div>
+</Page>

@@ -1,0 +1,82 @@
+---
+import Base from "./Base.astro";
+import { SITE, canonical } from "../lib/site.ts";
+import { localePath, useI18n } from "../i18n/index.ts";
+
+interface Crumb {
+  name: string;
+  path: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Visible H1. Defaults to the title. */
+  heading?: string;
+  /** One sentence under the H1. */
+  lead?: string;
+  /** Parent pages, nearest to the root first. The current page is added last. */
+  trail?: Crumb[];
+  extraJsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, path, heading, lead, trail = [], extraJsonLd = [] } = Astro.props;
+const { locale, t, link } = useI18n(Astro);
+
+const crumbs: Crumb[] = [
+  { name: SITE.name, path: "/" },
+  ...trail,
+  { name: heading ?? title, path },
+];
+
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: crumbs.map((crumb, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: crumb.name,
+    item: canonical(localePath(locale, crumb.path)),
+  })),
+};
+---
+
+<Base
+  title={title}
+  description={description}
+  path={path}
+  jsonLd={[breadcrumbs, ...extraJsonLd]}
+>
+  <div class="container-page py-12 md:py-16">
+    <nav
+      aria-label={t("layout.breadcrumb")}
+      class="text-sm text-muted"
+    >
+      <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {crumbs.map((crumb, index) => (
+          <li class="flex items-center gap-2">
+            {index > 0 && <span aria-hidden="true">/</span>}
+            {index < crumbs.length - 1 ? (
+              <a
+                class="link"
+                href={link(crumb.path)}
+              >
+                {crumb.name}
+              </a>
+            ) : (
+              <span aria-current="page">{crumb.name}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <h1 class="reveal mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+      {heading ?? title}
+    </h1>
+    {lead && <p class="reveal mt-5 max-w-3xl text-lg text-muted text-pretty sm:text-xl">{lead}</p>}
+    <div class="mt-10">
+      <slot />
+    </div>
+  </div>
+</Base>
