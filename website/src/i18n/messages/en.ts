@@ -65,7 +65,7 @@ export const en = {
     zip: "ZIP download",
     allReleases: "All releases",
     detail:
-      "For {macos} or later. The main button is the Apple Silicon build; Intel Macs use the Intel link.",
+      "Needs {macos}+. Apple Silicon and Intel.",
     which: "Which file do I need?",
   },
 
@@ -116,7 +116,7 @@ export const en = {
       items: [
         {
           title: "Connect your AI subscriptions",
-          text: "Pick the services you use. Quota finds the sign-in those tools already keep on your Mac and shows their limits right away. Add a renewal date to get a daily allowance.",
+          text: "Pick the services you use. Quota finds the sign-in those tools already keep on your Mac and shows their limits right away.",
         },
         {
           title: "Quota calculates your daily allowance",
@@ -196,7 +196,6 @@ export const en = {
           text: "No API keys to enter. If a tool is signed in on your Mac, Quota can look for its sign-in there.",
         },
       ],
-      more: "Read the full privacy details",
     },
     faq: {
       heading: "Questions and limits",

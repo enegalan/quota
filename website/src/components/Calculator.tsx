@@ -180,7 +180,7 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
       </form>
 
       <div
-        className="mt-8 border-t border-line pt-6"
+        className="mt-8 border-t-2 border-line pt-6"
         aria-live="polite"
       >
         {!result && <p className="text-muted">{words.prompt}</p>}
@@ -207,7 +207,7 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
               {result.days.slice(0, 8).map((day) => (
                 <li
                   key={day.date}
-                  className="flex justify-between gap-2 border-b border-line py-1"
+                  className="flex justify-between gap-2 border-b-2 border-line py-1"
                 >
                   <span className="text-muted">{dateLabel(day.date)}</span>
                   <span>{pct(day.percentage)}</span>

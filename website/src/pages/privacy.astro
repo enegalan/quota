@@ -147,7 +147,7 @@ const faq = words.faq.items;
     >
       {words.faq.heading}
     </h2>
-    <div class="mt-6 max-w-3xl">
+    <div class="mt-6 max-w-4xl">
       <Faq items={faq} />
     </div>
   </section>
@@ -170,9 +170,11 @@ const faq = words.faq.items;
     justify-content: center;
     width: 2.75rem;
     height: 2.75rem;
+    border: 2px solid var(--c-on-hl);
     border-radius: 0.6rem;
-    background: var(--c-pop);
+    background: var(--c-accent);
     color: var(--c-on-hl);
+    box-shadow: 3px 3px 0 var(--c-shadow);
   }
   .privacy-local :global(.code-inline) {
     color: var(--c-fg);
@@ -180,8 +182,10 @@ const faq = words.faq.items;
   }
   .privacy-local {
     padding: clamp(1.5rem, 4vw, 3rem);
+    border: 2px solid var(--c-line);
+    border-radius: 1.25rem;
     background: var(--c-hl);
     color: var(--c-on-hl);
-    border-radius: 1.25rem;
+    box-shadow: 6px 6px 0 var(--c-shadow);
   }
 </style>

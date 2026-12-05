@@ -62,10 +62,7 @@ const jsonLd = [
       />
       <p class="mt-6 max-w-xl text-lg text-muted text-pretty sm:text-xl">{t("site.description")}</p>
       <div class="mt-9">
-        <DownloadButton
-          version={version}
-          docs
-        />
+        <DownloadButton version={version} />
       </div>
       <p class="mt-6 text-sm text-muted">
         {t("home.noAccount")}{" "}
@@ -159,21 +156,26 @@ const jsonLd = [
     >
       {t("home.steps.heading")}
     </h2>
-    <ol class="home-steps mt-10 grid gap-5 md:grid-cols-3">
+    <ol class="home-steps mt-10">
       {m.home.steps.items.map((step, index) => (
         <li
-          class="reveal py-4 pr-6"
+          class="home-step reveal"
           style={`--reveal-delay: ${index * 90}ms`}
         >
-          <span class="inline-flex size-9 items-center justify-center rounded-lg border-2 border-line bg-pop text-on-hl text-base font-semibold tabular-nums">
-            {index + 1}
+          <span
+            class="home-step-num"
+            aria-hidden="true"
+          >
+            {String(index + 1).padStart(2, "0")}
           </span>
-          <h3 class="mt-4 text-lg font-semibold">{step.title}</h3>
-          <p class="mt-2 text-muted">{step.text}</p>
+          <div class="home-step-body">
+            <h3 class="text-xl font-semibold sm:text-2xl">{step.title}</h3>
+            <p class="mt-2 max-w-xl text-muted">{step.text}</p>
+          </div>
         </li>
       ))}
     </ol>
-    <p class="mt-6">
+    <p class="mt-8">
       <a
         class="link"
         href={link("/how-it-works/")}
@@ -193,22 +195,22 @@ const jsonLd = [
     >
       {t("home.features.heading")}
     </h2>
-    <ul class="features mt-10">
-      {m.home.features.items.map((feature, index) => (
-        <li
-          class="feature-row reveal"
-          style={`--reveal-delay: ${(index % 4) * 70}ms`}
-        >
-          <span class="feature-icon">
-            <Icon name={FEATURE_ICONS[index] ?? "check"} />
-          </span>
-          <div>
-            <h3 class="text-lg font-semibold">{feature.title}</h3>
+    <div class="feature-sheet reveal mt-10">
+      <ul class="features">
+        {m.home.features.items.map((feature, index) => (
+          <li
+            class="feature-cell"
+            style={`--reveal-delay: ${(index % 4) * 70}ms`}
+          >
+            <span class="feature-icon">
+              <Icon name={FEATURE_ICONS[index] ?? "check"} />
+            </span>
+            <h3 class="mt-4 text-lg font-semibold leading-snug">{feature.title}</h3>
             <p class="mt-2 text-sm text-muted">{fill(feature.text)}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <section
@@ -237,14 +239,6 @@ const jsonLd = [
         </li>
       ))}
     </ul>
-    <div class="container-page mt-8">
-      <a
-        class="link footer-link"
-        href={link("/privacy/")}
-      >
-        {t("home.privacy.more")}
-      </a>
-    </div>
   </section>
 
   <section
@@ -278,14 +272,14 @@ const jsonLd = [
       </div>
       <p class="flex flex-wrap gap-3 md:justify-end">
         <a
-          class="btn-secondary"
+          class="btn-primary"
           href={SITE.repoUrl}
           rel="noopener"
         >
           {t("home.open.repository")}
         </a>
         <a
-          class="btn-secondary"
+          class="btn-primary"
           href={SITE.contributingUrl}
           rel="noopener"
         >
@@ -315,35 +309,113 @@ const jsonLd = [
 </Base>
 
 <style is:global>
+  .feature-sheet {
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-surface);
+    box-shadow: 8px 8px 0 var(--c-shadow);
+    overflow: hidden;
+  }
   .features {
     display: grid;
-    gap: 0 2.5rem;
-    grid-template-columns: 1fr;
+    margin: 0;
     padding: 0;
     list-style: none;
+    grid-template-columns: 1fr;
   }
   @media (min-width: 40rem) {
     .features {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (min-width: 64rem) {
     .features {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  .feature-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.5rem 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--c-line) 25%, transparent);
+  .feature-cell {
+    padding: 1.35rem 1.25rem 1.5rem;
+    border-bottom: 2px solid var(--c-line);
   }
-  .feature-row .feature-icon { flex: 0 0 auto; }
+  @media (max-width: 39.99rem) {
+    .feature-cell:last-child {
+      border-bottom: 0;
+    }
+  }
+  @media (min-width: 40rem) {
+    .feature-cell:nth-child(odd) {
+      border-right: 2px solid var(--c-line);
+    }
+  }
+  @media (min-width: 64rem) {
+    .feature-cell {
+      border-right: 2px solid var(--c-line);
+    }
+    .feature-cell:nth-child(4n) {
+      border-right: 0;
+    }
+    .feature-cell:nth-child(n + 5) {
+      border-bottom: 0;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .feature-cell:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
   .comparison { overflow: hidden; border: 2px solid var(--c-line); border-radius: 1.25rem; }
   .comparison-result { background: var(--c-hl); color: var(--c-on-hl); }
   .comparison p.text-3xl { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; }
-  .home-steps { border-top: 2px solid var(--c-line); }
+  .home-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 42rem;
+  }
+  .home-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem 1.25rem;
+    padding: 0 0 2rem;
+  }
+  .home-step:last-child {
+    padding-bottom: 0;
+  }
+  .home-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 1.35rem;
+    top: 3.1rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--c-line);
+  }
+  .home-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-pop);
+    color: var(--c-on-hl);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .home-step:nth-child(2) .home-step-num {
+    background: var(--c-hl);
+  }
+  .home-step:nth-child(3) .home-step-num {
+    background: var(--c-accent);
+  }
   .contribution-banner { background: var(--c-hl); color: var(--c-on-hl); border: 2px solid var(--c-line); border-radius: var(--radius-xl); }
   .contribution-banner .text-muted { color: var(--c-on-hl); }
   .feature-icon {
@@ -356,10 +428,11 @@ const jsonLd = [
     border-radius: 0.75rem;
     background: var(--c-hl);
     color: var(--c-on-hl);
+    box-shadow: 3px 3px 0 var(--c-shadow);
   }
   .private-band {
     width: 100%;
-    padding: 4rem 0;
+    padding: 4rem 0 0;
     border-block: 2px solid var(--c-line);
     background: var(--c-hl);
     color: var(--c-on-hl);
@@ -400,5 +473,5 @@ const jsonLd = [
   .private-band .link {
     color: var(--c-on-hl);
   }
-  .private-band .feature-icon { background: var(--c-pop); border-color: var(--c-on-hl); }
+  .private-band .feature-icon { background: var(--c-accent); border-color: var(--c-on-hl); }
 </style>

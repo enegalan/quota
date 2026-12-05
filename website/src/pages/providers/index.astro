@@ -49,7 +49,7 @@ const statusKey = (status: string) => {
       ))}
     </ul>
     <p
-      class="mt-6 max-w-3xl text-sm text-muted"
+      class="mt-6 max-w-4xl text-sm text-muted"
       set:html={tr("providers.today.legend")}
     />
   </section>
@@ -95,7 +95,7 @@ const statusKey = (status: string) => {
         </thead>
         <tbody>
           {upcoming.map((row) => (
-            <tr class="border-b border-line last:border-0">
+            <tr class="border-b-2 border-line last:border-0">
               <th
                 scope="row"
                 class="px-4 py-3 font-semibold"

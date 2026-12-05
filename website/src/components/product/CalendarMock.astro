@@ -77,8 +77,8 @@ const figuresFor = (date: string): { planned: number; used: number } | null => {
               >
                 <div
                   class:list={[
-                    "cal-cell flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 py-1 text-[0.65rem] leading-none tabular-nums sm:min-h-[3.75rem] sm:text-[0.7rem]",
-                    isToday ? "border-accent bg-accent/15 ring-2 ring-accent" : "border-line bg-surface",
+                    "cal-cell flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-lg border-2 px-0.5 py-1 text-[0.65rem] leading-none tabular-nums sm:min-h-[3.75rem] sm:text-[0.7rem]",
+                    isToday ? "border-line bg-hl text-on-hl" : "border-line bg-surface",
                     figures ? "" : "text-muted",
                   ]}
                 >
@@ -88,7 +88,7 @@ const figuresFor = (date: string): { planned: number; used: number } | null => {
                   {figures && (
                     <>
                       <span>{pct(figures.planned)}</span>
-                      <span class="text-muted">{pct(figures.used)}</span>
+                      <span class:list={[isToday ? "opacity-70" : "text-muted"]}>{pct(figures.used)}</span>
                     </>
                   )}
                 </div>
