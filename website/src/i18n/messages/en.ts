@@ -601,16 +601,12 @@ export const en = {
     description:
       "Download Quota {version} for macOS 14 or later. Choose the arm64 build for Apple Silicon or x86_64 for Intel, then install in three steps.",
     lead: "Quota {version} for macOS 14 or later, on Apple Silicon and Intel. Choose the file that matches your Mac.",
-    requirements: {
-      heading: "Requirements",
-      macos: "{macos} or later.",
-      mac: "An Apple Silicon or Intel Mac.",
-    },
     choose: {
       heading: "Choose your file",
       help: "Not sure which Mac you have? Open the Apple menu and choose About This Mac. A chip named Apple M1 or later means Apple Silicon. A processor named Intel means Intel.",
       appleSilicon: { name: "Apple Silicon", chips: "M1, M2, M3, M4 and later" },
       intel: { name: "Intel", chips: "Macs with an Intel processor" },
+      recommended: "Recommended",
       button: "Download {arch}",
       checksum: "SHA-256 checksum",
       pointsTo:
@@ -619,15 +615,27 @@ export const en = {
         "These links point to version {version}. For any other version, open the [latest release on GitHub]({latestUrl}) or the [list of all releases]({releasesUrl}).",
     },
     install: {
+      eyebrow: "Setup",
       heading: "Install in three steps",
       items: [
-        "Unzip the file you downloaded and move `Quota.app` to `/Applications`.",
-        "Open Quota. If macOS blocks it, go to **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to Quota and confirm.",
-        "Connect an AI subscription and set its renewal date. Today's allowance appears in the menu bar.",
+        {
+          title: "Drop it in Applications",
+          text: "Unzip the download and move `Quota.app` to `/Applications`.",
+        },
+        {
+          title: "Allow the first open",
+          text: "If macOS blocks it, open **System Settings > Privacy & Security**, click **Open Anyway** next to Quota and confirm.",
+        },
+        {
+          title: "Connect a provider",
+          text: "Add an AI subscription and its renewal date. Today's allowance shows up in the menu bar.",
+        },
       ],
     },
     verify: {
+      eyebrow: "Integrity",
       heading: "Check the download",
+      terminal: "Terminal",
       text: "Each file has a checksum published next to it on the release. To check it, put both files in the same folder and run this in Terminal. It should print `OK`.",
     },
     faq: {
@@ -650,8 +658,6 @@ export const en = {
         },
       ],
     },
-    curious:
-      "Curious how it works first? [See how Quota calculates your allowance](/how-it-works/).",
   },
 
   changelog: {
