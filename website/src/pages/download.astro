@@ -34,7 +34,6 @@ const faq = words.faq.items;
       <li>{t("download.requirements.macos", { macos })}</li>
       <li>{words.requirements.mac}</li>
     </ul>
-    <p>{t("pending.price")}</p>
   </div>
 
   <section
@@ -94,7 +93,6 @@ const faq = words.faq.items;
         <li set:html={rich(item)} />
       ))}
     </ol>
-    <p>{t("download.install.once", { notarisation: t("pending.notarisation") })}</p>
 
     <h2 id="verify">{words.verify.heading}</h2>
     <p set:html={tr("download.verify.text")} />

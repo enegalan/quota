@@ -122,8 +122,8 @@ const faq = words.faq.items;
   </section>
 
   <section
-    class="mt-16 grid gap-5 md:grid-cols-2"
-    aria-label={`${words.sandbox.heading}, ${words.website.heading}`}
+    class="mt-16"
+    aria-labelledby="sandbox"
   >
     <div class="editorial-item reveal p-6">
       <h2
@@ -136,20 +136,6 @@ const faq = words.faq.items;
         class="mt-2 text-muted"
         set:html={tr("privacy.sandbox.text")}
       />
-    </div>
-    <div
-      class="editorial-item reveal p-6"
-      style="--reveal-delay: 90ms"
-    >
-      <h2
-        id="website"
-        class="text-xl font-semibold"
-      >
-        {words.website.heading}
-      </h2>
-      <p class="mt-2 text-muted">
-        {t("privacy.website.text", { analytics: t("pending.analytics") })}
-      </p>
     </div>
   </section>
 

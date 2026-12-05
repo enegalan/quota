@@ -26,13 +26,6 @@ export const en = {
       "Quota, a macOS menu bar app that shows how much of your AI subscription you can use today.",
   },
 
-  /** Decisions the maintainer has not made yet. The site must not imply an answer. */
-  pending: {
-    price: "Pricing is not confirmed, so the site does not call Quota free or paid.",
-    analytics: "The site uses no analytics and sets no cookies.",
-    notarisation: "Quota is not notarised, so macOS asks you to confirm the first launch.",
-  },
-
   layout: {
     breadcrumb: "Breadcrumb",
     titleWithSite: "{title} - {site}",
@@ -57,12 +50,9 @@ export const en = {
     currentVersion: "Current version {version}",
     product: "Product",
     project: "Project",
-    goodToKnow: "Good to know",
     repository: "GitHub repository",
     contributing: "Contributing guide",
     reportIssue: "Report an issue",
-    disclaimer:
-      "Quota is an independent project. It is not affiliated with, or endorsed by, Anthropic, Cursor, OpenAI, GitHub, Google, Windsurf or JetBrains. Product names belong to their owners and are used only to say which services Quota can read.",
   },
 
   downloadButton: {
@@ -655,10 +645,6 @@ export const en = {
       heading: "Why Quota is not sandboxed",
       text: "The app needs to read the local state of provider apps and make network requests for you, which the App Sandbox would block. Its only entitlement is the one that turns the sandbox off. Because of that, only install Quota from the official releases and check the checksum on the [download page](/download/).",
     },
-    website: {
-      heading: "This website",
-      text: "{analytics} It is a static site served by GitHub Pages, which may keep its own server logs.",
-    },
     faq: {
       heading: "Questions",
       items: [
@@ -716,7 +702,6 @@ export const en = {
         "Open Quota. If macOS blocks it, go to **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to Quota and confirm.",
         "Connect an AI subscription and set its renewal date. Today’s allowance appears in the menu bar.",
       ],
-      once: "{notarisation} This happens once.",
     },
     verify: {
       heading: "Check the download",

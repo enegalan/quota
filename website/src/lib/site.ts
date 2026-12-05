@@ -1,16 +1,10 @@
-/**
- * Facts about the site that more than one page needs.
- *
- * Words live in `src/i18n/messages/`. Decisions the maintainer has not made yet are in
- * `pending` there, so they are visible in one place instead of being implied by omission.
- */
+/** Facts about the site that more than one page needs. Words live in `src/i18n/messages/`. */
 export const SITE = {
   name: "Quota",
   origin: "https://enegalan.github.io",
   repoUrl: "https://github.com/enegalan/quota",
   releasesUrl: "https://github.com/enegalan/quota/releases",
   latestReleaseUrl: "https://github.com/enegalan/quota/releases/latest",
-  /** The project README is the official documentation. */
   docsUrl: "https://github.com/enegalan/quota#readme",
   issuesUrl: "https://github.com/enegalan/quota/issues",
   contributingUrl: "https://github.com/enegalan/quota/blob/main/DEVELOPMENT.md",
