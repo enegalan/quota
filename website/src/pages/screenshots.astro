@@ -3,6 +3,7 @@ import Page from "../layouts/Page.astro";
 import PopoverDemo from "../components/product/PopoverDemo.astro";
 import StatusBadge from "../components/StatusBadge.astro";
 import DownloadButton from "../components/DownloadButton.astro";
+import { addDays, TODAY } from "../data/example.ts";
 import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
 import { latestVersion } from "../lib/changelog.ts";
 import { href } from "../lib/site.ts";
@@ -10,7 +11,7 @@ import { localizedProviders } from "../i18n/providers.ts";
 import { localeOf, useI18n } from "../i18n/index.ts";
 
 const version = latestVersion().version;
-const { t } = useI18n(Astro);
+const { t, date } = useI18n(Astro);
 const providers = localizedProviders(localeOf(Astro));
 
 // Invented figures, repeated in a fixed order so the page builds the same every time.
@@ -42,7 +43,7 @@ const sections = providers.map((provider, index) => {
     .map((measure, i) => ({
       label: measure.name,
       used: USED[(i + index) % USED.length],
-      reset: t("product.popover.resets"),
+      reset: t("product.popover.resets", { date: date(addDays(TODAY, 4)) }),
     }));
   const known = rows.every((row) => MENU_LABEL[row.label]);
   const today = WITH_QUOTA[provider.slug];
@@ -60,7 +61,6 @@ const sections = providers.map((provider, index) => {
       account: "user@example.com",
       menu,
       today,
-      optional: Boolean(today),
       rows,
     },
   };

@@ -99,8 +99,6 @@ export const en = {
     howPrivacyWorks: "How privacy works",
     exampleSticker: "Example figures",
     seeScreenshots: "See more screenshots",
-    figureCaption:
-      "Illustration of Quota’s menu bar item and popover. The figures are an example, not real usage.",
     problem: {
       heading: "Your provider shows what you spent. Quota plans what is left.",
       dashboardLabel: "A provider dashboard",
@@ -114,7 +112,6 @@ export const en = {
     plan: {
       heading: "The whole period, day by day",
       lead: "A calendar shows the plan for every day and a chart compares what you used with it. Both are in the app.",
-      note: "Illustrations with example figures. Real screenshots of version {version} are still to come.",
     },
     steps: {
       heading: "Three steps",
@@ -180,17 +177,6 @@ export const en = {
       planTitle: "With a quota added",
       planText: "Optional. Add a renewal date and Quota also works out your daily allowance and plans the days until renewal.",
       limitsLabel: "Limits shown for {name}",
-    },
-    providers: {
-      heading: "Works with the tools you already use",
-      lead: "Quota does not ask you to set anything up. It looks for the sign-in each tool already keeps on your Mac, and reads usage in one of two ways.",
-      apiTitle: "Asks the provider",
-      apiText:
-        "Reads your sign-in on your Mac, then asks the provider’s own endpoint for your usage.",
-      localTitle: "Reads local files",
-      localText: "Reads state the tool already keeps on your Mac. No network request of its own.",
-      experimental: "Reports only when a local snapshot exists.",
-      all: "All providers and what each one measures",
     },
     privacy: {
       heading: "Private by design",
@@ -312,7 +298,7 @@ export const en = {
     example: {
       heading: "A worked example",
       intro:
-        "The plan renews on {renewal}. On {today}, before spending anything that day, you have used 40%, so {remaining}% is left. That leaves {days} days, today included. Here is how three policies spread it:",
+        "The plan renews on {renewal}. On {today}, before spending anything that day, you have used {used}%, so {remaining}% is left. That leaves {days} days, today included. Here is how three policies spread it:",
       caption: "Daily share by policy for the worked example",
       columns: {
         policy: "Policy",
@@ -392,20 +378,19 @@ export const en = {
       weekly: "Weekly",
       used: "{percent}% used",
       today: "Today",
-      optional: "Optional",
       todayLine: "{used}% / {planned}% today",
       todayLeft: "{percent}% remaining today",
-      resets: "Resets Dec 14, 2026.",
+      resets: "Resets {date}.",
       menuBar: "Today {today}% – 5h {session}% – 1w {weekly}%",
       menuBarNoQuota: "5h {session}% – 1w {weekly}%",
       updated: "Updated 2 minutes ago.",
       open: "Open",
       refresh: "Refresh",
       quit: "Quit",
-      claudeSession: "Resets Dec 10, 2026 at 6:30 PM.",
-      claudeWeekly: "Resets Dec 14, 2026 at 9:00 AM.",
-      codexSession: "Resets Dec 10, 2026 at 8:15 PM.",
-      codexWeekly: "Resets Dec 13, 2026 at 11:40 AM.",
+      claudeSession: "Resets {date} at 6:30 PM.",
+      claudeWeekly: "Resets {date} at 9:00 AM.",
+      codexSession: "Resets {date} at 8:15 PM.",
+      codexWeekly: "Resets {date} at 11:40 AM.",
     },
     popoverLabel:
       "Example of the Quota popover with invented figures: Claude and Codex, each with a 5-hour session and a weekly limit shown as usage bars plus today’s planned allowance, the menu bar item above it, and Open, Refresh and Quit buttons.",
@@ -422,11 +407,8 @@ export const en = {
     otherQuotas: "Other quotas",
     calendar: {
       daily: "Daily plan",
-      caption: "{month}: percentage used on past days and percentage planned on coming days",
-      legendUsed: "Used",
-      legendPlanned: "Planned",
-      legendOver: "Over plan",
-      overSr: "over plan",
+      caption:
+        "{month}: each day shows the planned share of the quota and how much was used",
     },
     history: {
       title: "Usage history",

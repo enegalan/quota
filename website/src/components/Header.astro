@@ -1,7 +1,6 @@
 ---
 import AppleLogo from "./AppleLogo.astro";
-import { latestVersion } from "../lib/changelog.ts";
-import { DEFAULT_ARCH, SITE, assetUrl, href } from "../lib/site.ts";
+import { SITE, href } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
 
 interface Props {
@@ -10,7 +9,6 @@ interface Props {
 
 const { path } = Astro.props;
 const { t, link } = useI18n(Astro);
-const version = latestVersion().version;
 
 const links = [
   { label: t("nav.home"), path: "/" },
@@ -68,16 +66,11 @@ const isCurrent = (target: string) =>
 
     <div class="flex items-center gap-2">
       <a
-        href={assetUrl(version, DEFAULT_ARCH)}
-        rel="noopener"
+        href={link("/download/")}
         class="btn-primary !hidden !min-h-10 !px-4 !py-2 !text-sm xs:!inline-flex"
       >
         <AppleLogo />
         {t("nav.download")}
-        <span class="sr-only">
-          {" "}
-          {t("downloadButton.forArch", { arch: t("downloadButton.appleSilicon") })}
-        </span>
       </a>
       <details class="relative lg:hidden">
         <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-line bg-hl text-on-hl shadow-[3px_3px_0_var(--c-shadow)] [&::-webkit-details-marker]:hidden">

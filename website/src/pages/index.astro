@@ -7,11 +7,9 @@ import Faq from "../components/Faq.astro";
 import Icon from "../components/Icon.astro";
 import CalendarMock from "../components/product/CalendarMock.astro";
 import HistoryChart from "../components/product/HistoryChart.astro";
-import { PROVIDERS } from "../data/providers.ts";
 import { TODAY_PLANNED, USED_OVERALL, fmt } from "../data/example.ts";
 import { latestVersion } from "../lib/changelog.ts";
-import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
-import { SITE, canonical, href } from "../lib/site.ts";
+import { SITE, canonical } from "../lib/site.ts";
 import { localePath, useI18n } from "../i18n/index.ts";
 
 const version = latestVersion().version;
@@ -28,13 +26,6 @@ const FEATURE_ICONS = [
   "bell",
 ] as const;
 const PRIVACY_ICONS = ["cloud", "eye", "lock", "key"] as const;
-
-const logoOf = (slug: string) => ({
-  ...PROVIDER_LOGOS[slug]!,
-  src: href(`/providers/${PROVIDER_LOGOS[slug]!.file}`),
-});
-const viaApi = PROVIDERS.filter((p) => p.requests.length > 0);
-const viaFiles = PROVIDERS.filter((p) => p.requests.length === 0);
 
 const faqItems = m.home.faq.items.map((item) => ({
   question: item.question,
@@ -100,7 +91,6 @@ const jsonLd = [
         {t("home.exampleSticker")}
       </span>
       <PopoverDemo />
-      <figcaption class="mt-4 text-center text-sm text-muted">{t("home.figureCaption")}</figcaption>
       <p class="mt-3 text-center">
         <a
           class="link"
@@ -167,7 +157,6 @@ const jsonLd = [
         <HistoryChart />
       </div>
     </div>
-    <p class="mt-4 text-sm text-muted">{t("home.plan.note", { version })}</p>
   </section>
 
   <section
@@ -230,80 +219,6 @@ const jsonLd = [
         </li>
       ))}
     </ul>
-  </section>
-
-  <section
-    class="container-page py-12 md:py-16"
-    aria-labelledby="providers"
-  >
-    <h2
-      id="providers"
-      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
-    >
-      {t("home.providers.heading")}
-    </h2>
-    <p class="reveal mt-4 max-w-2xl text-lg text-muted">{t("home.providers.lead")}</p>
-    <div class="flow mt-10">
-      {[
-        {
-          key: "api",
-          icon: "globe",
-          title: t("home.providers.apiTitle"),
-          text: t("home.providers.apiText"),
-          list: viaApi,
-        },
-        {
-          key: "files",
-          icon: "file",
-          title: t("home.providers.localTitle"),
-          text: t("home.providers.localText"),
-          list: viaFiles,
-        },
-      ].map((group, gi) => (
-        <div
-          class="integration-group reveal flex flex-col p-6"
-          style={`--reveal-delay: ${gi * 90}ms`}
-        >
-          <div class="flex items-center gap-3">
-            <span class="feature-icon">
-              <Icon name={group.icon as "globe" | "file"} />
-            </span>
-            <h3 class="text-xl font-semibold">{group.title}</h3>
-          </div>
-          <p class="mt-3 text-sm text-muted">{group.text}</p>
-          <ul class="mt-5 grid gap-2 sm:grid-cols-2">
-            {group.list.map((provider) => {
-              const logo = logoOf(provider.slug);
-              return (
-                <li>
-                  <a
-                    href={link("/providers/")}
-                    class="provider-chip"
-                  >
-                    <img
-                      src={logo.src}
-                      alt=""
-                      width="24"
-                      height="24"
-                      loading="lazy"
-                    />
-                    <span class="font-semibold">{logo.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
-    </div>
-    <p class="mt-4">
-      <a
-        class="link"
-        href={link("/providers/")}
-      >
-        {t("home.providers.all")}
-      </a>
-    </p>
   </section>
 
   <section
@@ -439,7 +354,6 @@ const jsonLd = [
   .comparison-result { background: var(--c-hl); color: var(--c-on-hl); }
   .comparison p.text-3xl { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; }
   .home-steps { border-top: 2px solid var(--c-line); }
-  .integration-group { border-top: 3px solid var(--c-accent); background: var(--c-surface-2); }
   .contribution-banner { background: var(--c-hl); color: var(--c-on-hl); border: 2px solid var(--c-line); border-radius: var(--radius-xl); }
   .contribution-banner .text-muted { color: var(--c-on-hl); }
   .feature-icon {
@@ -452,44 +366,6 @@ const jsonLd = [
     border-radius: 0.75rem;
     background: var(--c-hl);
     color: var(--c-on-hl);
-  }
-  .flow {
-    position: relative;
-    display: grid;
-    gap: 1.25rem;
-  }
-  @media (min-width: 52rem) {
-    .flow {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .provider-chip {
-    display: flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.4rem 0.7rem;
-    border: 2px solid var(--c-line);
-    border-radius: 0.6rem;
-    background: var(--c-surface-2);
-    text-decoration: none;
-    transition:
-      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.15s;
-  }
-  .provider-chip:hover {
-    transform: translateY(-2px);
-    background: var(--c-hl);
-    color: var(--c-on-hl);
-  }
-  .provider-chip:active {
-    transform: translateY(0);
-  }
-  .provider-chip img {
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 0.3rem;
-    object-fit: contain;
   }
   .private-band {
     width: 100%;

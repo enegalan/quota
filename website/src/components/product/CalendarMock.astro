@@ -1,21 +1,47 @@
 ---
-import { PAST, TODAY, TODAY_PLAN, fmt } from "../../data/example.ts";
+import {
+  PAST,
+  PERIOD_END,
+  PERIOD_START,
+  TODAY,
+  TODAY_PLAN,
+  TODAY_PLANNED,
+  USED_TODAY,
+  fmt,
+} from "../../data/example.ts";
 import { useI18n } from "../../i18n/index.ts";
 
 const { t, month, weekdays } = useI18n(Astro);
 
-const planned = new Map(TODAY_PLAN.days.map((d) => [d.date, d.percentage]));
 const past = new Map(PAST.map((d) => [d.date, d]));
+const plannedFromToday = new Map(TODAY_PLAN.days.map((d) => [d.date, d.percentage]));
 
-// December 2026 starts on a Tuesday and weeks start on Monday, so one blank cell leads.
-const LEADING_BLANKS = 1;
-const days = Array.from({ length: 31 }, (_, i) => `2026-12-${String(i + 1).padStart(2, "0")}`);
-const cells: (string | null)[] = [...Array(LEADING_BLANKS).fill(null), ...days];
+const yearMonth = TODAY.slice(0, 7);
+const daysInMonth = Number(PERIOD_END.slice(8));
+// Monday-first grid: UTC Sunday = 0 → 6 leading blanks.
+const leadingBlanks = (new Date(`${PERIOD_START}T00:00:00Z`).getUTCDay() + 6) % 7;
+const days = Array.from(
+  { length: daysInMonth },
+  (_, i) => `${yearMonth}-${String(i + 1).padStart(2, "0")}`,
+);
+const cells: (string | null)[] = [...Array(leadingBlanks).fill(null), ...days];
 while (cells.length % 7 !== 0) cells.push(null);
 const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
 
 const heads = weekdays("short");
 const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
+
+const pct = (value: number) => `${value === 0 ? "0" : Number(fmt(value))}%`;
+
+const figuresFor = (date: string): { planned: number; used: number } | null => {
+  const prior = past.get(date);
+  if (prior) return { planned: prior.planned, used: prior.used };
+  if (date === TODAY) return { planned: TODAY_PLANNED, used: USED_TODAY };
+  if (date > TODAY && date <= PERIOD_END) {
+    return { planned: plannedFromToday.get(date) ?? 0, used: 0 };
+  }
+  return null;
+};
 ---
 
 <div class="card h-full p-3 sm:p-5">
@@ -42,9 +68,8 @@ const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
         <tr>
           {week.map((date) => {
             if (!date) return <td />;
-            const prior = past.get(date);
+            const figures = figuresFor(date);
             const isToday = date === TODAY;
-            const value = prior ? prior.used : (planned.get(date) ?? null);
             return (
               <td
                 aria-current={isToday ? "date" : undefined}
@@ -52,20 +77,20 @@ const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
               >
                 <div
                   class:list={[
-                    "cal-cell flex aspect-square flex-col items-center justify-center rounded-lg border text-[0.7rem] leading-none tabular-nums sm:text-xs",
-                    isToday ? "border-accent ring-2 ring-accent" : "border-line",
-                    prior?.over
-                      ? "border-2 border-dashed bg-pop text-on-hl"
-                      : prior || isToday
-                        ? "bg-surface-2"
-                        : "bg-surface",
+                    "cal-cell flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 py-1 text-[0.65rem] leading-none tabular-nums sm:min-h-[3.75rem] sm:text-[0.7rem]",
+                    isToday ? "border-accent bg-accent/15 ring-2 ring-accent" : "border-line bg-surface",
+                    figures ? "" : "text-muted",
                   ]}
                 >
-                  <span class="font-semibold">{Number(date.slice(8))}</span>
-                  <span class:list={[prior?.over ? "" : "text-muted", "mt-1"]}>
-                    {value === null ? "" : value === 0 ? "0" : fmt(value)}
+                  <span class:list={[isToday || figures ? "font-semibold" : ""]}>
+                    {Number(date.slice(8))}
                   </span>
-                  {prior?.over && <span class="sr-only">{t("product.calendar.overSr")}</span>}
+                  {figures && (
+                    <>
+                      <span>{pct(figures.planned)}</span>
+                      <span class="text-muted">{pct(figures.used)}</span>
+                    </>
+                  )}
                 </div>
               </td>
             );
@@ -74,18 +99,4 @@ const monthLabel = month(`${TODAY.slice(0, 7)}-01`);
       ))}
     </tbody>
   </table>
-  <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-    <li>
-      <span class="inline-block size-3 rounded-sm border-2 border-line bg-surface-2 align-middle"></span>
-      {t("product.calendar.legendUsed")}
-    </li>
-    <li>
-      <span class="inline-block size-3 rounded-sm border-2 border-line bg-surface align-middle"></span>
-      {t("product.calendar.legendPlanned")}
-    </li>
-    <li>
-      <span class="inline-block size-3 rounded-sm border-2 border-dashed border-line bg-pop align-middle"></span>
-      {t("product.calendar.legendOver")}
-    </li>
-  </ul>
 </div>

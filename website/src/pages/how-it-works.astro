@@ -40,7 +40,8 @@ const tally = (days: { percentage: number; weekday: number }[], weekend: boolean
 const describe = (entries: [number, number][]) =>
   entries.map(([value, count]) => `${count} × ${fmt(value)}%`).join(words.example.join);
 
-const weekdayShare = TODAY_PLAN.days.find((d) => d.weekday !== 1 && d.weekday !== 7)!.percentage;
+const weekdayShare =
+  TODAY_PLAN.days.find((d) => d.weekday !== 1 && d.weekday !== 7)?.percentage ?? 0;
 const weekdayCount = TODAY_PLAN.days.filter((d) => d.percentage > 0).length;
 const weekendCount = TODAY_PLAN.days.length - weekdayCount;
 
@@ -164,6 +165,7 @@ const rows = [
       {t("howItWorks.example.intro", {
         renewal: date(PERIOD_END),
         today: dateWithWeekday(TODAY),
+        used: fmt(100 - REMAINING_AT_DAY_START),
         remaining: fmt(REMAINING_AT_DAY_START),
         days: EVEN_PLAN.days.length,
       })}
