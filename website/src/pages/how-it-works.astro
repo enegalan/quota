@@ -269,7 +269,15 @@ const dayLabels = weekdays("short");
   }
   .leftover-used {
     display: block;
-    background: var(--c-surface-2);
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 9px,
+        color-mix(in oklab, var(--c-line) 28%, transparent) 9px,
+        color-mix(in oklab, var(--c-line) 28%, transparent) 16px
+      ),
+      var(--c-surface-2);
   }
   .leftover-left {
     display: block;
@@ -306,7 +314,15 @@ const dayLabels = weekdays("short");
     border-radius: 0.15rem;
   }
   .leftover-swatch-used {
-    background: var(--c-surface-2);
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        color-mix(in oklab, var(--c-line) 28%, transparent) 4px,
+        color-mix(in oklab, var(--c-line) 28%, transparent) 8px
+      ),
+      var(--c-surface-2);
   }
   .leftover-swatch-left {
     background: var(--c-hl);
@@ -372,9 +388,9 @@ const dayLabels = weekdays("short");
   .hiw-flow > li:not(:last-child)::after {
     content: "";
     position: absolute;
-    right: -1.5rem;
+    right: -1.75rem;
     top: 50%;
-    width: 1.5rem;
+    width: 1.75rem;
     height: 2px;
     background: var(--c-line);
     display: none;
