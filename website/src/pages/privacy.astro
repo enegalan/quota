@@ -12,6 +12,8 @@ import { localeOf, useI18n } from "../i18n/index.ts";
 const { m, t, tr, link, version } = useI18n(Astro);
 const words = m.privacy;
 const providers = localizedProviders(localeOf(Astro));
+const onWire = providers.filter((provider) => provider.requests.length > 0);
+const onDisk = providers.filter((provider) => provider.requests.length === 0);
 const faq = words.faq.items;
 ---
 
@@ -56,67 +58,99 @@ const faq = words.faq.items;
       {words.requests.heading}
     </h2>
     <p class="mt-3 max-w-3xl text-muted">{words.requests.lead}</p>
-    <h3 class="mt-8 text-lg font-semibold">{words.requests.toProviders}</h3>
-    <ul
-      class="mt-4 grid gap-4 md:grid-cols-2"
+    <p class="mt-8 text-lg font-semibold">{words.requests.toProviders}</p>
+
+    <div
+      class="request-wire reveal mt-5"
       aria-label={words.requests.caption}
     >
-      {providers.map((provider, i) => {
-        const logo = PROVIDER_LOGOS[provider.slug];
-        return (
-          <li
-            class="editorial-item reveal p-5"
-            style={`--reveal-delay: ${(i % 2) * 80}ms`}
-          >
-            <div class="flex items-center gap-3">
-              {logo && (
-                <img
-                  src={href(`/providers/${logo.file}`)}
-                  alt=""
-                  width="28"
-                  height="28"
-                  class="size-7 rounded-md object-contain"
-                  loading="lazy"
-                />
-              )}
-              <h4 class="text-base font-semibold">
+      <div class="request-band-head">
+        <p class="sticker bg-accent">{words.requests.onWire}</p>
+        <p class="request-band-lead">{words.requests.onWireLead}</p>
+      </div>
+      <ul class="request-packets">
+        {onWire.map((provider) => {
+          const logo = PROVIDER_LOGOS[provider.slug];
+          return (
+            <li class="request-packet">
+              <div class="request-packet-who">
+                {logo && (
+                  <img
+                    src={href(`/providers/${logo.file}`)}
+                    alt=""
+                    width="28"
+                    height="28"
+                    loading="lazy"
+                  />
+                )}
                 <a
-                  class="link no-underline"
+                  class="link no-underline font-semibold"
                   href={link("/providers/")}
                 >
                   {provider.name}
                 </a>
-              </h4>
-            </div>
-            {provider.requests.length > 0 ? (
-              <ul class="mt-3 space-y-1">
+              </div>
+              <ul class="request-urls">
                 {provider.requests.map((request) => (
                   <li>
-                    <code class="code-inline break-all">{request.url}</code>
+                    <span class="request-arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <code>{request.url}</code>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p class="mt-3 text-sm text-muted">{words.requests.none}</p>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
+    <div class="request-disk reveal mt-5">
+      <div class="request-band-head">
+        <p class="sticker request-sticker-disk">{words.requests.onDisk}</p>
+        <p class="request-band-lead">{words.requests.onDiskLead}</p>
+      </div>
+      <ul class="request-disk-list">
+        {onDisk.map((provider) => {
+          const logo = PROVIDER_LOGOS[provider.slug];
+          return (
+            <li>
+              {logo && (
+                <img
+                  src={href(`/providers/${logo.file}`)}
+                  alt=""
+                  width="24"
+                  height="24"
+                  loading="lazy"
+                />
+              )}
+              <a
+                class="link no-underline font-semibold"
+                href={link("/providers/")}
+              >
+                {provider.name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+
     <p class="mt-4 max-w-3xl text-sm text-muted">{words.requests.undocumented}</p>
 
-    <div class="editorial-item reveal mt-8 flex flex-col gap-3 p-6 sm:flex-row sm:items-start">
-      <span class="feature-icon">
+    <aside class="request-github reveal mt-8">
+      <span class="request-github-icon">
         <Icon name="globe" />
       </span>
       <div>
         <h3 class="text-lg font-semibold">{words.requests.toGithub}</h3>
         <p
-          class="mt-1 max-w-3xl text-muted"
+          class="mt-2 max-w-3xl"
           set:html={tr("privacy.requests.github", undefined, "code-inline")}
         />
       </div>
-    </div>
+    </aside>
   </section>
 
   <section
@@ -187,5 +221,140 @@ const faq = words.faq.items;
     background: var(--c-hl);
     color: var(--c-on-hl);
     box-shadow: 6px 6px 0 var(--c-shadow);
+  }
+  .request-wire,
+  .request-disk {
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    box-shadow: 6px 6px 0 var(--c-shadow);
+    overflow: hidden;
+  }
+  .request-wire {
+    background: var(--c-surface);
+  }
+  .request-disk {
+    background: var(--c-surface-2);
+  }
+  .request-band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 1rem 1.15rem;
+    border-bottom: 2px solid var(--c-line);
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .request-disk .request-band-head {
+    background: var(--c-accent);
+  }
+  .request-sticker-disk {
+    background: var(--c-hl);
+  }
+  .request-band-lead {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+  .request-packets {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .request-packet {
+    padding: 1.1rem 1.15rem;
+    border-bottom: 2px solid var(--c-line);
+  }
+  .request-packet:last-child {
+    border-bottom: 0;
+  }
+  .request-packet-who {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .request-packet-who img,
+  .request-disk-list img {
+    flex: 0 0 auto;
+    border-radius: 0.4rem;
+    background: var(--c-surface);
+  }
+  .request-urls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .request-urls li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.4;
+    word-break: break-all;
+  }
+  .request-arrow {
+    flex: none;
+    color: var(--c-accent);
+  }
+  .request-urls code {
+    font: inherit;
+  }
+  .request-disk-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 1.1rem 1.15rem;
+    list-style: none;
+  }
+  .request-disk-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.7rem 0.45rem 0.45rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.55rem;
+    background: var(--c-surface);
+    box-shadow: 2px 2px 0 var(--c-shadow);
+  }
+  .request-github {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem 1.35rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    box-shadow: 4px 4px 0 var(--c-shadow);
+  }
+  @media (min-width: 40rem) {
+    .request-github {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+  .request-github-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.65rem;
+    background: var(--c-accent);
+    color: var(--c-on-hl);
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .request-github :global(.code-inline) {
+    color: var(--c-fg);
   }
 </style>

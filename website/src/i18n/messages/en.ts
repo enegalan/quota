@@ -553,6 +553,10 @@ export const en = {
       caption: "Requests each integration makes",
       integration: "Integration",
       requests: "Requests",
+      onWire: "On the wire",
+      onWireLead: "These integrations call a provider endpoint from your Mac.",
+      onDisk: "On disk only",
+      onDiskLead: "No network call. Quota only reads files already on this Mac.",
       none: "None. These read files on your Mac.",
       undocumented:
         "Several of these endpoints are not documented public APIs, so a provider can change them. That affects whether an integration works, not what Quota sends.",
