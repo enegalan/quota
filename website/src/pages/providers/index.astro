@@ -4,14 +4,12 @@ import StatusBadge from "../../components/StatusBadge.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { PROVIDERS } from "../../data/providers.ts";
 import { loadCatalogue } from "../../lib/catalogue.ts";
-import { latestVersion } from "../../lib/changelog.ts";
 import { SITE, href } from "../../lib/site.ts";
 import { PROVIDER_LOGOS } from "../../data/provider-logos.ts";
 import { localizedProviders } from "../../i18n/providers.ts";
 import { localeOf, useI18n } from "../../i18n/index.ts";
 
-const version = latestVersion().version;
-const { t, tr } = useI18n(Astro);
+const { t, tr, version } = useI18n(Astro);
 const providers = localizedProviders(localeOf(Astro));
 const known = new Set(PROVIDERS.map((p) => p.providersMdName ?? p.name));
 const upcoming = loadCatalogue().filter((row) => !known.has(row.name));
@@ -30,15 +28,8 @@ const statusKey = (status: string) => {
   path="/providers/"
   lead={t("providers.indexLead")}
 >
-  <section aria-labelledby="in-the-app">
-    <h2
-      id="in-the-app"
-      class="reveal text-2xl font-semibold tracking-tight"
-    >
-      {t("providers.today.heading")}
-    </h2>
-    <p class="mt-2 text-muted">{t("providers.today.text", { version })}</p>
-    <ul class="mt-6">
+  <section aria-label={t("providers.indexTitle")}>
+    <ul>
       {providers.map((provider, i) => (
         <li class="editorial-item reveal py-6" style={`--reveal-delay: ${(i % 3) * 70}ms`}>
           <div class="flex flex-wrap items-center justify-between gap-2">

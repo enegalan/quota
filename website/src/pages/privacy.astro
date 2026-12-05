@@ -3,15 +3,13 @@ import Page from "../layouts/Page.astro";
 import Faq from "../components/Faq.astro";
 import Icon from "../components/Icon.astro";
 import DownloadButton from "../components/DownloadButton.astro";
-import { latestVersion } from "../lib/changelog.ts";
 import { faqJsonLd } from "../lib/faq.ts";
 import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
 import { SITE, href } from "../lib/site.ts";
 import { localizedProviders } from "../i18n/providers.ts";
 import { localeOf, useI18n } from "../i18n/index.ts";
 
-const version = latestVersion().version;
-const { m, t, tr, link } = useI18n(Astro);
+const { m, t, tr, link, version } = useI18n(Astro);
 const words = m.privacy;
 const providers = localizedProviders(localeOf(Astro));
 const faq = words.faq.items;

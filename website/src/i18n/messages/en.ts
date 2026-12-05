@@ -37,7 +37,6 @@ export const en = {
     home: "Home",
     howItWorks: "How it works",
     providers: "Providers",
-    screenshots: "Screenshots",
     privacy: "Privacy",
     changelog: "Changelog",
     github: "GitHub",
@@ -98,7 +97,6 @@ export const en = {
     noAccount: "No account. Your usage data stays on your Mac.",
     howPrivacyWorks: "How privacy works",
     exampleSticker: "Example figures",
-    seeScreenshots: "See more screenshots",
     problem: {
       heading: "Your provider shows what you spent. Quota plans what is left.",
       dashboardLabel: "A provider dashboard",
@@ -126,7 +124,7 @@ export const en = {
         },
         {
           title: "Check the menu bar",
-          text: "Today’s allowance and the days left are there at a glance. Quota recalculates whenever a provider reports new usage.",
+          text: "Today's allowance and the days left are there at a glance. Quota recalculates whenever a provider reports new usage.",
         },
       ],
       more: "See how Quota calculates the daily allowance",
@@ -160,11 +158,11 @@ export const en = {
         },
         {
           title: "Usage history",
-          text: "A daily chart of measured usage against the plan, with the days over plan marked. New in 1.5.0.",
+          text: "A daily chart of measured usage against the plan, with the days over plan marked. New in {version}.",
         },
         {
           title: "macOS notifications",
-          text: "Optional alerts when a limit is reached, a provider needs action, or the day’s allowance is nearly spent. New in 1.5.0.",
+          text: "Optional alerts when a limit is reached, a provider needs action, or the day's allowance is nearly spent. New in {version}.",
         },
       ],
     },
@@ -251,14 +249,14 @@ export const en = {
     heading: "How Quota works out your daily allowance",
     description:
       "Quota spreads the usage you have left over the days until renewal. See the arithmetic, the weekday weights and a worked example you can try yourself.",
-    lead: "Quota takes what you have left, counts the days until renewal and divides. Weekday weights decide how it divides.",
+    lead: "What's left ÷ days left = today's budget.",
     flow: {
       heading: "From your tools to your menu bar",
       label: "Four stages: connect, read, plan, show",
       items: [
         {
           title: "Connect",
-          text: "Quota finds the sign-in each tool already keeps on your Mac. You add the renewal date.",
+          text: "Quota finds the sign-in each tool already keeps on your Mac.",
         },
         {
           title: "Read",
@@ -270,75 +268,32 @@ export const en = {
         },
         {
           title: "Show",
-          text: "Today’s allowance and the days left appear in the menu bar and the popover.",
+          text: "Today's allowance and the days left appear in the menu bar and the popover.",
         },
       ],
       privacy:
         "What each integration reads and requests: [privacy details](/privacy/) and [providers](/providers/).",
     },
-    inputs: {
-      heading: "Three inputs",
-      items: [
-        "**Actual usage.** The percentage of the plan the provider says you have used. Quota reads it for you.",
-        "**The period.** From the start of the cycle to the renewal date, as the provider reports it.",
-        "**A policy.** How you want the rest spread across the days.",
-      ],
-      note: "Usage and plan stay separate. Quota never edits what you used, and the plan is rebuilt whenever a provider reports new usage.",
-    },
-    calculation: {
-      heading: "The calculation",
-      items: [
-        "Remaining allowance = 100% − usage.",
-        "Eligible days = every day from today to the last day of the period, today included.",
-        "Each day’s share = remaining × (that weekday’s weight ÷ the weights of all eligible days added up).",
-        "Shares are rounded to hundredths of a percent. The leftover hundredths go to the days that lost the most in rounding, so the shares add up to the allowance exactly.",
-      ],
-      note: "The allowance is never discarded. If no day is left to plan, for example because the period has ended, Quota keeps the remaining amount as it is and says there is nothing to plan.",
+    leftover: {
+      heading: "The leftover",
+      example: "Example: {used}% used → Quota plans with the other {left}%.",
+      used: "Used",
+      left: "Left",
     },
     example: {
-      heading: "A worked example",
-      intro:
-        "The plan renews on {renewal}. On {today}, before spending anything that day, you have used {used}%, so {remaining}% is left. That leaves {days} days, today included. Here is how three policies spread it:",
-      caption: "Daily share by policy for the worked example",
-      columns: {
-        policy: "Policy",
-        weights: "Weights",
-        weekdays: "Weekdays",
-        weekend: "Weekend days",
+      heading: "Pick a shape",
+      lead: "Same leftover. Different weekday weights.",
+      today: "Today {percent}%",
+      caption: "Three weekday-weight shapes for the same leftover",
+      shapes: {
+        even: { name: "Even", blurb: "Same every day." },
+        weekdays: { name: "Weekdays", blurb: "Weekends off." },
+        weekdaysDouble: { name: "Weekdays ×2", blurb: "Weekdays twice weekends." },
       },
-      none: "none",
-      join: " and ",
-      policies: {
-        even: { name: "Even", weights: "Every day 1" },
-        weekdaysOnly: { name: "Weekdays only", weights: "Mon–Fri 1, Sat–Sun 0" },
-        weekdaysDouble: { name: "Weekdays double", weights: "Mon–Fri 2, Sat–Sun 1" },
-      },
-      outro:
-        "Weekdays only: {weekdays} weekdays remain, and {remaining} ÷ {weekdays} = {share}% on each, with {weekend} weekend days at 0%. Where the division is not exact, a few days get one hundredth less so the total is exactly {remaining}%.",
-    },
-    weekdays: {
-      heading: "Weekday weights",
-      text: "A weight is a ratio, not a percentage. A weight of 2 on Monday and 1 on Tuesday gives Monday twice Tuesday’s share, whatever the total is. A weight of 0 skips the day. A weekday you do not mention counts as 1.",
-    },
-    policies: {
-      heading: "Three kinds of policy",
-      items: [
-        "**Even.** The same share every day.",
-        "**Weekly.** One weight per weekday, as above.",
-        "**Custom.** You set a percentage for chosen dates. If you assign more than is left, Quota scales your numbers down proportionally. If you assign less, the rest is spread evenly over the days you did not set.",
-      ],
-    },
-    today: {
-      heading: "Today’s figure holds for the day",
-      text: "Today’s share is the one planned from the last reading before the day began. Spending part of it does not shrink the number you see in the morning. It lowers what the following days can take, and the plan is recalculated from the next reading.",
-    },
-    renewal: {
-      heading: "Renewal",
-      text: "The period ends on the date the provider reports. At the first reading of a new period, Quota closes the old cycle, keeps its days for the history chart and starts a fresh plan. Only limits whose window lasts at least a week can become quotas. Shorter windows, such as a 5-hour session, stay as limits in the menu bar.",
     },
     tryIt: {
       heading: "Try it",
-      text: "The calculator below runs the same rules for the even, weekdays-only and custom-weight policies. It starts with the example above.",
+      text: "The calculator below runs the same rules for the even, weekdays-only and custom-weight policies.",
     },
     which: "Which services Quota reads: [see the provider list](/providers/).",
   },
@@ -350,7 +305,7 @@ export const en = {
     policyWeekdays: "Weekdays only",
     policyCustom: "Custom weights per weekday",
     today: "Today",
-    useToday: "Use today’s date",
+    useToday: "Use today's date",
     renewal: "Renews on (last day of the period)",
     datePicker: {
       choose: "Choose a date",
@@ -393,7 +348,7 @@ export const en = {
       codexWeekly: "Resets {date} at 11:40 AM.",
     },
     popoverLabel:
-      "Example of the Quota popover with invented figures: Claude and Codex, each with a 5-hour session and a weekly limit shown as usage bars plus today’s planned allowance, the menu bar item above it, and Open, Refresh and Quit buttons.",
+      "Example of the Quota popover with invented figures: Claude and Codex, each with a 5-hour session and a weekly limit shown as usage bars plus today's planned allowance, the menu bar item above it, and Open, Refresh and Quit buttons.",
     menuBarLabel: "A macOS menu bar showing Quota with {percent}% planned for today",
     inMenuBar: "In the menu bar",
     planUsed: "{percent}% of the plan used",
@@ -414,37 +369,20 @@ export const en = {
       title: "Usage history",
       subtitle: "Percent of plan, per day",
       label:
-        "Bar chart of daily usage from {from} to {to} against each day’s plan. {over} of {total} days were over plan.",
+        "Bar chart of daily usage from {from} to {to} against each day's plan. {over} of {total} days were over plan.",
       within: "Within plan",
       over: "Over plan",
-      plan: "That day’s plan",
+      plan: "That day's plan",
     },
   },
 
-  screenshots: {
-    title: "Screenshots",
-    description:
-      "See how Quota looks for each AI tool it supports: Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, Antigravity and JetBrains AI.",
-    lead: "One popover for each tool Quota supports, with the limits it reads for that tool. Connecting a tool is enough to see them; a quota is optional.",
-    note: "These are illustrations drawn in HTML with invented figures and the example account user@example.com. Most show a tool that is only connected, with no quota and so no daily allowance; some add the optional quota. Real screenshots of version {version} are still to come.",
-    sectionLabel: "Example popover for {name}",
-    popoverLabel:
-      "Example of the Quota popover for {name} with invented figures: one usage bar for each of these limits: {measures}.",
-    menuLine: "In the menu bar:",
-    quotaLine: "Drawn with an optional quota added, which brings today’s allowance. Without one, you only get the limit bars.",
-    measuresLine: "Limits shown: {list}.",
-    more: "What Quota measures for {name}",
-    count: "1 integration",
-  },
   providers: {
     indexTitle: "Supported AI providers",
     indexDescription:
       "See which AI coding tools Quota reads: Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, Antigravity and JetBrains AI, and what each one measures.",
     indexLead:
-      "Quota works with AI coding tools: editors, IDE assistants and command-line tools. For each one it measures usage, works out what is left and spreads it over the days until renewal.",
+      "Quota works with AI coding tools: editors, IDE assistants and command-line tools.",
     today: {
-      heading: "In the app today",
-      text: "Included in Quota {version}. Each one links to what it measures and how it connects.",
       measures: "Measures:",
       legend:
         "**Available** means Quota reads real usage from the provider. **Limited** means the integration has no usage source of its own yet.",
@@ -477,7 +415,7 @@ export const en = {
       thingsToKnow: "Things to know",
       undocumented:
         "The source is not a documented public API. {name}'s maker can change or remove it without notice, and the integration would then stop reporting until Quota is updated.",
-      checked: "Checked against Quota {version} and the integration’s source code.",
+      checked: "Checked against Quota {version} and the integration's source code.",
       others: "Other providers",
       askAnother: "Ask for another",
     },
@@ -529,7 +467,7 @@ export const en = {
         connects: [
           "Sign in to Codex with ChatGPT. Quota reads that sign-in from the Keychain item Codex writes, or from auth.json in your Codex home folder.",
         ],
-        requests: ["Reads the same meters Codex’s /status command shows."],
+        requests: ["Reads the same meters Codex's /status command shows."],
         caveats: [],
       },
       copilot: {
@@ -537,7 +475,7 @@ export const en = {
         summary: "Premium usage, chat, completions and plan limits from GitHub Copilot.",
         measures: [{ name: "Premium requests" }, { name: "Chat" }, { name: "Completions" }],
         connects: [
-          "Quota looks for a token in the COPILOT_GITHUB_TOKEN, GH_TOKEN, GITHUB_TOKEN or COPILOT_TOKEN environment variables, then in Copilot CLI’s own store, then asks the GitHub CLI (gh auth token).",
+          "Quota looks for a token in the COPILOT_GITHUB_TOKEN, GH_TOKEN, GITHUB_TOKEN or COPILOT_TOKEN environment variables, then in Copilot CLI's own store, then asks the GitHub CLI (gh auth token).",
         ],
         requests: ["Live Copilot entitlement and usage.", "Names the signed-in account."],
         caveats: [],
@@ -545,7 +483,7 @@ export const en = {
       "gemini-cli": {
         kind: "Command-line tool",
         summary:
-          "Included in Quota 1.5.0 as an unofficial integration. There is no documented public usage meter for it yet, so Quota can only report usage that a local snapshot provides.",
+          "Included in Quota {version} as an unofficial integration. There is no documented public usage meter for it yet, so Quota can only report usage that a local snapshot provides.",
         measures: [{ name: "Monthly", note: "Only when a local usage snapshot exists." }],
         connects: [
           "Quota reads the sign-in the Gemini CLI saves in ~/.gemini/oauth_creds.json to identify the account.",
@@ -565,7 +503,7 @@ export const en = {
         ],
         requests: [],
         caveats: [
-          "This integration is unofficial. It depends on the format of Windsurf’s local state, which Windsurf can change.",
+          "This integration is unofficial. It depends on the format of Windsurf's local state, which Windsurf can change.",
           "The plugin makes no network request of its own.",
         ],
       },
@@ -574,7 +512,7 @@ export const en = {
         summary: "Antigravity platform AI credits and quota.",
         measures: [{ name: "AI credits" }, { name: "Plan usage" }],
         connects: [
-          "Quota reads Antigravity’s auth.json from ~/.config/antigravity, ~/.antigravity or Application Support.",
+          "Quota reads Antigravity's auth.json from ~/.config/antigravity, ~/.antigravity or Application Support.",
         ],
         requests: ["Usage and quota.", "Names the signed-in account."],
         caveats: ["The endpoint was discovered rather than published, so it may change."],
@@ -596,11 +534,11 @@ export const en = {
     title: "Quota privacy and security",
     description:
       "Quota has no account and no backend. See where credentials are read from, what stays on your Mac and the requests Quota makes on your behalf.",
-    lead: "Quota has no account and no backend. This page lists what it reads, what it stores and every request it makes. Each statement was checked against the app’s code.",
+    lead: "No Quota login. No Quota cloud. Usage stays on this Mac.",
     credentials: {
       heading: "Credentials",
       items: [
-        "Integrations read the sign-in that a provider’s own tool already keeps, such as the macOS Keychain item Claude Code writes. They read it again on every refresh instead of keeping a copy, and they never write it back.",
+        "Integrations read the sign-in that a provider's own tool already keeps, such as the macOS Keychain item Claude Code writes. They read it again on every refresh instead of keeping a copy, and they never write it back.",
         "A credential that Quota itself stores goes in the macOS Keychain. Quota does not put credentials in preferences files, in logs or in the diagnostic dump.",
         "Quota → Copy Diagnostic Dump prints identifiers and counts for support. It never opens the Keychain and never asks an integration for a secret.",
       ],
@@ -642,7 +580,7 @@ export const en = {
         {
           question: "Does Quota collect analytics?",
           answer:
-            "The app’s code contains two kinds of network request: the provider requests and the update check. There is no analytics or crash reporting in them.",
+            "The app's code contains two kinds of network request: the provider requests and the update check. There is no analytics or crash reporting in them.",
         },
         {
           question: "Why is Quota not sandboxed?",
@@ -682,7 +620,7 @@ export const en = {
       items: [
         "Unzip the file you downloaded and move `Quota.app` to `/Applications`.",
         "Open Quota. If macOS blocks it, go to **System Settings > Privacy & Security**, scroll down, click **Open Anyway** next to Quota and confirm.",
-        "Connect an AI subscription and set its renewal date. Today’s allowance appears in the menu bar.",
+        "Connect an AI subscription and set its renewal date. Today's allowance appears in the menu bar.",
       ],
     },
     verify: {
@@ -719,7 +657,7 @@ export const en = {
       "Every Quota release with its date and what changed, from new features to fixes. Generated from the CHANGELOG.md in the Quota repository.",
     lead: "What changed in each version of Quota, newest first.",
     generated:
-      "Generated from [CHANGELOG.md]({changelogUrl}) each time the site is built. Releases themselves are on [GitHub]({releasesUrl}). The release notes are in English.",
+      "Generated from [CHANGELOG.md]({changelogUrl}) each time the site is built. Releases themselves are on [GitHub]({releasesUrl}).",
     jump: "Jump to a version",
     unreleased: "Unreleased",
     unreleasedNote: "Changes merged but not yet published in a release.",

@@ -8,8 +8,8 @@ import { faqJsonLd } from "../lib/faq.ts";
 import { SITE, assetName, assetUrl } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
 
-const { version, date } = latestVersion();
-const { m, t, tr, rich, date: formatDate } = useI18n(Astro);
+const { date } = latestVersion();
+const { m, t, tr, rich, date: formatDate, version } = useI18n(Astro);
 const words = m.download;
 const macos = t("site.minimumMacOS");
 

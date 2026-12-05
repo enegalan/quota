@@ -8,12 +8,10 @@ import Icon from "../components/Icon.astro";
 import CalendarMock from "../components/product/CalendarMock.astro";
 import HistoryChart from "../components/product/HistoryChart.astro";
 import { TODAY_PLANNED, USED_OVERALL, fmt } from "../data/example.ts";
-import { latestVersion } from "../lib/changelog.ts";
 import { SITE, canonical } from "../lib/site.ts";
 import { localePath, useI18n } from "../i18n/index.ts";
 
-const version = latestVersion().version;
-const { locale, m, t, tr, link } = useI18n(Astro);
+const { locale, m, t, tr, fill, link, version } = useI18n(Astro);
 
 const FEATURE_ICONS = [
   "menubar",
@@ -91,14 +89,6 @@ const jsonLd = [
         {t("home.exampleSticker")}
       </span>
       <PopoverDemo />
-      <p class="mt-3 text-center">
-        <a
-          class="link"
-          href={link("/screenshots/")}
-        >
-          {t("home.seeScreenshots")}
-        </a>
-      </p>
     </figure>
   </section>
 
@@ -214,7 +204,7 @@ const jsonLd = [
           </span>
           <div>
             <h3 class="text-lg font-semibold">{feature.title}</h3>
-            <p class="mt-2 text-sm text-muted">{feature.text}</p>
+            <p class="mt-2 text-sm text-muted">{fill(feature.text)}</p>
           </div>
         </li>
       ))}

@@ -3,9 +3,9 @@
  * page, so every figure on the site comes from the same numbers.
  *
  * The period is the current calendar month. Today is the real local date. Usage
- * for earlier days in the month is invented, but everything derived from it
- * (each day’s plan, today’s share) is computed with the real allocation rules,
- * see `src/lib/allowance.ts`.
+ * for earlier days in the month is invented; plans use an even policy so product
+ * illustrations stay readable on weekends. How-it-works keeps a separate
+ * weekdays-only plan for the shape comparison. Rules: `src/lib/allowance.ts`.
  */
 import { WEEKDAYS_ONLY_WEIGHTS, plan, type Weekday } from "../lib/allowance.ts";
 
@@ -100,7 +100,6 @@ export const PAST: PastDay[] = pastDates.map((date, index) => {
     remaining: 100 - usedBefore,
     asOf: date,
     periodEnd: PERIOD_END,
-    weights: WEEKDAYS_ONLY_WEIGHTS,
   });
   const today = morning.days[0];
   const planned = today?.percentage ?? 0;
@@ -118,23 +117,26 @@ export const PAST: PastDay[] = pastDates.map((date, index) => {
 export const USED_BEFORE_TODAY = pastDates.reduce((sum, d) => sum + USED[d]!, 0);
 export const REMAINING_AT_DAY_START = 100 - USED_BEFORE_TODAY;
 
-/** The plan as it stood when today began. */
+/** The plan as it stood when today began (even policy). */
 export const TODAY_PLAN = plan({
   remaining: REMAINING_AT_DAY_START,
   asOf: TODAY,
   periodEnd: PERIOD_END,
-  weights: WEEKDAYS_ONLY_WEIGHTS,
 });
 
 export const TODAY_PLANNED = TODAY_PLAN.days[0]?.percentage ?? 0;
 export const DAYS_LEFT = TODAY_PLAN.days.length;
 export const USED_OVERALL = USED_BEFORE_TODAY + USED_TODAY;
 
-/** The same remaining allowance under an even policy, for comparison. */
-export const EVEN_PLAN = plan({
+/** Same leftover under an even policy (alias of `TODAY_PLAN`). */
+export const EVEN_PLAN = TODAY_PLAN;
+
+/** Same leftover with weekends at weight 0, for the how-it-works shapes. */
+export const WEEKDAYS_PLAN = plan({
   remaining: REMAINING_AT_DAY_START,
   asOf: TODAY,
   periodEnd: PERIOD_END,
+  weights: WEEKDAYS_ONLY_WEIGHTS,
 });
 
 export const fmt = (value: number): string => value.toFixed(2);

@@ -78,9 +78,9 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
     return () => active.forEach((animation) => { animation.stop(); controls.delete(animation); });
   }, { amount: 0.2 }));
 
-  observers.push(inView(".allocation-chart", (chart) => {
+  observers.push(inView(".shape-grid", (grid) => {
     const active: { stop: () => void }[] = [];
-    chart.querySelectorAll<HTMLElement>(".allocation-bar").forEach((bar, index) => {
+    grid.querySelectorAll<HTMLElement>(".shape-bar").forEach((bar, index) => {
       const animation = animate(bar, { scaleY: [0, 1] },
         { ...spring, delay: (index % 7) * 0.055 });
       controls.add(animation);
@@ -109,7 +109,7 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
       element.style.removeProperty("transform");
     });
     pending.clear();
-    document.querySelectorAll<HTMLElement | SVGElement>(".pop-card, .pop-bar, .allocation-bar, .history-bar").forEach((element) => {
+    document.querySelectorAll<HTMLElement | SVGElement>(".pop-card, .pop-bar, .shape-bar, .history-bar").forEach((element) => {
       element.style.removeProperty("opacity");
       element.style.removeProperty("transform");
     });

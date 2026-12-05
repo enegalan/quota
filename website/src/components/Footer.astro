@@ -1,10 +1,8 @@
 ---
-import { latestVersion } from "../lib/changelog.ts";
 import { SITE, href } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
 
-const version = latestVersion().version;
-const { t, link } = useI18n(Astro);
+const { t, link, version } = useI18n(Astro);
 ---
 
 <footer class="mt-24 border-t-2 border-on-hl bg-hl text-on-hl">
@@ -52,14 +50,6 @@ const { t, link } = useI18n(Astro);
             href={link("/providers/")}
           >
             {t("nav.providers")}
-          </a>
-        </li>
-        <li>
-          <a
-            class="link footer-link"
-            href={link("/screenshots/")}
-          >
-            {t("nav.screenshots")}
           </a>
         </li>
         <li>

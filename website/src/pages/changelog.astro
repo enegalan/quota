@@ -23,7 +23,7 @@ const { t, tr, date } = useI18n(Astro);
     })}
   />
 
-  <div class="mt-6">
+  <div class="reveal mt-6">
     <VersionSelect
       versions={releases.map((r) => ({
         label: r.unreleased ? t("changelog.unreleased") : r.version,
