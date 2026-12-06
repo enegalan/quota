@@ -36,7 +36,7 @@ export function loadCatalogue(): CatalogueRow[] {
 
 /**
  * Fails the build when PROVIDERS.md and the provider data disagree, except for the
- * one disagreement that is documented: Gemini CLI (Candidate there, shipped in 1.5.0).
+ * one disagreement that is documented: Gemini CLI (Candidate there, but shipped).
  */
 export function assertConsistent(rows: CatalogueRow[]): void {
   const problems: string[] = [];

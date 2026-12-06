@@ -5,6 +5,7 @@
  *   <h1>{t("home.problem.heading")}</h1>
  *   <p set:html={tr("downloadButton.detail", { macos })} />
  */
+import { latestVersion } from "../lib/changelog.ts";
 import { href } from "../lib/site.ts";
 import {
   formatDate,
@@ -44,27 +45,34 @@ export function localeOf(astro: { currentLocale?: string }): Locale {
 
 export function createI18n(locale: Locale) {
   const m = MESSAGES[locale];
+  const version = latestVersion().version;
   /** URL of a site path in this locale, with the site base applied. */
   const link = (path = "/") => href(localePath(locale, path));
   const options = { link };
+  const withSite = (vars: Vars = {}) => ({ version, ...vars });
 
   /** A plain string. Use `tr` when the sentence carries markup. */
-  const t = (key: Path<Messages>, vars?: Vars) => interpolate(lookup(m, key), vars);
+  const t = (key: Path<Messages>, vars?: Vars) => interpolate(lookup(m, key), withSite(vars));
   /** The `.one` / `.other` form of a plural pair, chosen by `count`. */
   const tp = (key: PluralPath<Path<Messages>>, count: number, vars: Vars = {}) =>
-    interpolate(lookup(m, `${key}.${pluralForm(locale, count)}`), { count, ...vars });
+    interpolate(lookup(m, `${key}.${pluralForm(locale, count)}`), withSite({ count, ...vars }));
   /** A sentence with inline markup, as HTML for `set:html`. */
   const tr = (key: Path<Messages>, vars?: Vars, codeClass?: string) =>
-    richText(interpolate(lookup(m, key), vars), { ...options, codeClass });
+    richText(interpolate(lookup(m, key), withSite(vars)), { ...options, codeClass });
+  /** Fill `{version}` (and any other vars) in a string taken from `m`, not via `t`. */
+  const fill = (text: string, vars?: Vars) => interpolate(text, withSite(vars));
   /** Inline markup for a string that did not come from `t`, such as an array item. */
-  const rich = (text: string, codeClass?: string) => richText(text, { ...options, codeClass });
+  const rich = (text: string, codeClass?: string) =>
+    richText(fill(text), { ...options, codeClass });
 
   return {
     locale,
     m,
+    version,
     t,
     tp,
     tr,
+    fill,
     rich,
     link,
     date: formatDate,

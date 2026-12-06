@@ -1,7 +1,7 @@
 ---
+import { Menu, X } from "@lucide/astro";
 import AppleLogo from "./AppleLogo.astro";
-import { latestVersion } from "../lib/changelog.ts";
-import { DEFAULT_ARCH, SITE, assetUrl, href } from "../lib/site.ts";
+import { SITE, href } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
 
 interface Props {
@@ -10,13 +10,11 @@ interface Props {
 
 const { path } = Astro.props;
 const { t, link } = useI18n(Astro);
-const version = latestVersion().version;
 
 const links = [
   { label: t("nav.home"), path: "/" },
   { label: t("nav.howItWorks"), path: "/how-it-works/" },
   { label: t("nav.providers"), path: "/providers/" },
-  { label: t("nav.screenshots"), path: "/screenshots/" },
   { label: t("nav.privacy"), path: "/privacy/" },
   { label: t("nav.changelog"), path: "/changelog/" },
 ];
@@ -26,11 +24,11 @@ const isCurrent = (target: string) =>
   path === target || (target !== "/" && path.startsWith(target.slice(0, -1) + "/"));
 ---
 
-<header class="sticky top-0 z-40 border-b-2 border-line bg-bg">
-  <div class="container-page flex min-h-16 items-center justify-between gap-4">
+<header class="site-header sticky top-0 z-40 border-b-2 border-line bg-bg">
+  <div class="container-page flex min-h-16 items-center gap-4">
     <a
       href={link("/")}
-      class="flex items-center gap-2.5 rounded-lg text-2xl font-semibold tracking-tight"
+      class="flex shrink-0 items-center gap-2.5 rounded-lg text-2xl font-semibold tracking-tight"
     >
       <img
         src={href("/app-icon.png")}
@@ -44,13 +42,13 @@ const isCurrent = (target: string) =>
 
     <nav
       aria-label={t("nav.main")}
-      class="hidden items-center gap-1 lg:flex"
+      class="ml-auto hidden items-center gap-1 lg:flex"
     >
       {links.map((item) => (
         <a
           href={link(item.path)}
           aria-current={isCurrent(item.path) ? "page" : undefined}
-          class="rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-hl hover:text-on-hl aria-[current=page]:text-fg aria-[current=page]:underline aria-[current=page]:decoration-pop aria-[current=page]:decoration-4 aria-[current=page]:underline-offset-8"
+          class="rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-hl hover:text-on-hl aria-[current=page]:bg-hl aria-[current=page]:text-on-hl"
         >
           {item.label}
         </a>
@@ -66,43 +64,38 @@ const isCurrent = (target: string) =>
       </a>
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div class="ml-auto flex items-center gap-2 lg:ml-2">
       <a
-        href={assetUrl(version, DEFAULT_ARCH)}
-        rel="noopener"
+        href={link("/download/")}
         class="btn-primary !hidden !min-h-10 !px-4 !py-2 !text-sm xs:!inline-flex"
       >
         <AppleLogo />
         {t("nav.download")}
-        <span class="sr-only">
-          {" "}
-          {t("downloadButton.forArch", { arch: t("downloadButton.appleSilicon") })}
-        </span>
       </a>
-      <details class="relative lg:hidden">
+
+      <details class="site-header-menu relative lg:hidden">
         <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-xl border-2 border-line bg-hl text-on-hl shadow-[3px_3px_0_var(--c-shadow)] [&::-webkit-details-marker]:hidden">
           <span class="sr-only">{t("nav.menu")}</span>
-          <svg
+          <Menu
             aria-hidden="true"
-            viewBox="0 0 24 24"
-            class="size-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
+            class="menu-icon size-5"
+            stroke-width={2}
+          />
+          <X
+            aria-hidden="true"
+            class="close-icon hidden size-5"
+            stroke-width={2}
+          />
         </summary>
         <nav
           aria-label={t("nav.menu")}
-          class="absolute right-0 mt-2 flex w-56 flex-col rounded-xl border-2 border-line bg-surface p-2 shadow-[6px_6px_0_var(--c-shadow)]"
+          class="absolute top-[calc(100%+0.5rem)] right-0 z-50 flex w-[min(18rem,calc(100vw-2rem))] flex-col gap-1 rounded-2xl border-2 border-line bg-bg p-2 shadow-[6px_6px_0_var(--c-shadow)]"
         >
           {menuLinks.map((item) => (
             <a
               href={link(item.path)}
               aria-current={isCurrent(item.path) ? "page" : undefined}
-              class="rounded-lg px-3 py-3 text-base font-medium hover:bg-surface-2 aria-[current=page]:text-accent"
+              class="rounded-xl px-3 py-3 text-base font-semibold hover:bg-surface-2 aria-[current=page]:bg-hl aria-[current=page]:text-on-hl"
             >
               {item.label}
             </a>
@@ -111,7 +104,7 @@ const isCurrent = (target: string) =>
             href={SITE.repoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="rounded-lg px-3 py-3 text-base font-medium hover:bg-surface-2"
+            class="rounded-xl px-3 py-3 text-base font-semibold hover:bg-surface-2"
           >
             {t("nav.github")}
             <span class="sr-only"> {t("downloadButton.newTab")}</span>
@@ -121,3 +114,34 @@ const isCurrent = (target: string) =>
     </div>
   </div>
 </header>
+
+<style>
+  .site-header-menu[open] summary .menu-icon {
+    display: none;
+  }
+  .site-header-menu[open] summary .close-icon {
+    display: block;
+  }
+</style>
+
+<script>
+  const menu = document.querySelector(".site-header-menu");
+  if (menu instanceof HTMLDetailsElement) {
+    const close = () => {
+      menu.open = false;
+    };
+    menu.querySelectorAll("a").forEach((anchor) => {
+      anchor.addEventListener("click", close);
+    });
+    document.addEventListener("click", (event) => {
+      if (!menu.open) return;
+      if (event.target instanceof Node && !menu.contains(event.target)) close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.open) return;
+      close();
+      const summary = menu.querySelector("summary");
+      if (summary instanceof HTMLElement) summary.focus();
+    });
+  }
+</script>

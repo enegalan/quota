@@ -7,15 +7,11 @@ import Faq from "../components/Faq.astro";
 import Icon from "../components/Icon.astro";
 import CalendarMock from "../components/product/CalendarMock.astro";
 import HistoryChart from "../components/product/HistoryChart.astro";
-import { PROVIDERS } from "../data/providers.ts";
 import { TODAY_PLANNED, USED_OVERALL, fmt } from "../data/example.ts";
-import { latestVersion } from "../lib/changelog.ts";
-import { PROVIDER_LOGOS } from "../data/provider-logos.ts";
-import { SITE, canonical, href } from "../lib/site.ts";
+import { SITE, canonical } from "../lib/site.ts";
 import { localePath, useI18n } from "../i18n/index.ts";
 
-const version = latestVersion().version;
-const { locale, m, t, tr, link } = useI18n(Astro);
+const { locale, m, t, tr, fill, link, version } = useI18n(Astro);
 
 const FEATURE_ICONS = [
   "menubar",
@@ -28,13 +24,6 @@ const FEATURE_ICONS = [
   "bell",
 ] as const;
 const PRIVACY_ICONS = ["cloud", "eye", "lock", "key"] as const;
-
-const logoOf = (slug: string) => ({
-  ...PROVIDER_LOGOS[slug]!,
-  src: href(`/providers/${PROVIDER_LOGOS[slug]!.file}`),
-});
-const viaApi = PROVIDERS.filter((p) => p.requests.length > 0);
-const viaFiles = PROVIDERS.filter((p) => p.requests.length === 0);
 
 const faqItems = m.home.faq.items.map((item) => ({
   question: item.question,
@@ -73,10 +62,7 @@ const jsonLd = [
       />
       <p class="mt-6 max-w-xl text-lg text-muted text-pretty sm:text-xl">{t("site.description")}</p>
       <div class="mt-9">
-        <DownloadButton
-          version={version}
-          docs
-        />
+        <DownloadButton version={version} />
       </div>
       <p class="mt-6 text-sm text-muted">
         {t("home.noAccount")}{" "}
@@ -100,15 +86,6 @@ const jsonLd = [
         {t("home.exampleSticker")}
       </span>
       <PopoverDemo />
-      <figcaption class="mt-4 text-center text-sm text-muted">{t("home.figureCaption")}</figcaption>
-      <p class="mt-3 text-center">
-        <a
-          class="link"
-          href={link("/screenshots/")}
-        >
-          {t("home.seeScreenshots")}
-        </a>
-      </p>
     </figure>
   </section>
 
@@ -127,7 +104,12 @@ const jsonLd = [
     <div class="comparison mt-10 grid md:grid-cols-2">
       <div class="reveal p-7 sm:p-10">
         <p class="eyebrow">{t("home.problem.dashboardLabel")}</p>
-        <p class="mt-4 text-3xl font-semibold tabular-nums">
+        <p
+          class="count-up mt-4 text-3xl font-semibold tabular-nums"
+          data-count-to={USED_OVERALL}
+          data-count-decimals="1"
+          data-count-template={t("home.problem.dashboardValue", { percent: "{n}" })}
+        >
           {t("home.problem.dashboardValue", { percent: USED_OVERALL.toFixed(1) })}
         </p>
         <p class="mt-2 text-muted">{t("home.problem.dashboardText")}</p>
@@ -137,7 +119,12 @@ const jsonLd = [
         style="--reveal-delay: 90ms"
       >
         <p class="eyebrow">{t("home.problem.quotaLabel")}</p>
-        <p class="mt-4 text-3xl font-semibold tabular-nums">
+        <p
+          class="count-up mt-4 text-3xl font-semibold tabular-nums"
+          data-count-to={TODAY_PLANNED}
+          data-count-decimals="2"
+          data-count-template={t("home.problem.quotaValue", { percent: "{n}" })}
+        >
           {t("home.problem.quotaValue", { percent: fmt(TODAY_PLANNED) })}
         </p>
         <p class="mt-2">{t("home.problem.quotaText")}</p>
@@ -167,7 +154,6 @@ const jsonLd = [
         <HistoryChart />
       </div>
     </div>
-    <p class="mt-4 text-sm text-muted">{t("home.plan.note", { version })}</p>
   </section>
 
   <section
@@ -180,21 +166,26 @@ const jsonLd = [
     >
       {t("home.steps.heading")}
     </h2>
-    <ol class="home-steps mt-10 grid gap-5 md:grid-cols-3">
+    <ol class="home-steps mt-10">
       {m.home.steps.items.map((step, index) => (
         <li
-          class="reveal py-4 pr-6"
+          class="home-step reveal"
           style={`--reveal-delay: ${index * 90}ms`}
         >
-          <span class="inline-flex size-9 items-center justify-center rounded-lg border-2 border-line bg-pop text-on-hl text-base font-semibold tabular-nums">
-            {index + 1}
+          <span
+            class="home-step-num"
+            aria-hidden="true"
+          >
+            {String(index + 1).padStart(2, "0")}
           </span>
-          <h3 class="mt-4 text-lg font-semibold">{step.title}</h3>
-          <p class="mt-2 text-muted">{step.text}</p>
+          <div class="home-step-body">
+            <h3 class="text-xl font-semibold sm:text-2xl">{step.title}</h3>
+            <p class="mt-2 max-w-xl text-muted">{step.text}</p>
+          </div>
         </li>
       ))}
     </ol>
-    <p class="mt-6">
+    <p class="mt-8">
       <a
         class="link"
         href={link("/how-it-works/")}
@@ -214,103 +205,29 @@ const jsonLd = [
     >
       {t("home.features.heading")}
     </h2>
-    <ul class="features mt-10">
-      {m.home.features.items.map((feature, index) => (
-        <li
-          class="feature-row reveal"
-          style={`--reveal-delay: ${(index % 4) * 70}ms`}
-        >
-          <span class="feature-icon">
-            <Icon name={FEATURE_ICONS[index] ?? "check"} />
-          </span>
-          <div>
-            <h3 class="text-lg font-semibold">{feature.title}</h3>
-            <p class="mt-2 text-sm text-muted">{feature.text}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section
-    class="container-page py-12 md:py-16"
-    aria-labelledby="providers"
-  >
-    <h2
-      id="providers"
-      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
-    >
-      {t("home.providers.heading")}
-    </h2>
-    <p class="reveal mt-4 max-w-2xl text-lg text-muted">{t("home.providers.lead")}</p>
-    <div class="flow mt-10">
-      {[
-        {
-          key: "api",
-          icon: "globe",
-          title: t("home.providers.apiTitle"),
-          text: t("home.providers.apiText"),
-          list: viaApi,
-        },
-        {
-          key: "files",
-          icon: "file",
-          title: t("home.providers.localTitle"),
-          text: t("home.providers.localText"),
-          list: viaFiles,
-        },
-      ].map((group, gi) => (
-        <div
-          class="integration-group reveal flex flex-col p-6"
-          style={`--reveal-delay: ${gi * 90}ms`}
-        >
-          <div class="flex items-center gap-3">
+    <div class="feature-sheet reveal mt-10">
+      <ul class="features">
+        {m.home.features.items.map((feature, index) => (
+          <li
+            class="feature-cell"
+            style={`--reveal-delay: ${(index % 4) * 70}ms`}
+          >
             <span class="feature-icon">
-              <Icon name={group.icon as "globe" | "file"} />
+              <Icon name={FEATURE_ICONS[index] ?? "check"} />
             </span>
-            <h3 class="text-xl font-semibold">{group.title}</h3>
-          </div>
-          <p class="mt-3 text-sm text-muted">{group.text}</p>
-          <ul class="mt-5 grid gap-2 sm:grid-cols-2">
-            {group.list.map((provider) => {
-              const logo = logoOf(provider.slug);
-              return (
-                <li>
-                  <a
-                    href={link("/providers/")}
-                    class="provider-chip"
-                  >
-                    <img
-                      src={logo.src}
-                      alt=""
-                      width="24"
-                      height="24"
-                      loading="lazy"
-                    />
-                    <span class="font-semibold">{logo.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+            <h3 class="mt-4 text-lg font-semibold leading-snug">{feature.title}</h3>
+            <p class="mt-2 text-sm text-muted">{fill(feature.text)}</p>
+          </li>
+        ))}
+      </ul>
     </div>
-    <p class="mt-4">
-      <a
-        class="link"
-        href={link("/providers/")}
-      >
-        {t("home.providers.all")}
-      </a>
-    </p>
   </section>
 
   <section
     class="private-band"
     aria-labelledby="privacy"
   >
-    <div class="container-page">
+    <div class="container-page mt-10">
       <h2
         id="privacy"
         class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
@@ -332,14 +249,6 @@ const jsonLd = [
         </li>
       ))}
     </ul>
-    <div class="container-page mt-8">
-      <a
-        class="link footer-link"
-        href={link("/privacy/")}
-      >
-        {t("home.privacy.more")}
-      </a>
-    </div>
   </section>
 
   <section
@@ -352,7 +261,7 @@ const jsonLd = [
     >
       {t("home.faq.heading")}
     </h2>
-    <div class="mt-8 max-w-3xl">
+    <div class="mt-3 max-w-3xl">
       <Faq items={faqItems} />
     </div>
   </section>
@@ -373,14 +282,14 @@ const jsonLd = [
       </div>
       <p class="flex flex-wrap gap-3 md:justify-end">
         <a
-          class="btn-secondary"
+          class="btn-primary"
           href={SITE.repoUrl}
           rel="noopener"
         >
           {t("home.open.repository")}
         </a>
         <a
-          class="btn-secondary"
+          class="btn-primary"
           href={SITE.contributingUrl}
           rel="noopener"
         >
@@ -410,38 +319,133 @@ const jsonLd = [
 </Base>
 
 <style is:global>
+  .feature-sheet {
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-surface);
+    box-shadow: 8px 8px 0 var(--c-shadow);
+    overflow: hidden;
+  }
   .features {
     display: grid;
-    gap: 0 2.5rem;
-    grid-template-columns: 1fr;
+    margin: 0;
     padding: 0;
     list-style: none;
+    grid-template-columns: 1fr;
   }
   @media (min-width: 40rem) {
     .features {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (min-width: 64rem) {
     .features {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
-  .feature-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    padding: 1.5rem 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--c-line) 25%, transparent);
+  .feature-cell {
+    padding: 1.35rem 1.25rem 1.5rem;
+    border-bottom: 2px solid var(--c-line);
   }
-  .feature-row .feature-icon { flex: 0 0 auto; }
-  .comparison { overflow: hidden; border: 2px solid var(--c-line); border-radius: 1.25rem; }
-  .comparison-result { background: var(--c-hl); color: var(--c-on-hl); }
-  .comparison p.text-3xl { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; }
-  .home-steps { border-top: 2px solid var(--c-line); }
-  .integration-group { border-top: 3px solid var(--c-accent); background: var(--c-surface-2); }
-  .contribution-banner { background: var(--c-hl); color: var(--c-on-hl); border: 2px solid var(--c-line); border-radius: var(--radius-xl); }
-  .contribution-banner .text-muted { color: var(--c-on-hl); }
+  @media (max-width: 39.99rem) {
+    .feature-cell:last-child {
+      border-bottom: 0;
+    }
+  }
+  @media (min-width: 40rem) {
+    .feature-cell:nth-child(odd) {
+      border-right: 2px solid var(--c-line);
+    }
+  }
+  @media (min-width: 64rem) {
+    .feature-cell {
+      border-right: 2px solid var(--c-line);
+    }
+    .feature-cell:nth-child(4n) {
+      border-right: 0;
+    }
+    .feature-cell:nth-child(n + 5) {
+      border-bottom: 0;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .feature-cell:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+  .comparison {
+    overflow: hidden;
+    border: 2px solid var(--c-line);
+    border-radius: 1.25rem;
+  }
+  .comparison-result {
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .comparison p.text-3xl {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1;
+  }
+  .home-steps {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 42rem;
+  }
+  .home-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem 1.25rem;
+    padding: 0 0 2rem;
+  }
+  .home-step:last-child {
+    padding-bottom: 0;
+  }
+  .home-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 1.35rem;
+    top: 3.1rem;
+    bottom: 0;
+    width: 2px;
+    background: var(--c-line);
+  }
+  .home-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-pop);
+    color: var(--c-on-hl);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .home-step:nth-child(2) .home-step-num {
+    background: var(--c-hl);
+  }
+  .home-step:nth-child(3) .home-step-num {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+  .contribution-banner {
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    border: 2px solid var(--c-line);
+    border-radius: var(--radius-xl);
+  }
+  .contribution-banner .text-muted {
+    color: var(--c-on-hl);
+  }
   .feature-icon {
     display: inline-flex;
     width: 2.75rem;
@@ -452,48 +456,10 @@ const jsonLd = [
     border-radius: 0.75rem;
     background: var(--c-hl);
     color: var(--c-on-hl);
-  }
-  .flow {
-    position: relative;
-    display: grid;
-    gap: 1.25rem;
-  }
-  @media (min-width: 52rem) {
-    .flow {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .provider-chip {
-    display: flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.4rem 0.7rem;
-    border: 2px solid var(--c-line);
-    border-radius: 0.6rem;
-    background: var(--c-surface-2);
-    text-decoration: none;
-    transition:
-      transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 0.15s;
-  }
-  .provider-chip:hover {
-    transform: translateY(-2px);
-    background: var(--c-hl);
-    color: var(--c-on-hl);
-  }
-  .provider-chip:active {
-    transform: translateY(0);
-  }
-  .provider-chip img {
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: 0.3rem;
-    object-fit: contain;
+    box-shadow: 3px 3px 0 var(--c-shadow);
   }
   .private-band {
     width: 100%;
-    padding: 4rem 0;
     border-block: 2px solid var(--c-line);
     background: var(--c-hl);
     color: var(--c-on-hl);
@@ -534,5 +500,9 @@ const jsonLd = [
   .private-band .link {
     color: var(--c-on-hl);
   }
-  .private-band .feature-icon { background: var(--c-pop); border-color: var(--c-on-hl); }
+  .private-band .feature-icon {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+    border-color: var(--c-on-hl);
+  }
 </style>

@@ -154,5 +154,13 @@ const image = canonical("/og-image.png");
     <script>
       import "../scripts/motion.ts";
     </script>
+    {SITE.goatcounter && (
+      <script
+        is:inline
+        data-goatcounter={SITE.goatcounter}
+        async
+        src="https://gc.zgo.at/count.js"
+      />
+    )}
   </body>
 </html>

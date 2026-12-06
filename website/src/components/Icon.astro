@@ -1,45 +1,60 @@
 ---
-/** Small stroke icons for cards and diagrams. Always decorative: put the meaning in text. */
-const PATHS = {
-  menubar: "M3 5h18v4H3zM3 9v10h18V9M7 7h.01M16 7h4",
-  gauge: "M4 17a8 8 0 1116 0M12 17l4-6",
-  layers: "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",
-  calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
-  sliders: "M5 6h14M5 12h14M5 18h14M9 4v4M15 10v4M8 16v4",
-  refresh: "M20 12a8 8 0 11-2.6-5.9M20 4v5h-5",
-  chart: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
-  bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4",
-  lock: "M6 11h12v9H6zM8 11V8a4 4 0 018 0v3",
-  eye: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z",
-  key: "M14 10a4 4 0 11-3 1.4L3 20v-3l2-1v-2l2-1 3.6-3.6",
-  cloud: "M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18zM4 4l16 16",
-  file: "M6 3h8l4 4v14H6zM14 3v4h4",
-  globe: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
-  mac: "M4 5h16v11H4zM9 20h6M12 16v4",
-  down: "M12 4v11m0 0l-4-4m4 4l4-4M5 20h14",
-  arrow: "M5 12h14m-5-5l5 5-5 5",
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
-  plug: "M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0zM12 18v3",
+/**
+ * Lucide icons for cards and diagrams. Always decorative: put the meaning in text.
+ */
+import {
+  Bell,
+  CalendarDays,
+  ChartColumn,
+  Check,
+  CloudOff,
+  EyeOff,
+  FileSearch,
+  Gauge,
+  KeyRound,
+  Layers,
+  LockKeyhole,
+  Monitor,
+  Package,
+  PanelTop,
+  Plug,
+  RefreshCw,
+  Shield,
+  SlidersHorizontal,
+} from "@lucide/astro";
+
+const ICONS = {
+  menubar: PanelTop,
+  gauge: Gauge,
+  layers: Layers,
+  calendar: CalendarDays,
+  sliders: SlidersHorizontal,
+  refresh: RefreshCw,
+  chart: ChartColumn,
+  bell: Bell,
+  lock: LockKeyhole,
+  eye: EyeOff,
+  key: KeyRound,
+  cloud: CloudOff,
+  globe: Package,
+  mac: Monitor,
+  check: Check,
+  shield: Shield,
+  plug: Plug,
+  read: FileSearch,
 } as const;
 
 interface Props {
-  name: keyof typeof PATHS;
+  name: keyof typeof ICONS;
   class?: string;
 }
+
 const { name, class: className = "size-6" } = Astro.props;
+const LucideIcon = ICONS[name];
 ---
 
-<svg
+<LucideIcon
   aria-hidden="true"
-  focusable="false"
-  viewBox="0 0 24 24"
   class={className}
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d={PATHS[name]}></path>
-</svg>
+  stroke-width={2}
+/>

@@ -1,4 +1,6 @@
 ---
+import { AppWindowMac, Power, RefreshCw } from "@lucide/astro";
+import { addDays, TODAY } from "../../data/example.ts";
 import { href } from "../../lib/site.ts";
 import { useI18n } from "../../i18n/index.ts";
 
@@ -6,11 +8,8 @@ import { useI18n } from "../../i18n/index.ts";
  * A visual copy of Quota's menu bar popover (`Sources/App/Views/MainPopover.swift`) with
  * invented figures. It is a picture, not a control: it is one labelled image for assistive
  * technology and nothing inside it can be focused.
- *
- * Measures follow the app: 400 pt wide, 12 pt inset, 10 pt card radius, 6 pt bars, and a
- * bar tint that runs from green to red (hue 120 to 0, saturation 0.8, brightness 0.9).
  */
-const { m, t } = useI18n(Astro);
+const { t, date } = useI18n(Astro);
 
 export interface PopRow {
   label: string;
@@ -23,8 +22,6 @@ export interface PopCard {
   account: string;
   /** Today's planned allowance. Left out when the tool is connected without a quota. */
   today?: { used: number; planned: number };
-  /** Tag the "Today" block as optional, because it only exists once a quota is added. */
-  optional?: boolean;
   /** Text of this tool's menu bar item. Defaults to the figures of the first two limits. */
   menu?: string;
   rows: PopRow[];
@@ -46,19 +43,34 @@ const defaults: PopCard[] = [
     logo: "claude.png",
     account: "user@example.com",
     today: { used: 1.2, planned: 5.8 },
-    optional: true,
     rows: [
-      { label: m.product.popover.session, used: 62, reset: m.product.popover.claudeSession },
-      { label: m.product.popover.weekly, used: 38, reset: m.product.popover.claudeWeekly },
+      {
+        label: t("product.popover.session"),
+        used: 62,
+        reset: t("product.popover.claudeSession", { date: date(TODAY) }),
+      },
+      {
+        label: t("product.popover.weekly"),
+        used: 38,
+        reset: t("product.popover.claudeWeekly", { date: date(addDays(TODAY, 4)) }),
+      },
     ],
   },
   {
     name: "Codex",
     logo: "codex.png",
     account: "user@example.com",
-        rows: [
-      { label: m.product.popover.session, used: 18, reset: m.product.popover.codexSession },
-      { label: m.product.popover.weekly, used: 81, reset: m.product.popover.codexWeekly },
+    rows: [
+      {
+        label: t("product.popover.session"),
+        used: 18,
+        reset: t("product.popover.codexSession", { date: date(TODAY) }),
+      },
+      {
+        label: t("product.popover.weekly"),
+        used: 81,
+        reset: t("product.popover.codexWeekly", { date: date(addDays(TODAY, 3)) }),
+      },
     ],
   },
 ];
@@ -73,27 +85,27 @@ const {
 
 <div class="pop-wrap">
   {menuBar && (
-  <div
-    class="pop-menubar"
-    aria-hidden="true"
-  >
-    {cards.map((card) => (
-      <span class="pop-menu-item">
-        <img
-          src={href(`/providers/${card.logo}`)}
-          alt=""
-          width="16"
-          height="16"
-        />
-        {card.menu ??
-          t(card.today ? "product.popover.menuBar" : "product.popover.menuBarNoQuota", {
-            today: card.today?.used ?? 0,
-            session: card.rows[0].used,
-            weekly: (card.rows[1] ?? card.rows[0]).used,
-          })}
-      </span>
-    ))}
-  </div>
+    <div
+      class="pop-menubar"
+      aria-hidden="true"
+    >
+      {cards.map((card) => (
+        <span class="pop-menu-item">
+          <img
+            src={href(`/providers/${card.logo}`)}
+            alt=""
+            width="16"
+            height="16"
+          />
+          {card.menu ??
+            t(card.today ? "product.popover.menuBar" : "product.popover.menuBarNoQuota", {
+              today: card.today?.used ?? 0,
+              session: card.rows[0].used,
+              weekly: (card.rows[1] ?? card.rows[0]).used,
+            })}
+        </span>
+      ))}
+    </div>
   )}
   <div
     class="pop"
@@ -120,9 +132,7 @@ const {
         {card.rows.map((row, ri) => (
           <div class="pop-row">
             <div class="pop-row-head">
-              <span class="pop-row-name">
-                {row.label}
-              </span>
+              <span class="pop-row-name">{row.label}</span>
               <span class="pop-used">{t("product.popover.used", { percent: row.used })}</span>
             </div>
             <div class="pop-track">
@@ -135,27 +145,29 @@ const {
           </div>
         ))}
         {card.today && (
-        <div class="pop-today">
-          <span class="pop-today-label">
-            {t("product.popover.today")}
-            {card.optional && <span class="pop-optional">{t("product.popover.optional")}</span>}
-          </span>
-          <div class="pop-row-head">
-            <span class="pop-row-name pop-today-name">{card.name}</span>
-            <span class="pop-used">
-              {t("product.popover.todayLine", { used: card.today.used, planned: card.today.planned })}
+          <div class="pop-today">
+            <span class="pop-today-label">{t("product.popover.today")}</span>
+            <div class="pop-row-head">
+              <span class="pop-row-name pop-today-name">{card.name}</span>
+              <span class="pop-used">
+                {t("product.popover.todayLine", {
+                  used: card.today.used,
+                  planned: card.today.planned,
+                })}
+              </span>
+            </div>
+            <div class="pop-track">
+              <span
+                class="pop-bar pop-bar-today"
+                style={`--p: ${card.today!.used / card.today!.planned}; --delay: ${500 + ci * 160}ms`}
+              />
+            </div>
+            <span class="pop-caption">
+              {t("product.popover.todayLeft", {
+                percent: +(card.today.planned - card.today.used).toFixed(1),
+              })}
             </span>
           </div>
-          <div class="pop-track">
-            <span
-              class="pop-bar pop-bar-today"
-              style={`--p: ${card.today!.used / card.today!.planned}; --delay: ${500 + ci * 160}ms`}
-            />
-          </div>
-          <span class="pop-caption">
-            {t("product.popover.todayLeft", { percent: +(card.today.planned - card.today.used).toFixed(1) })}
-          </span>
-        </div>
         )}
         <span class="pop-caption">{t("product.popover.updated")}</span>
       </div>
@@ -163,52 +175,28 @@ const {
 
     <div class="pop-foot">
       <span class="pop-btn pop-open">
-        <svg
-          viewBox="0 0 16 16"
-          width="13"
-          height="13"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.4"
-        >
-          <rect
-            x="1.5"
-            y="2.5"
-            width="13"
-            height="11"
-            rx="2"
-          ></rect>
-          <path d="M1.5 5.5h13"></path>
-        </svg>
+        <AppWindowMac
+          aria-hidden="true"
+          size={13}
+          stroke-width={1.75}
+        />
         {t("product.popover.open")}
       </span>
       <span class="pop-btn pop-refresh">
-        <svg
-          viewBox="0 0 16 16"
-          width="13"
-          height="13"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        >
-          <path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"></path>
-        </svg>
+        <RefreshCw
+          aria-hidden="true"
+          size={13}
+          stroke-width={1.75}
+        />
         {t("product.popover.refresh")}
       </span>
       <span class="pop-spacer"></span>
       <span class="pop-btn pop-quit">
-        <svg
-          viewBox="0 0 16 16"
-          width="13"
-          height="13"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        >
-          <path d="M8 1.8v5.4M4.6 4a5 5 0 1 0 6.8 0"></path>
-        </svg>
+        <Power
+          aria-hidden="true"
+          size={13}
+          stroke-width={1.75}
+        />
         {t("product.popover.quit")}
       </span>
     </div>
@@ -270,15 +258,6 @@ const {
     letter-spacing: 0.02em;
     text-transform: uppercase;
     color: rgb(235 235 245 / 0.6);
-  }
-  .pop-optional {
-    margin-left: 8px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: rgb(255 210 31);
-    color: #14110f;
-    font-size: 10px;
-    letter-spacing: 0.02em;
   }
   .pop-today-name {
     color: rgb(235 235 245 / 0.7);

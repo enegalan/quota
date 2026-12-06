@@ -1,0 +1,81 @@
+name: Website
+
+# Builds the Astro site in website/ and publishes it to GitHub Pages at
+# https://enegalan.github.io/quota/. CHANGELOG.md and PROVIDERS.md are inputs
+# to the build (read from the repo root), so changes there also redeploy.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "CHANGELOG.md"
+      - "PROVIDERS.md"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. Do not cancel an in-flight publish: a half-written Pages
+# deployment leaves the live site broken longer than waiting does.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install
+        working-directory: website
+        run: npm ci
+
+      - name: Test
+        working-directory: website
+        run: npm test
+
+      - name: Build
+        working-directory: website
+        run: npm run build
+
+      - name: Check the build
+        working-directory: website
+        run: node scripts/check-build.mjs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -23,7 +23,7 @@ const { t, tr, date } = useI18n(Astro);
     })}
   />
 
-  <div class="mt-6">
+  <div class="reveal mt-6">
     <VersionSelect
       versions={releases.map((r) => ({
         label: r.unreleased ? t("changelog.unreleased") : r.version,
@@ -68,10 +68,8 @@ const { t, tr, date } = useI18n(Astro);
         )}
         {release.sections.map((section) => (
           <section class="mt-5">
-            <h3 class="inline-block rounded-full bg-hl px-3 py-1 text-xs font-semibold tracking-wide text-on-hl uppercase">
-              {section.category}
-            </h3>
-            <ul class="mt-3 space-y-3 [&_li]:border-b [&_li]:border-line/20 [&_li]:pb-3 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:border [&_code]:border-line [&_code]:bg-surface-2 [&_code]:px-1.5 [&_code]:font-mono [&_code]:text-[0.875em]">
+            <h3 class="eyebrow">{section.category}</h3>
+            <ul class="mt-3 space-y-3 [&_li]:border-b-2 [&_li]:border-line [&_li]:pb-3 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4 [&_code]:rounded-md [&_code]:border-2 [&_code]:border-line [&_code]:bg-surface-2 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[0.85em]">
               {section.items.map((item) => (
                 <li set:html={item} />
               ))}

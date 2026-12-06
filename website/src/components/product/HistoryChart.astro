@@ -7,19 +7,25 @@ const { t, date } = useI18n(Astro);
 const width = 340;
 const height = 210;
 const pad = { top: 16, right: 8, bottom: 30, left: 28 };
-const max = 8;
+const peak = Math.max(1, ...PAST.flatMap((d) => [d.used, d.planned]));
+const max = Math.ceil(peak * 1.1);
+const tickStep = Math.max(1, Math.ceil(max / 4));
+const ticks = Array.from({ length: Math.floor(max / tickStep) + 1 }, (_, i) => i * tickStep);
 const plotW = width - pad.left - pad.right;
 const plotH = height - pad.top - pad.bottom;
-const step = plotW / PAST.length;
+const step = PAST.length > 0 ? plotW / PAST.length : plotW;
 const barW = step * 0.55;
 const y = (v: number) => pad.top + plotH - (v / max) * plotH;
 const overDays = PAST.filter((d) => d.over).length;
-const label = t("product.history.label", {
-  from: date(PAST[0]!.date),
-  to: date(PAST[PAST.length - 1]!.date),
-  over: overDays,
-  total: PAST.length,
-});
+const label =
+  PAST.length === 0
+    ? t("product.history.subtitle")
+    : t("product.history.label", {
+        from: date(PAST[0]!.date),
+        to: date(PAST[PAST.length - 1]!.date),
+        over: overDays,
+        total: PAST.length,
+      });
 ---
 
 <div class="card flex h-full flex-col p-5">
@@ -53,7 +59,7 @@ const label = t("product.history.label", {
         />
       </pattern>
     </defs>
-    {[0, 2, 4, 6, 8].map((tick) => (
+    {ticks.map((tick) => (
       <>
         <line
           x1={pad.left}

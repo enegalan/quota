@@ -4,7 +4,7 @@
  * measures, caveats) are translatable and live in `src/i18n/messages/`.
  *
  * Every fact here was checked against `Integrations/<id>/Sources/*Constants.swift`
- * and against the Quota 1.5.0 bundle (`Contents/Resources/Providers/<id>.tar.gz`).
+ * and against the Quota app bundle (`Contents/Resources/Providers/<id>.tar.gz`).
  * `src/lib/catalogue.ts` cross-checks the list against PROVIDERS.md at build time.
  */
 
@@ -24,7 +24,7 @@ export interface Provider {
   providersMdName?: string;
   /** Requests Quota makes on your behalf, or none. Their purposes are in the messages, in order. */
   requests: { url: string }[];
-  /** The provider’s own endpoint is not documented, so it can change without notice. */
+  /** The provider's own endpoint is not documented, so it can change without notice. */
   undocumentedSource: boolean;
 }
 

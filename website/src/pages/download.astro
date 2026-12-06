@@ -1,6 +1,5 @@
 ---
 import Page from "../layouts/Page.astro";
-import DownloadButton from "../components/DownloadButton.astro";
 import AppleLogo from "../components/AppleLogo.astro";
 import Faq from "../components/Faq.astro";
 import { latestVersion } from "../lib/changelog.ts";
@@ -8,17 +7,29 @@ import { faqJsonLd } from "../lib/faq.ts";
 import { SITE, assetName, assetUrl } from "../lib/site.ts";
 import { useI18n } from "../i18n/index.ts";
 
-const { version, date } = latestVersion();
-const { m, t, tr, rich, date: formatDate } = useI18n(Astro);
+const { date } = latestVersion();
+const { m, t, tr, rich, date: formatDate, version } = useI18n(Astro);
 const words = m.download;
-const macos = t("site.minimumMacOS");
 
 const downloads = [
-  { arch: "arm64" as const, ...words.choose.appleSilicon },
-  { arch: "x86_64" as const, ...words.choose.intel },
+  {
+    arch: "arm64" as const,
+    recommended: true,
+    ...words.choose.appleSilicon,
+  },
+  {
+    arch: "x86_64" as const,
+    recommended: false,
+    ...words.choose.intel,
+  },
 ];
 
-const faq = words.faq.items;
+const faqSource = words.faq.items;
+const faq = faqSource.map((item) => ({
+  question: item.question,
+  answer: rich(item.answer),
+  html: true as const,
+}));
 ---
 
 <Page
@@ -26,37 +37,32 @@ const faq = words.faq.items;
   description={t("download.description", { version })}
   path="/download/"
   lead={t("download.lead", { version })}
-  extraJsonLd={[faqJsonLd(faq)]}
+  extraJsonLd={[faqJsonLd(faqSource)]}
 >
-  <div class="prose-page">
-    <h2 id="requirements">{words.requirements.heading}</h2>
-    <ul>
-      <li>{t("download.requirements.macos", { macos })}</li>
-      <li>{words.requirements.mac}</li>
-    </ul>
-    <p>{t("pending.price")}</p>
-  </div>
-
-  <section
-    class="mt-10"
-    aria-labelledby="choose"
-  >
+  <section aria-labelledby="choose">
     <h2
       id="choose"
-      class="text-2xl font-semibold tracking-tight"
+      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
     >
       {words.choose.heading}
     </h2>
-    <p class="mt-2 max-w-3xl text-muted">{words.choose.help}</p>
-    <ul class="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
-      {downloads.map((item) => (
-        <li class="editorial-item flex flex-col p-6">
-          <h3 class="text-lg font-semibold">{item.name}</h3>
-          <p class="text-sm text-muted">{item.chips}</p>
-          <p class="mt-3 text-sm">
+    <p class="reveal mt-3 max-w-2xl text-muted">{words.choose.help}</p>
+
+    <ul class="dl-builds mt-8">
+      {downloads.map((item, index) => (
+        <li
+          class="dl-build reveal"
+          style={`--reveal-delay: ${index * 80}ms`}
+        >
+          <div class="dl-build-head">
+            <h3 class="text-xl font-semibold tracking-tight">{item.name}</h3>
+            {item.recommended && <span class="eyebrow !rotate-0">{words.choose.recommended}</span>}
+          </div>
+          <p class="mt-1 text-sm text-muted">{item.chips}</p>
+          <p class="mt-4">
             <code class="code-inline">{assetName(version, item.arch)}</code>
           </p>
-          <p class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <p class="dl-build-actions">
             <a
               class="btn-primary"
               href={assetUrl(version, item.arch)}
@@ -76,8 +82,9 @@ const faq = words.faq.items;
         </li>
       ))}
     </ul>
+
     <p
-      class="mt-5 max-w-3xl text-sm text-muted"
+      class="reveal mt-6 max-w-3xl text-sm text-muted"
       set:html={tr(date ? "download.choose.pointsTo" : "download.choose.pointsToUndated", {
         version,
         date: date ? formatDate(date) : "",
@@ -87,33 +94,394 @@ const faq = words.faq.items;
     />
   </section>
 
-  <div class="prose-page">
-    <h2 id="install">{words.install.heading}</h2>
-    <ol>
-      {words.install.items.map((item) => (
-        <li set:html={rich(item)} />
+  <section
+    class="mt-16"
+    aria-labelledby="install"
+  >
+    <p class="eyebrow reveal">{words.install.eyebrow}</p>
+    <h2
+      id="install"
+      class="reveal mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"
+    >
+      {words.install.heading}
+    </h2>
+    <ol class="dl-reel reveal mt-10">
+      {words.install.items.map((item, index) => (
+        <li class="dl-frame">
+          <div
+            class:list={["dl-scene", `dl-scene-${index + 1}`]}
+            aria-hidden="true"
+          >
+            {index === 0 && (
+              <>
+                <span class="dl-zip">.app</span>
+                <span class="dl-arrow">→</span>
+                <span class="dl-folder">
+                  <span class="dl-folder-tab" />
+                  Apps
+                </span>
+              </>
+            )}
+            {index === 1 && (
+              <div class="dl-dialog">
+                <p class="dl-dialog-title">Privacy & Security</p>
+                <p class="dl-dialog-line">“Quota” was blocked</p>
+                <span class="dl-dialog-btn">Open Anyway</span>
+              </div>
+            )}
+            {index === 2 && (
+              <div class="dl-menubar">
+                <span class="dl-menubar-item">Quota</span>
+                <span class="dl-menubar-pill">
+                  <span class="dl-menubar-dot" />
+                  12%
+                </span>
+              </div>
+            )}
+          </div>
+          <p class="dl-frame-num">{String(index + 1).padStart(2, "0")}</p>
+          <h3 class="dl-frame-title">{item.title}</h3>
+          <p
+            class="dl-frame-text"
+            set:html={rich(item.text)}
+          />
+        </li>
       ))}
     </ol>
-    <p>{t("download.install.once", { notarisation: t("pending.notarisation") })}</p>
+  </section>
 
-    <h2 id="verify">{words.verify.heading}</h2>
-    <p set:html={tr("download.verify.text")} />
-    <p>
-      <code>shasum -a 256 -c Quota-{version}-arm64.zip.sha256</code>
-    </p>
-
-    <h2 id="faq">{words.faq.heading}</h2>
-    <Faq items={faq} />
-  </div>
-
-  <div class="mt-12">
-    <DownloadButton
-      version={version}
-      detail={false}
-    />
+  <section
+    class="mt-16"
+    aria-labelledby="verify"
+  >
+    <p class="eyebrow reveal">{words.verify.eyebrow}</p>
+    <h2
+      id="verify"
+      class="reveal mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"
+    >
+      {words.verify.heading}
+    </h2>
     <p
-      class="mt-4 text-sm text-muted"
-      set:html={tr("download.curious")}
+      class="reveal mt-3 max-w-3xl text-muted"
+      set:html={tr("download.verify.text")}
     />
-  </div>
+    <div
+      class="dl-term reveal mt-8"
+      style="--reveal-delay: 80ms"
+    >
+      <div
+        class="dl-term-chrome"
+        aria-hidden="true"
+      >
+        <span class="dl-term-dot" />
+        <span class="dl-term-dot" />
+        <span class="dl-term-dot" />
+        <span class="dl-term-title">{words.verify.terminal}</span>
+      </div>
+      <pre class="dl-term-body"><code><span class="dl-term-prompt">$</span> shasum -a 256 -c Quota-{version}-arm64.zip.sha256
+<span class="dl-term-ok">Quota-{version}-arm64.zip: OK</span></code></pre>
+    </div>
+  </section>
+
+  <section
+    class="mt-16"
+    aria-labelledby="faq"
+  >
+    <h2
+      id="faq"
+      class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
+    >
+      {words.faq.heading}
+    </h2>
+    <div class="mt-3 max-w-3xl">
+      <Faq items={faq} />
+    </div>
+  </section>
 </Page>
+
+<style>
+  .dl-builds {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 40rem) {
+    .dl-builds {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .dl-build {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--c-line);
+    border-radius: 0.9rem;
+    background: var(--c-surface);
+    padding: 1.25rem 1.35rem 1.35rem;
+    box-shadow: 5px 5px 0 var(--c-shadow);
+  }
+  .dl-build-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .dl-build-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.25rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .dl-reel {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+    border: 2px solid var(--c-line);
+    border-radius: 1rem;
+    background: var(--c-surface);
+    box-shadow: 6px 6px 0 var(--c-shadow);
+    overflow: hidden;
+  }
+  @media (min-width: 52rem) {
+    .dl-reel {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .dl-frame {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.3rem 1.4rem;
+  }
+  .dl-frame + .dl-frame {
+    border-top: 2px solid var(--c-line);
+  }
+  @media (min-width: 52rem) {
+    .dl-frame + .dl-frame {
+      border-top: 0;
+      border-left: 2px solid var(--c-line);
+    }
+  }
+  .dl-scene {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    min-height: 9rem;
+    margin-bottom: 1.1rem;
+    border: 2px dashed color-mix(in srgb, var(--c-line) 45%, transparent);
+    border-radius: 0.75rem;
+    background: var(--c-bg);
+    padding: 1rem;
+  }
+  .dl-scene-1 {
+    background: color-mix(in srgb, var(--c-hl) 28%, var(--c-bg));
+  }
+  .dl-scene-2 {
+    background: color-mix(in srgb, var(--c-pop) 22%, var(--c-bg));
+  }
+  .dl-scene-3 {
+    background: color-mix(in srgb, var(--c-lime) 22%, var(--c-bg));
+  }
+  .dl-zip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.4rem;
+    height: 4rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.35rem;
+    background: var(--c-surface);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.7rem;
+    font-weight: 800;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .dl-arrow {
+    font-size: 1.4rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .dl-folder {
+    position: relative;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 4.4rem;
+    height: 3.2rem;
+    margin-top: 0.55rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0 0.45rem 0.45rem 0.45rem;
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding-bottom: 0.35rem;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .dl-folder-tab {
+    position: absolute;
+    top: -0.55rem;
+    left: -2px;
+    width: 1.6rem;
+    height: 0.55rem;
+    border: 2px solid var(--c-line);
+    border-bottom: 0;
+    border-radius: 0.3rem 0.3rem 0 0;
+    background: var(--c-accent);
+  }
+  .dl-dialog {
+    width: 100%;
+    max-width: 11.5rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.55rem;
+    background: var(--c-surface);
+    padding: 0.65rem 0.7rem 0.75rem;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .dl-dialog-title {
+    margin: 0;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .dl-dialog-line {
+    margin: 0.35rem 0 0.55rem;
+    font-size: 0.72rem;
+    color: var(--c-muted);
+  }
+  .dl-dialog-btn {
+    display: inline-block;
+    border: 2px solid var(--c-line);
+    border-radius: 0.35rem;
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    padding: 0.2rem 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 800;
+  }
+  .dl-menubar {
+    display: flex;
+    width: 100%;
+    max-width: 12rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.55rem;
+    background: var(--c-surface);
+    padding: 0.45rem 0.55rem;
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .dl-menubar-item {
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .dl-menubar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--c-line);
+    border-radius: 999px;
+    background: var(--c-lime);
+    color: var(--c-on-hl);
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.7rem;
+    font-weight: 800;
+  }
+  .dl-menubar-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--c-on-hl);
+  }
+  .dl-frame-num {
+    margin: 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--c-muted);
+  }
+  .dl-frame-title {
+    margin: 0.35rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .dl-frame-text {
+    margin: 0.55rem 0 0;
+    color: var(--c-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .dl-frame-text :global(code) {
+    font-size: 0.88em;
+  }
+
+  .dl-term {
+    --term-bg: #14110f;
+    --term-fg: #fff4d6;
+    --term-muted: color-mix(in srgb, var(--term-fg) 55%, transparent);
+    --term-ok: #7cff6b;
+    max-width: 42rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.9rem;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    box-shadow: 6px 6px 0 var(--c-shadow);
+    overflow: hidden;
+  }
+  .dl-term-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-bottom: 2px solid color-mix(in srgb, var(--term-fg) 18%, transparent);
+    padding: 0.7rem 0.9rem;
+  }
+  .dl-term-dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+  }
+  .dl-term-dot:nth-child(1) {
+    background: #ff6b7a;
+  }
+  .dl-term-dot:nth-child(2) {
+    background: #ffd21f;
+  }
+  .dl-term-dot:nth-child(3) {
+    background: #7cff6b;
+  }
+  .dl-term-title {
+    margin-left: 0.5rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--term-muted);
+  }
+  .dl-term-body {
+    margin: 0;
+    padding: 1.1rem 1.15rem 1.25rem;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.88rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    color: var(--term-fg);
+  }
+  .dl-term-prompt {
+    color: var(--term-ok);
+    margin-right: 0.4rem;
+  }
+  .dl-term-ok {
+    display: block;
+    margin-top: 0.65rem;
+    color: var(--term-ok);
+  }
+</style>

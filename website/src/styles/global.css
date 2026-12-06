@@ -89,7 +89,7 @@
     color: var(--c-fg);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 7rem;
   }
   body {
     min-height: 100dvh;
@@ -214,6 +214,7 @@
   /* A sticker label. Used on cards and footer headings, never above a page heading. */
   .eyebrow {
     @apply inline-block -rotate-2 rounded-md border-2 border-line bg-hl px-2 py-0.5 text-xs font-semibold tracking-wide text-on-hl uppercase;
+    box-shadow: 2px 2px 0 var(--color-white);
   }
   .marker {
     @apply inline-block -rotate-1 rounded-lg border-2 border-line bg-hl px-3 text-on-hl;

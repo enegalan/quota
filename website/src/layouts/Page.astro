@@ -51,7 +51,7 @@ const breadcrumbs = {
   <div class="container-page py-12 md:py-16">
     <nav
       aria-label={t("layout.breadcrumb")}
-      class="text-sm text-muted"
+      class="reveal text-sm text-muted"
     >
       <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
         {crumbs.map((crumb, index) => (
@@ -71,7 +71,7 @@ const breadcrumbs = {
         ))}
       </ol>
     </nav>
-    <h1 class="reveal mt-6 max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+    <h1 class="reveal mt-6 max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
       {heading ?? title}
     </h1>
     {lead && <p class="reveal mt-5 max-w-3xl text-lg text-muted text-pretty sm:text-xl">{lead}</p>}

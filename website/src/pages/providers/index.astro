@@ -4,24 +4,28 @@ import StatusBadge from "../../components/StatusBadge.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { PROVIDERS } from "../../data/providers.ts";
 import { loadCatalogue } from "../../lib/catalogue.ts";
-import { latestVersion } from "../../lib/changelog.ts";
 import { SITE, href } from "../../lib/site.ts";
 import { PROVIDER_LOGOS } from "../../data/provider-logos.ts";
 import { localizedProviders } from "../../i18n/providers.ts";
 import { localeOf, useI18n } from "../../i18n/index.ts";
 
-const version = latestVersion().version;
-const { t, tr } = useI18n(Astro);
+const { t, tr, version } = useI18n(Astro);
 const providers = localizedProviders(localeOf(Astro));
 const known = new Set(PROVIDERS.map((p) => p.providersMdName ?? p.name));
 const upcoming = loadCatalogue().filter((row) => !known.has(row.name));
 
-const statusKey = (status: string) => {
+const STATUS_ORDER = ["next", "candidate", "planned", "research"] as const;
+type UpcomingStatus = (typeof STATUS_ORDER)[number];
+
+const statusKey = (status: string): UpcomingStatus => {
   const key = status.toLowerCase();
-  return (
-    (["next", "candidate", "planned", "research"] as const).find((k) => k === key) ?? "research"
-  );
+  return STATUS_ORDER.find((k) => k === key) ?? "research";
 };
+
+const upcomingGroups = STATUS_ORDER.map((status) => ({
+  status,
+  rows: upcoming.filter((row) => statusKey(row.status) === status),
+})).filter((group) => group.rows.length > 0);
 ---
 
 <Page
@@ -30,35 +34,49 @@ const statusKey = (status: string) => {
   path="/providers/"
   lead={t("providers.indexLead")}
 >
-  <section aria-labelledby="in-the-app">
-    <h2
-      id="in-the-app"
-      class="reveal text-2xl font-semibold tracking-tight"
-    >
-      {t("providers.today.heading")}
-    </h2>
-    <p class="mt-2 text-muted">{t("providers.today.text", { version })}</p>
-    <ul class="mt-6">
+  <section aria-label={t("providers.indexTitle")}>
+    <ul class="provider-roster">
       {providers.map((provider, i) => (
-        <li class="editorial-item reveal py-6" style={`--reveal-delay: ${(i % 3) * 70}ms`}>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="flex items-center gap-3 text-lg font-semibold">
-              {PROVIDER_LOGOS[provider.slug] && <img src={href(`/providers/${PROVIDER_LOGOS[provider.slug]!.file}`)} alt="" width="32" height="32" class="rounded-md" />}
-              {provider.name}
-            </h3>
-            <StatusBadge status={provider.status} />
+        <li
+          class="provider-ticket reveal"
+          style={`--reveal-delay: ${(i % 3) * 70}ms`}
+        >
+          <div class="provider-rail">
+            {PROVIDER_LOGOS[provider.slug] ? (
+              <img
+                src={href(`/providers/${PROVIDER_LOGOS[provider.slug]!.file}`)}
+                alt=""
+                width="40"
+                height="40"
+              />
+            ) : (
+              <span
+                class="provider-rail-fallback"
+                aria-hidden="true"
+              >
+                {provider.name.slice(0, 1)}
+              </span>
+            )}
           </div>
-          <p class="mt-1 text-sm text-muted">{provider.kind}</p>
-          <p class="mt-3">{provider.summary}</p>
-          <p class="mt-3 text-sm">
-            <span class="font-semibold">{t("providers.today.measures")}</span>
-            {provider.measures.map((m) => m.name).join(", ")}
-          </p>
+          <div class="provider-main">
+            <div class="provider-top">
+              <div class="min-w-0">
+                <h3 class="text-lg font-semibold tracking-tight sm:text-xl">{provider.name}</h3>
+                <p class="provider-kind">{provider.kind}</p>
+              </div>
+              <StatusBadge status={provider.status} />
+            </div>
+            <p class="mt-3 text-muted">{provider.summary}</p>
+            <p class="provider-measures">
+              <span class="provider-measures-label">{t("providers.today.measures")}</span>
+              {provider.measures.map((measure) => measure.name).join(" · ")}
+            </p>
+          </div>
         </li>
       ))}
     </ul>
     <p
-      class="mt-6 max-w-3xl text-sm text-muted"
+      class="mt-6 max-w-4xl text-sm text-muted"
       set:html={tr("providers.today.legend")}
     />
   </section>
@@ -77,48 +95,31 @@ const statusKey = (status: string) => {
       class="mt-2 max-w-3xl text-muted"
       set:html={tr("providers.notYet.text")}
     />
-    <div class="reveal mt-6 overflow-x-auto rounded-xl border-2 border-line bg-surface">
-      <table class="w-full min-w-[36rem] text-left text-sm">
-        <caption class="sr-only">{t("providers.notYet.caption")}</caption>
-        <thead class="border-b-2 border-line text-muted">
-          <tr>
-            <th
-              scope="col"
-              class="px-4 py-3 font-semibold"
-            >
-              {t("providers.notYet.provider")}
-            </th>
-            <th
-              scope="col"
-              class="px-4 py-3 font-semibold"
-            >
-              {t("providers.notYet.status")}
-            </th>
-            <th
-              scope="col"
-              class="px-4 py-3 font-semibold"
-            >
-              {t("providers.notYet.paces")}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {upcoming.map((row) => (
-            <tr class="border-b border-line last:border-0">
-              <th
-                scope="row"
-                class="px-4 py-3 font-semibold"
-              >
-                {row.name}
-              </th>
-              <td class="px-4 py-3">
-                <StatusBadge status={statusKey(row.status)} />
-              </td>
-              <td class="px-4 py-3 text-muted">{row.paces}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div
+      class="upcoming-board reveal mt-8"
+      aria-label={t("providers.notYet.caption")}
+    >
+      {upcomingGroups.map((group) => (
+        <section
+          class="upcoming-group"
+          aria-labelledby={`upcoming-${group.status}`}
+        >
+          <h3
+            id={`upcoming-${group.status}`}
+            class="eyebrow"
+          >
+            {t(`status.${group.status}`)}
+          </h3>
+          <ul class="upcoming-group-list">
+            {group.rows.map((row) => (
+              <li class="upcoming-card">
+                <p class="upcoming-name">{row.name}</p>
+                <p class="upcoming-paces">{row.paces}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
     <p
       class="mt-4 text-sm text-muted"
@@ -133,3 +134,126 @@ const statusKey = (status: string) => {
     <DownloadButton version={version} />
   </div>
 </Page>
+
+<style>
+  .provider-roster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .provider-ticket {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    overflow: hidden;
+    border: 2px solid var(--c-line);
+    border-radius: 0.75rem;
+    background: var(--c-surface);
+    box-shadow: 4px 4px 0 var(--c-shadow);
+  }
+  @media (min-width: 40rem) {
+    .provider-ticket {
+      grid-template-columns: 5rem minmax(0, 1fr);
+    }
+  }
+  .provider-rail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 2px solid var(--c-line);
+    background: var(--c-surface);
+    color: var(--c-fg);
+  }
+  .provider-rail img {
+    display: block;
+    border-radius: 0.45rem;
+  }
+  .provider-rail-fallback {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .provider-main {
+    padding: 1rem 1.1rem 1.15rem;
+  }
+  @media (min-width: 40rem) {
+    .provider-main {
+      padding: 1.15rem 1.35rem 1.25rem;
+    }
+  }
+  .provider-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+  }
+  .provider-kind {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+  .provider-measures {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.45;
+    color: var(--c-fg);
+  }
+  .provider-measures-label {
+    margin-right: 0.4rem;
+    font-family: var(--font-sans);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+  }
+  .upcoming-board {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 40rem) {
+    .upcoming-board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .upcoming-board {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .upcoming-group-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .upcoming-card {
+    padding: 0.85rem 0.95rem;
+    border: 2px solid var(--c-line);
+    border-radius: 0.65rem;
+    background: var(--c-surface);
+    box-shadow: 3px 3px 0 var(--c-shadow);
+  }
+  .upcoming-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .upcoming-paces {
+    margin: 0.4rem 0 0;
+    color: var(--c-muted);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+</style>
