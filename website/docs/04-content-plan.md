@@ -60,7 +60,7 @@ Home page meta description (148 characters): _Quota is a macOS menu bar app that
 4. **Language.** Proposal: English only at launch, with a localised version under a locale prefix later.
 5. **Signing and notarisation.** The README implies the app is not notarised (the user has to click "Open Anyway"). If notarisation is planned, the installation section changes; decide how much to promise.
 6. **Third-party marks.** Confirm whether the names and logos of Claude, Cursor, Codex, Copilot and the others may be used, and add a notice that Quota is not affiliated with or endorsed by them.
-7. **Analytics.** None, or a cookie-free option declared in `/privacy/`.
+7. **Analytics.** GoatCounter on the website for anonymous page views. The app stays without analytics. Not mentioned on `/privacy/` (that page is about the app).
 8. **Download link.** Point to `releases/latest` or resolve the `.zip` by architecture. With a static site, the safe choice is `releases/latest` plus text explaining which to pick (`arm64` for Apple Silicon, `x86_64` for Intel).
 
 ## Content risks

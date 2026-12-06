@@ -8,6 +8,7 @@ export const SITE = {
   docsUrl: "https://github.com/enegalan/quota#readme",
   issuesUrl: "https://github.com/enegalan/quota/issues",
   contributingUrl: "https://github.com/enegalan/quota/blob/main/DEVELOPMENT.md",
+  goatcounter: "https://quota.goatcounter.com/count",
 } as const;
 
 /** Absolute URL path under the configured base (`/quota`). */

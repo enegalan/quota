@@ -52,4 +52,4 @@ Written so they can be refuted, with a metric and a direction:
 2. Including the fix for the macOS block next to the button will reduce "won't open" issues. Metric: issues on that topic per release.
 3. The interactive calculator will make more visitors reach the download page. Metric: percentage of sessions with the calculator that go on to `/download/`.
 
-Without cookie-based analytics, measurement will use anonymous counters (see 01-seo.md) and the download count from GitHub Releases.
+Measurement uses anonymous page views (see 01-seo.md) and the download count from GitHub Releases.

@@ -71,4 +71,4 @@ In order of expected value, all optional after launch:
 
 ## Measurement
 
-Sign up for Google Search Console and Bing Webmaster Tools. No cookies or third-party analytics, to stay consistent with the privacy message; if analytics are wanted, use a cookie-free option (for example Plausible or GoatCounter) and declare it in `/privacy/`.
+Sign up for Google Search Console and Bing Webmaster Tools. Page views use GoatCounter (no cookies). Download counts come from GitHub Releases.
