@@ -45,11 +45,30 @@ const figuresFor = (date: string): { planned: number; used: number } | null => {
 ---
 
 <div class="card h-full p-3 sm:p-5">
-  <div class="flex items-baseline justify-between">
+  <div class="flex items-baseline justify-between gap-3">
     <h3 class="text-base font-semibold">{monthLabel}</h3>
     <p class="text-sm text-muted">{t("product.calendar.daily")}</p>
   </div>
-  <table class="mt-4 w-full table-fixed border-separate border-spacing-0.5 text-center sm:border-spacing-1">
+  <ul
+    class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold"
+    aria-label={t("product.calendar.caption", { month: monthLabel })}
+  >
+    <li class="flex items-center gap-1.5">
+      <span
+        class="inline-block size-2 rounded-sm bg-fg"
+        aria-hidden="true"
+      />
+      {t("product.calendar.planned")}
+    </li>
+    <li class="flex items-center gap-1.5 text-muted">
+      <span
+        class="inline-block size-2 rounded-sm bg-muted"
+        aria-hidden="true"
+      />
+      {t("product.calendar.used")}
+    </li>
+  </ul>
+  <table class="mt-3 w-full table-fixed border-separate border-spacing-0.5 text-center sm:border-spacing-1">
     <caption class="sr-only">{t("product.calendar.caption", { month: monthLabel })}</caption>
     <thead>
       <tr>
@@ -87,8 +106,12 @@ const figuresFor = (date: string): { planned: number; used: number } | null => {
                   </span>
                   {figures && (
                     <>
-                      <span>{pct(figures.planned)}</span>
+                      <span>
+                        <span class="sr-only">{t("product.calendar.planned")}: </span>
+                        {pct(figures.planned)}
+                      </span>
                       <span class:list={[isToday ? "opacity-70" : "text-muted"]}>
+                        <span class="sr-only">{t("product.calendar.used")}: </span>
                         {pct(figures.used)}
                       </span>
                     </>

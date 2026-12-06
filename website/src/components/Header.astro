@@ -138,7 +138,10 @@ const isCurrent = (target: string) =>
       if (event.target instanceof Node && !menu.contains(event.target)) close();
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && menu.open) close();
+      if (event.key !== "Escape" || !menu.open) return;
+      close();
+      const summary = menu.querySelector("summary");
+      if (summary instanceof HTMLElement) summary.focus();
     });
   }
 </script>

@@ -24,6 +24,7 @@ interface Props {
 }
 
 const WEIGHT_MAX = 5;
+const WEIGHT_OPTIONS = Array.from({ length: WEIGHT_MAX + 1 }, (_, weight) => weight);
 const USED_MAX = 100;
 const USED_STEP = 1;
 const USED_JUMP = 5;
@@ -88,9 +89,34 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
 
   const onTrackPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault();
+    event.currentTarget.focus();
     dragging.current = true;
     event.currentTarget.setPointerCapture(event.pointerId);
     setUsedFromClientX(event.clientX);
+  };
+
+  const onRadioKeyDown = <T extends string | number>(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    options: readonly T[],
+    current: T,
+    onSelect: (value: T) => void,
+  ) => {
+    const currentIndex = options.indexOf(current);
+    if (currentIndex < 0) return;
+    const delta =
+      event.key === "ArrowRight" || event.key === "ArrowDown"
+        ? 1
+        : event.key === "ArrowLeft" || event.key === "ArrowUp"
+          ? -1
+          : 0;
+    if (delta === 0) return;
+    event.preventDefault();
+    const next = options[(currentIndex + delta + options.length) % options.length]!;
+    onSelect(next);
+    const group = event.currentTarget.closest('[role="radiogroup"]');
+    requestAnimationFrame(() => {
+      group?.querySelector<HTMLElement>(`[role="radio"][data-value="${next}"]`)?.focus();
+    });
   };
 
   const onTrackPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -237,9 +263,19 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
                     key={item.id}
                     type="button"
                     role="radio"
+                    data-value={item.id}
                     aria-checked={selected}
-                    className={`calc-policy${selected ? "is-on" : ""}`}
+                    tabIndex={selected ? 0 : -1}
+                    className={`calc-policy${selected ? " is-on" : ""}`}
                     onClick={() => setPolicy(item.id)}
+                    onKeyDown={(event) =>
+                      onRadioKeyDown(
+                        event,
+                        policies.map((entry) => entry.id),
+                        policy,
+                        setPolicy,
+                      )
+                    }
                   >
                     {item.label}
                   </button>
@@ -320,16 +356,23 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
                         {weekdayNames.short[index]}
                       </span>
                       <div className="calc-eq-chips">
-                        {Array.from({ length: WEIGHT_MAX + 1 }, (_, weight) => {
+                        {WEIGHT_OPTIONS.map((weight) => {
                           const selected = value === weight;
                           return (
                             <button
                               key={weight}
                               type="button"
                               role="radio"
+                              data-value={weight}
                               aria-checked={selected}
-                              className={`calc-eq-chip${selected ? "is-on" : ""}`}
+                              tabIndex={selected ? 0 : -1}
+                              className={`calc-eq-chip${selected ? " is-on" : ""}`}
                               onClick={() => setWeight(day, weight)}
+                              onKeyDown={(event) =>
+                                onRadioKeyDown(event, WEIGHT_OPTIONS, value, (next) =>
+                                  setWeight(day, next),
+                                )
+                              }
                             >
                               {weight}
                             </button>

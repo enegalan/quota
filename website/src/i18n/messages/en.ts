@@ -27,6 +27,7 @@ export const en = {
   },
 
   layout: {
+    skipToContent: "Skip to content",
     breadcrumb: "Breadcrumb",
     titleWithSite: "{title} - {site}",
   },
@@ -366,6 +367,8 @@ export const en = {
     calendar: {
       daily: "Daily plan",
       caption: "{month}: each day shows the planned share of the quota and how much was used",
+      planned: "Planned",
+      used: "Used",
     },
     history: {
       title: "Usage history",
@@ -621,11 +624,11 @@ export const en = {
         },
         {
           title: "Allow the first open",
-          text: "If macOS blocks it, open **System Settings > Privacy & Security**, click **Open Anyway** next to Quota and confirm.",
+          text: "Open Quota from Applications. If macOS blocks it, open **System Settings > Privacy & Security**, click **Open Anyway** next to Quota and confirm.",
         },
         {
           title: "Connect a provider",
-          text: "Add an AI subscription. Today's allowance shows up in the menu bar.",
+          text: "Add an AI subscription. Quota shows the provider's reported limits; set a quota for a daily allowance.",
         },
       ],
     },

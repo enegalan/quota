@@ -44,7 +44,7 @@ const { items } = Astro.props;
       (event) => {
         const opened = event.target;
         if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
-        faq.querySelectorAll("details.faq-item").forEach((item) => {
+        faq.querySelectorAll<HTMLDetailsElement>("details.faq-item").forEach((item) => {
           if (item !== opened) item.open = false;
         });
       },

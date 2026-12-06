@@ -65,7 +65,7 @@ const faq = words.faq.items;
       aria-label={words.requests.caption}
     >
       <div class="request-band-head">
-        <p class="sticker bg-accent">{words.requests.onWire}</p>
+        <p class="sticker bg-accent text-on-accent">{words.requests.onWire}</p>
         <p class="request-band-lead">{words.requests.onWireLead}</p>
       </div>
       <ul class="request-packets">
@@ -250,9 +250,11 @@ const faq = words.faq.items;
   }
   .request-disk .request-band-head {
     background: var(--c-accent);
+    color: var(--c-on-accent);
   }
   .request-sticker-disk {
     background: var(--c-hl);
+    color: var(--c-on-hl);
   }
   .request-band-lead {
     margin: 0;
