@@ -201,14 +201,14 @@ export const en = {
       heading: "Questions and limits",
       items: [
         {
-          question: "Which Macs does Quota run on?",
+          question: "What macOS versions does Quota run on?",
           answer:
-            "Only macOS. Quota needs {macos} or later, and there are separate builds for Apple Silicon and Intel.",
+            "Quota needs {macos} or later, and there are separate builds for Apple Silicon and Intel.",
         },
         {
           question: "Why does macOS ask me to confirm the first launch?",
           answer:
-            "Quota is not notarised, so macOS blocks the first launch. Open System Settings, go to Privacy & Security and choose Open Anyway. This happens once.",
+            "Quota is not notarised, so macOS blocks the first launch. Open System Settings, go to Privacy & Security and choose Open Anyway. This happens once per install.",
         },
         {
           question: "Why is Quota not sandboxed?",
@@ -281,9 +281,9 @@ export const en = {
     },
     example: {
       heading: "Pick a shape",
-      lead: "Same leftover. Different weekday weights.",
+      lead: "Same leftover. A different share for each weekday.",
       today: "Today {percent}%",
-      caption: "Three weekday-weight shapes for the same leftover",
+      caption: "Three ways to split the same leftover across the week",
       shapes: {
         even: { name: "Even", blurb: "Same every day." },
         weekdays: { name: "Weekdays", blurb: "Weekends off." },
@@ -291,30 +291,34 @@ export const en = {
       },
     },
     tryIt: {
+      eyebrow: "Live panel",
       heading: "Try it",
-      text: "The calculator below runs the same rules for the even, weekdays-only and custom-weight policies.",
+      text: "Same rules as Quota. Split what is left evenly, on weekdays only, or give each weekday its own share.",
     },
     which: "Which services Quota reads: [see the provider list](/providers/).",
   },
 
   calculator: {
-    used: "Used before today (% of the plan)",
-    policy: "Policy",
-    policyEven: "Every day the same",
-    policyWeekdays: "Weekdays only",
-    policyCustom: "Custom weights per weekday",
+    panel: "Planner",
+    used: "Used before today",
+    increase: "Increase",
+    decrease: "Decrease",
+    policy: "How to split",
+    policyEven: "Every day",
+    policyWeekdays: "Weekdays",
+    policyCustom: "Custom",
     today: "Today",
-    useToday: "Use today's date",
-    renewal: "Renews on (last day of the period)",
+    useToday: "Now",
+    renewal: "Renews",
     datePicker: {
       choose: "Choose a date",
       previousMonth: "Previous month",
       nextMonth: "Next month",
     },
-    weights: "Weight of each weekday (0 skips the day)",
-    prompt: "Enter a usage between 0 and 100.",
+    weights: "Share per weekday",
+    weightsHint: "Higher gets more of what is left. 0 skips that day.",
     nothingToPlan:
-      "No day is left to plan, so Quota keeps the remaining {remaining} unplanned. Check that the renewal date is not before today and that at least one day has a weight above 0.",
+      "No day is left to plan, so Quota keeps the remaining {remaining} unplanned. Check that the renewal date is not before today and that at least one day is above 0.",
     plannedFor: "Planned for {date}",
     left: {
       one: "{remaining} left across {count} day, to the end of {end}.",
@@ -584,11 +588,6 @@ export const en = {
           question: "Does Quota collect analytics?",
           answer:
             "The app's code contains two kinds of network request: the provider requests and the update check. There is no analytics or crash reporting in them.",
-        },
-        {
-          question: "Why is Quota not sandboxed?",
-          answer:
-            "It has to read the local state of provider apps and make network requests on your behalf. The entitlement set is kept to the minimum, and the only one declared turns the App Sandbox off.",
         },
       ],
     },

@@ -203,14 +203,18 @@ const dayLabels = weekdays("short");
     class="mt-16"
     aria-labelledby="try-it"
   >
+    <p class="eyebrow reveal">{words.tryIt.eyebrow}</p>
     <h2
       id="try-it"
-      class="reveal text-2xl font-semibold tracking-tight sm:text-3xl"
+      class="reveal mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
     >
       {words.tryIt.heading}
     </h2>
-    <p class="mt-2 max-w-3xl text-muted">{words.tryIt.text}</p>
-    <div class="mt-6 max-w-4xl">
+    <p class="reveal mt-2 max-w-3xl text-muted">{words.tryIt.text}</p>
+    <div
+      class="reveal mt-8 max-w-5xl"
+      style="--reveal-delay: 80ms"
+    >
       <Calculator
         client:only="react"
         locale={locale}

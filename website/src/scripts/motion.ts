@@ -100,6 +100,43 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
     return () => active.forEach((animation) => { animation.stop(); controls.delete(animation); });
   }, { amount: 0.15 }));
 
+  document.querySelectorAll<HTMLElement>("main .count-up").forEach((element, index) => {
+    const target = Number(element.dataset.countTo);
+    if (!Number.isFinite(target)) return;
+    const decimals = Number.isFinite(Number(element.dataset.countDecimals))
+      ? Number(element.dataset.countDecimals)
+      : 2;
+    const template = element.dataset.countTemplate ?? "{n}";
+    const format = (value: number) => template.replace("{n}", value.toFixed(decimals));
+    let played = false;
+    element.textContent = format(0);
+    observers.push(inView(element, () => {
+      if (played) {
+        element.textContent = format(target);
+        return;
+      }
+      played = true;
+      const animation = animate(0, target, {
+        duration: 1.05,
+        ease: [0.16, 1, 0.3, 1],
+        delay: index * 0.08,
+        onUpdate: (value) => {
+          element.textContent = format(value);
+        },
+        onComplete: () => {
+          element.textContent = format(target);
+          controls.delete(animation);
+        },
+      });
+      controls.add(animation);
+      return () => {
+        animation.stop();
+        controls.delete(animation);
+        element.textContent = format(target);
+      };
+    }, { amount: 0.35 }));
+  });
+
   reducedMotion.addEventListener("change", (event) => {
     if (!event.matches) return;
     observers.forEach((stop) => stop());
@@ -112,6 +149,16 @@ if (!reducedMotion.matches && "IntersectionObserver" in window) {
     document.querySelectorAll<HTMLElement | SVGElement>(".pop-card, .pop-bar, .shape-bar, .history-bar").forEach((element) => {
       element.style.removeProperty("opacity");
       element.style.removeProperty("transform");
+    });
+    document.querySelectorAll<HTMLElement>("main .count-up").forEach((element) => {
+      const target = Number(element.dataset.countTo);
+      if (!Number.isFinite(target)) return;
+      const decimals = Number(element.dataset.countDecimals ?? "2");
+      const template = element.dataset.countTemplate ?? "{n}";
+      element.textContent = template.replace(
+        "{n}",
+        target.toFixed(Number.isFinite(decimals) ? decimals : 2),
+      );
     });
   });
 }

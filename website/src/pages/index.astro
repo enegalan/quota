@@ -104,7 +104,12 @@ const jsonLd = [
     <div class="comparison mt-10 grid md:grid-cols-2">
       <div class="reveal p-7 sm:p-10">
         <p class="eyebrow">{t("home.problem.dashboardLabel")}</p>
-        <p class="mt-4 text-3xl font-semibold tabular-nums">
+        <p
+          class="count-up mt-4 text-3xl font-semibold tabular-nums"
+          data-count-to={USED_OVERALL}
+          data-count-decimals="1"
+          data-count-template={t("home.problem.dashboardValue", { percent: "{n}" })}
+        >
           {t("home.problem.dashboardValue", { percent: USED_OVERALL.toFixed(1) })}
         </p>
         <p class="mt-2 text-muted">{t("home.problem.dashboardText")}</p>
@@ -114,7 +119,12 @@ const jsonLd = [
         style="--reveal-delay: 90ms"
       >
         <p class="eyebrow">{t("home.problem.quotaLabel")}</p>
-        <p class="mt-4 text-3xl font-semibold tabular-nums">
+        <p
+          class="count-up mt-4 text-3xl font-semibold tabular-nums"
+          data-count-to={TODAY_PLANNED}
+          data-count-decimals="2"
+          data-count-template={t("home.problem.quotaValue", { percent: "{n}" })}
+        >
           {t("home.problem.quotaValue", { percent: fmt(TODAY_PLANNED) })}
         </p>
         <p class="mt-2">{t("home.problem.quotaText")}</p>
@@ -217,7 +227,7 @@ const jsonLd = [
     class="private-band"
     aria-labelledby="privacy"
   >
-    <div class="container-page">
+    <div class="container-page mt-10">
       <h2
         id="privacy"
         class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
@@ -432,7 +442,6 @@ const jsonLd = [
   }
   .private-band {
     width: 100%;
-    padding: 4rem 0 0;
     border-block: 2px solid var(--c-line);
     background: var(--c-hl);
     color: var(--c-on-hl);
