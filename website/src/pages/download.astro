@@ -24,7 +24,12 @@ const downloads = [
   },
 ];
 
-const faq = words.faq.items;
+const faqSource = words.faq.items;
+const faq = faqSource.map((item) => ({
+  question: item.question,
+  answer: rich(item.answer),
+  html: true as const,
+}));
 ---
 
 <Page
@@ -32,7 +37,7 @@ const faq = words.faq.items;
   description={t("download.description", { version })}
   path="/download/"
   lead={t("download.lead", { version })}
-  extraJsonLd={[faqJsonLd(faq)]}
+  extraJsonLd={[faqJsonLd(faqSource)]}
 >
   <section
     aria-labelledby="choose"
@@ -113,7 +118,7 @@ const faq = words.faq.items;
           >
             {index === 0 && (
               <>
-                <span class="dl-zip">.zip</span>
+                <span class="dl-zip">.app</span>
                 <span class="dl-arrow">→</span>
                 <span class="dl-folder">
                   <span class="dl-folder-tab" />

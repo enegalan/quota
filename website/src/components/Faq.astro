@@ -1,4 +1,6 @@
 ---
+import { Plus } from "@lucide/astro";
+
 interface Props {
   items: { question: string; answer: string; html?: boolean }[];
 }
@@ -20,19 +22,13 @@ const { items } = Astro.props;
           class="faq-toggle"
           aria-hidden="true"
         >
-          <svg
-            viewBox="0 0 24 24"
+          <Plus
             class="faq-icon"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="3"
-            stroke-linecap="round"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+            stroke-width={3}
+          />
         </span>
       </summary>
-      <div class="faq-panel">
+      <div class="faq-panel prose-page">
         <div class="faq-answer">
           {item.html ? <p set:html={item.answer} /> : <p>{item.answer}</p>}
         </div>

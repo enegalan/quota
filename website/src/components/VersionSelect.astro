@@ -1,4 +1,5 @@
 ---
+import { ChevronDown } from "@lucide/astro";
 import { useI18n } from "../i18n/index.ts";
 
 interface Props {
@@ -58,18 +59,11 @@ const { t } = useI18n(Astro);
         >
           {versions[0]?.label}
         </span>
-        <svg
+        <ChevronDown
           aria-hidden="true"
-          viewBox="0 0 24 24"
           class="vs-chevron"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+          stroke-width={3}
+        />
       </button>
       <ul
         id="vs-list"

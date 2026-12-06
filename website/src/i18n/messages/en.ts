@@ -627,7 +627,7 @@ export const en = {
         },
         {
           title: "Connect a provider",
-          text: "Add an AI subscription and its renewal date. Today's allowance shows up in the menu bar.",
+          text: "Add an AI subscription. Today's allowance shows up in the menu bar.",
         },
       ],
     },
@@ -653,7 +653,7 @@ export const en = {
         {
           question: "How do I uninstall Quota?",
           answer:
-            "Quit Quota and drag Quota.app from Applications to the Trash. Its data is in the Quota folder inside ~/Library/Application Support, which you can delete too.",
+            "Quit Quota and drag Quota.app from Applications to the Trash. Its data is in the Quota folder inside `~/Library/Application Support`, which you can delete too.",
         },
       ],
     },

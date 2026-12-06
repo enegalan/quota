@@ -72,7 +72,7 @@ const dayLabels = weekdays("short");
           style={`--reveal-delay: ${i * 110}ms`}
         >
           <span class="hiw-icon">
-            <Icon name={(["plug", "refresh", "gauge", "menubar"] as const)[i]!} />
+            <Icon name={(["plug", "read", "gauge", "menubar"] as const)[i]!} />
           </span>
           <p class="mt-3 font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</p>
           <h3 class="text-lg font-semibold">{step.title}</h3>
