@@ -88,7 +88,9 @@ const figuresFor = (date: string): { planned: number; used: number } | null => {
                   {figures && (
                     <>
                       <span>{pct(figures.planned)}</span>
-                      <span class:list={[isToday ? "opacity-70" : "text-muted"]}>{pct(figures.used)}</span>
+                      <span class:list={[isToday ? "opacity-70" : "text-muted"]}>
+                        {pct(figures.used)}
+                      </span>
                     </>
                   )}
                 </div>

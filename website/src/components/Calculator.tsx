@@ -238,7 +238,7 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    className={`calc-policy${selected ? " is-on" : ""}`}
+                    className={`calc-policy${selected ? "is-on" : ""}`}
                     onClick={() => setPolicy(item.id)}
                   >
                     {item.label}
@@ -328,7 +328,7 @@ export default function Calculator({ locale, messages: words, weekdayNames, init
                               type="button"
                               role="radio"
                               aria-checked={selected}
-                              className={`calc-eq-chip${selected ? " is-on" : ""}`}
+                              className={`calc-eq-chip${selected ? "is-on" : ""}`}
                               onClick={() => setWeight(day, weight)}
                             >
                               {weight}

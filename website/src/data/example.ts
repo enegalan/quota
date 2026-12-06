@@ -46,7 +46,11 @@ export const PERIOD_END = bounds.end;
 function inventPastUsage(): Record<string, number> {
   const raw: { date: string; weight: number }[] = [];
   let sample = 0;
-  for (let ms = Date.parse(`${PERIOD_START}T00:00:00Z`); ms < Date.parse(`${TODAY}T00:00:00Z`); ms += DAY_MS) {
+  for (
+    let ms = Date.parse(`${PERIOD_START}T00:00:00Z`);
+    ms < Date.parse(`${TODAY}T00:00:00Z`);
+    ms += DAY_MS
+  ) {
     const date = new Date(ms).toISOString().slice(0, 10);
     const weekday = weekdayOf(date);
     const weekend = weekday === 1 || weekday === 7;

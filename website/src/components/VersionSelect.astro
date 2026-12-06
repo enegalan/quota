@@ -15,11 +15,12 @@ const { t } = useI18n(Astro);
   data-version-select
 >
   <!-- Keep version links available without JavaScript, collapsed by default. -->
-  <details
-    class="vs-fallback"
-  >
+  <details class="vs-fallback">
     <summary class="cursor-pointer font-semibold">{t("changelog.jump")}</summary>
-    <ul class="mt-3 flex flex-wrap gap-2 text-sm tabular-nums" aria-label={t("changelog.jump")}>
+    <ul
+      class="mt-3 flex flex-wrap gap-2 text-sm tabular-nums"
+      aria-label={t("changelog.jump")}
+    >
       {versions.map((v) => (
         <li>
           <a

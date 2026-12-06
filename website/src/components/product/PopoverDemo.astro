@@ -85,27 +85,27 @@ const {
 
 <div class="pop-wrap">
   {menuBar && (
-  <div
-    class="pop-menubar"
-    aria-hidden="true"
-  >
-    {cards.map((card) => (
-      <span class="pop-menu-item">
-        <img
-          src={href(`/providers/${card.logo}`)}
-          alt=""
-          width="16"
-          height="16"
-        />
-        {card.menu ??
-          t(card.today ? "product.popover.menuBar" : "product.popover.menuBarNoQuota", {
-            today: card.today?.used ?? 0,
-            session: card.rows[0].used,
-            weekly: (card.rows[1] ?? card.rows[0]).used,
-          })}
-      </span>
-    ))}
-  </div>
+    <div
+      class="pop-menubar"
+      aria-hidden="true"
+    >
+      {cards.map((card) => (
+        <span class="pop-menu-item">
+          <img
+            src={href(`/providers/${card.logo}`)}
+            alt=""
+            width="16"
+            height="16"
+          />
+          {card.menu ??
+            t(card.today ? "product.popover.menuBar" : "product.popover.menuBarNoQuota", {
+              today: card.today?.used ?? 0,
+              session: card.rows[0].used,
+              weekly: (card.rows[1] ?? card.rows[0]).used,
+            })}
+        </span>
+      ))}
+    </div>
   )}
   <div
     class="pop"
@@ -132,9 +132,7 @@ const {
         {card.rows.map((row, ri) => (
           <div class="pop-row">
             <div class="pop-row-head">
-              <span class="pop-row-name">
-                {row.label}
-              </span>
+              <span class="pop-row-name">{row.label}</span>
               <span class="pop-used">{t("product.popover.used", { percent: row.used })}</span>
             </div>
             <div class="pop-track">
@@ -147,24 +145,29 @@ const {
           </div>
         ))}
         {card.today && (
-        <div class="pop-today">
-          <span class="pop-today-label">{t("product.popover.today")}</span>
-          <div class="pop-row-head">
-            <span class="pop-row-name pop-today-name">{card.name}</span>
-            <span class="pop-used">
-              {t("product.popover.todayLine", { used: card.today.used, planned: card.today.planned })}
+          <div class="pop-today">
+            <span class="pop-today-label">{t("product.popover.today")}</span>
+            <div class="pop-row-head">
+              <span class="pop-row-name pop-today-name">{card.name}</span>
+              <span class="pop-used">
+                {t("product.popover.todayLine", {
+                  used: card.today.used,
+                  planned: card.today.planned,
+                })}
+              </span>
+            </div>
+            <div class="pop-track">
+              <span
+                class="pop-bar pop-bar-today"
+                style={`--p: ${card.today!.used / card.today!.planned}; --delay: ${500 + ci * 160}ms`}
+              />
+            </div>
+            <span class="pop-caption">
+              {t("product.popover.todayLeft", {
+                percent: +(card.today.planned - card.today.used).toFixed(1),
+              })}
             </span>
           </div>
-          <div class="pop-track">
-            <span
-              class="pop-bar pop-bar-today"
-              style={`--p: ${card.today!.used / card.today!.planned}; --delay: ${500 + ci * 160}ms`}
-            />
-          </div>
-          <span class="pop-caption">
-            {t("product.popover.todayLeft", { percent: +(card.today.planned - card.today.used).toFixed(1) })}
-          </span>
-        </div>
         )}
         <span class="pop-caption">{t("product.popover.updated")}</span>
       </div>

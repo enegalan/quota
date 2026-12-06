@@ -18,7 +18,5 @@ spec/0001-definition.md
 # for the same reason the specification's is preserved.
 App/quota.icon/icon.json
 
-# Website build output and generated files.
-website/dist/
-website/.astro/
-website/package-lock.json
+# Website has its own Prettier (Astro + Tailwind plugins) under website/.
+website/

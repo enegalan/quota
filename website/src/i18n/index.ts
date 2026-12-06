@@ -62,7 +62,8 @@ export function createI18n(locale: Locale) {
   /** Fill `{version}` (and any other vars) in a string taken from `m`, not via `t`. */
   const fill = (text: string, vars?: Vars) => interpolate(text, withSite(vars));
   /** Inline markup for a string that did not come from `t`, such as an array item. */
-  const rich = (text: string, codeClass?: string) => richText(fill(text), { ...options, codeClass });
+  const rich = (text: string, codeClass?: string) =>
+    richText(fill(text), { ...options, codeClass });
 
   return {
     locale,

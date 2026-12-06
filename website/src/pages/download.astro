@@ -39,9 +39,7 @@ const faq = faqSource.map((item) => ({
   lead={t("download.lead", { version })}
   extraJsonLd={[faqJsonLd(faqSource)]}
 >
-  <section
-    aria-labelledby="choose"
-  >
+  <section aria-labelledby="choose">
     <h2
       id="choose"
       class="reveal text-3xl font-semibold tracking-tight sm:text-4xl"
@@ -58,9 +56,7 @@ const faq = faqSource.map((item) => ({
         >
           <div class="dl-build-head">
             <h3 class="text-xl font-semibold tracking-tight">{item.name}</h3>
-            {item.recommended && (
-              <span class="eyebrow !rotate-0">{words.choose.recommended}</span>
-            )}
+            {item.recommended && <span class="eyebrow !rotate-0">{words.choose.recommended}</span>}
           </div>
           <p class="mt-1 text-sm text-muted">{item.chips}</p>
           <p class="mt-4">

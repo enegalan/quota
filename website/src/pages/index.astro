@@ -373,9 +373,19 @@ const jsonLd = [
       border-bottom: 0;
     }
   }
-  .comparison { overflow: hidden; border: 2px solid var(--c-line); border-radius: 1.25rem; }
-  .comparison-result { background: var(--c-hl); color: var(--c-on-hl); }
-  .comparison p.text-3xl { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; }
+  .comparison {
+    overflow: hidden;
+    border: 2px solid var(--c-line);
+    border-radius: 1.25rem;
+  }
+  .comparison-result {
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+  }
+  .comparison p.text-3xl {
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1;
+  }
   .home-steps {
     position: relative;
     display: flex;
@@ -426,8 +436,15 @@ const jsonLd = [
   .home-step:nth-child(3) .home-step-num {
     background: var(--c-accent);
   }
-  .contribution-banner { background: var(--c-hl); color: var(--c-on-hl); border: 2px solid var(--c-line); border-radius: var(--radius-xl); }
-  .contribution-banner .text-muted { color: var(--c-on-hl); }
+  .contribution-banner {
+    background: var(--c-hl);
+    color: var(--c-on-hl);
+    border: 2px solid var(--c-line);
+    border-radius: var(--radius-xl);
+  }
+  .contribution-banner .text-muted {
+    color: var(--c-on-hl);
+  }
   .feature-icon {
     display: inline-flex;
     width: 2.75rem;
@@ -482,5 +499,8 @@ const jsonLd = [
   .private-band .link {
     color: var(--c-on-hl);
   }
-  .private-band .feature-icon { background: var(--c-accent); border-color: var(--c-on-hl); }
+  .private-band .feature-icon {
+    background: var(--c-accent);
+    border-color: var(--c-on-hl);
+  }
 </style>

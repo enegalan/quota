@@ -64,8 +64,7 @@ export const en = {
     otherBuilds: "Other downloads",
     zip: "ZIP download",
     allReleases: "All releases",
-    detail:
-      "Needs {macos}+. Apple Silicon and Intel.",
+    detail: "Needs {macos}+. Apple Silicon and Intel.",
     which: "Which file do I need?",
   },
 
@@ -173,7 +172,8 @@ export const en = {
       onlyTitle: "Just connected",
       onlyText: "Usage bars and reset times for each limit the provider reports.",
       planTitle: "With a quota added",
-      planText: "Optional. Add a renewal date and Quota also works out your daily allowance and plans the days until renewal.",
+      planText:
+        "Optional. Add a renewal date and Quota also works out your daily allowance and plans the days until renewal.",
       limitsLabel: "Limits shown for {name}",
     },
     privacy: {
@@ -365,8 +365,7 @@ export const en = {
     otherQuotas: "Other quotas",
     calendar: {
       daily: "Daily plan",
-      caption:
-        "{month}: each day shows the planned share of the quota and how much was used",
+      caption: "{month}: each day shows the planned share of the quota and how much was used",
     },
     history: {
       title: "Usage history",
@@ -383,8 +382,7 @@ export const en = {
     indexTitle: "Supported AI providers",
     indexDescription:
       "See which AI coding tools Quota reads: Claude Code, Cursor, Codex, Copilot, Gemini CLI, Windsurf, Antigravity and JetBrains AI, and what each one measures.",
-    indexLead:
-      "Quota works with AI coding tools: editors, IDE assistants and command-line tools.",
+    indexLead: "Quota works with AI coding tools: editors, IDE assistants and command-line tools.",
     today: {
       measures: "Measures:",
       legend:

@@ -39,13 +39,17 @@ const { items } = Astro.props;
 
 <script>
   document.querySelectorAll(".faq").forEach((faq) => {
-    faq.addEventListener("toggle", (event) => {
-      const opened = event.target;
-      if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
-      faq.querySelectorAll("details.faq-item").forEach((item) => {
-        if (item !== opened) item.open = false;
-      });
-    }, true);
+    faq.addEventListener(
+      "toggle",
+      (event) => {
+        const opened = event.target;
+        if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
+        faq.querySelectorAll("details.faq-item").forEach((item) => {
+          if (item !== opened) item.open = false;
+        });
+      },
+      true,
+    );
   });
 </script>
 
