@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-13
+
+### Added
+
+- Usage limit reset credits in the menu bar popover for providers that expose them
+  (Claude and Codex), with a collapsible section per integration.
+- Official Quota website, published via GitHub Pages, including download, how-it-works,
+  FAQ and a daily-allowance calculator.
+
+### Changed
+
+- Popover layout stays within the available screen space so tall content no longer
+  overflows the display.
+- Reset credit results are shown only for the selected provider.
+
+### Fixed
+
+- Popover drag-and-drop reordering of integrations is more stable, including the
+  reverse-swap threshold when dragging past a neighbour.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

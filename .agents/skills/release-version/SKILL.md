@@ -29,14 +29,14 @@ with the user before editing anything.
 Before editing, find how this repo versions and verifies. Prefer existing
 docs (`CONTRIBUTING.md`, `RELEASE.md`, `Makefile`, CI workflows) over guesses.
 
-| Concern | Look for (first match wins) |
-|---------|-----------------------------|
-| Version source of truth | `App/Info.plist` (`CFBundleShortVersionString`), `package.json` `version`, `Cargo.toml` `[package].version`, `pyproject.toml` `project.version` / `tool.poetry.version`, `VERSION`, `*.podspec`, `build.gradle*` |
-| Docs that mention the version | `README.md`, `docs/`, website config |
-| Changelog | `CHANGELOG.md` (Keep a Changelog), `CHANGES.md`, `HISTORY.md` |
-| Pre-release verify | `make verify`, `make check`, `npm test` + lint, `cargo test`, CI job that gates merges |
-| Release trigger | `.github/workflows/*release*`, tag pattern `v*`, GitLab `release:` / tag pipelines |
-| Package registry | npm publish, crates.io, Homebrew tap, GitHub Release assets |
+| Concern                       | Look for (first match wins)                                                                                                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version source of truth       | `App/Info.plist` (`CFBundleShortVersionString`), `package.json` `version`, `Cargo.toml` `[package].version`, `pyproject.toml` `project.version` / `tool.poetry.version`, `VERSION`, `*.podspec`, `build.gradle*` |
+| Docs that mention the version | `README.md`, `docs/`, website config                                                                                                                                                                             |
+| Changelog                     | `CHANGELOG.md` (Keep a Changelog), `CHANGES.md`, `HISTORY.md`                                                                                                                                                    |
+| Pre-release verify            | `make verify`, `make check`, `npm test` + lint, `cargo test`, CI job that gates merges                                                                                                                           |
+| Release trigger               | `.github/workflows/*release*`, tag pattern `v*`, GitLab `release:` / tag pipelines                                                                                                                               |
+| Package registry              | npm publish, crates.io, Homebrew tap, GitHub Release assets                                                                                                                                                      |
 
 If the tag must match an in-tree version (common for app bundles), keep them
 in lockstep. If CI only trusts the tag, still bump every user-facing version
