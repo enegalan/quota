@@ -14,6 +14,8 @@ struct MainPopover: View {
     /// Active local drag. System `onDrag`/`onDrop` does not deliver drops in a
     /// MenuBarExtra window, so reordering uses a gesture and this session.
     @State private var draggedItem: PopoverDrag?
+    @State private var previousDragY: CGFloat?
+    @State private var lastSwap: (id: String, y: CGFloat)?
     /// Order while dragging. Written to preferences only when the drag ends, so
     /// mid-drag preference saves cannot cancel the gesture.
     @State private var draftItemOrder: [String: [String]] = [:]
@@ -122,19 +124,13 @@ struct MainPopover: View {
 
     /// One integration's limits and quotas.
     ///
-    /// The whole card is the integration reorder target: dropping onto another
-    /// card's body must count, not only its thin header. Rows inside keep a
-    /// higher-priority gesture so limits and quotas still reorder on their own.
+    /// The header starts an integration drag; the whole card is its drop target.
     private func integrationCard( // swiftlint:disable:this function_body_length
         _ group: PopoverIntegrationGroup
     ) -> some View {
         let rows = items(for: group)
-        return reorderable(
-            VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
-                // Hover is attached here: SwiftUI delivers it to the leaf under
-                // the pointer, so the card-level handler alone never sees the
-                // header and the open-hand cursor only appeared once a drag began.
-                HStack(spacing: LayoutMetrics.rowSpacing) {
+        return VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
+                reorderable(HStack(spacing: LayoutMetrics.rowSpacing) {
                     ProviderMark(providerID: group.integrationID, size: 20)
                     Text(
                         model.sections.all.first { $0.id == group.integrationID }?.displayName
@@ -144,9 +140,7 @@ struct MainPopover: View {
                     Spacer()
                     Caption(text: group.accountLabel ?? QuotaPresentation.disconnectedAccountCaption)
                         .lineLimit(1)
-                }
-                .contentShape(Rectangle())
-                .onHover(perform: updateReorderHover)
+                }, id: group.orderKey, ids: groups.map(\.orderKey), scope: nil, recordsFrame: false)
 
                 if rows.isEmpty {
                     Caption(text: "No usage reading available.")
@@ -194,11 +188,15 @@ struct MainPopover: View {
             .padding(LayoutMetrics.inset)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(nsColor: .controlBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: LayoutMetrics.cardRadius)),
-            id: group.orderKey,
-            ids: groups.map(\.orderKey),
-            scope: nil
-        )
+            .clipShape(RoundedRectangle(cornerRadius: LayoutMetrics.cardRadius))
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.preference(
+                        key: PopoverReorder.FrameKey.self,
+                        value: [PopoverReorder.frameID(id: group.orderKey, scope: nil): geometry.frame(in: .named(PopoverReorder.space))]
+                    )
+                }
+            }
     }
 
     /// A period limit's name, bar, and reset caption.
@@ -321,7 +319,8 @@ struct MainPopover: View {
         id: String,
         ids: [String],
         scope: String?,
-        prioritised: Bool = false
+        prioritised: Bool = false,
+        recordsFrame: Bool = true
     ) -> some View {
         let index = ids.firstIndex(of: id) ?? 0
         let frameID = PopoverReorder.frameID(id: id, scope: scope)
@@ -334,7 +333,7 @@ struct MainPopover: View {
                 GeometryReader { geometry in
                     Color.clear.preference(
                         key: PopoverReorder.FrameKey.self,
-                        value: [frameID: geometry.frame(in: .named(PopoverReorder.space))]
+                        value: recordsFrame ? [frameID: geometry.frame(in: .named(PopoverReorder.space))] : [:]
                     )
                 }
             }
@@ -393,11 +392,17 @@ struct MainPopover: View {
                         NSCursor.closedHand.set()
                     }
                     guard draggedItem?.id == id, draggedItem?.scope == scope else { return }
+                    let previousY = previousDragY
+                    previousDragY = drag.location.y
                     let order = liveOrder(ids: ids, scope: scope)
-                    guard let target = hitTarget(at: drag.location, dragging: id, scope: scope, ids: order),
+                    guard let target = PopoverReorder.hitTarget(
+                        at: drag.location, previousY: previousY, lastSwap: lastSwap,
+                        dragging: id, scope: scope, ids: order, frames: rowFrames
+                    ),
                           target != id
                     else { return }
                     draftMove(id, to: target, ids: order, scope: scope)
+                    lastSwap = (target, drag.location.y)
                 default:
                     break
                 }
@@ -425,32 +430,6 @@ struct MainPopover: View {
             ids,
             accordingTo: draftIntegrationOrder ?? model.menuBarPreferences.popoverIntegrationOrder
         )
-    }
-
-    /// Row under the pointer in the same reorder scope, if any.
-    ///
-    /// A target counts only after the pointer crosses that row's midpoint in the
-    /// reorder direction, so grazing the near edge does not flip the order.
-    private func hitTarget(at point: CGPoint, dragging: String, scope: String?, ids: [String]) -> String? {
-        let available = Set(ids)
-        guard let from = ids.firstIndex(of: dragging) else { return nil }
-        for (frameID, frame) in rowFrames {
-            guard frame.contains(point),
-                  let parsed = PopoverReorder.parse(frameID),
-                  parsed.scope == scope,
-                  parsed.id != dragging,
-                  available.contains(parsed.id),
-                  let to = ids.firstIndex(of: parsed.id)
-            else { continue }
-            let midpoint = frame.midY
-            if from < to {
-                guard point.y >= midpoint else { continue }
-            } else {
-                guard point.y <= midpoint else { continue }
-            }
-            return parsed.id
-        }
-        return nil
     }
 
     /// Updates only the draft order while a drag is live.
@@ -481,6 +460,8 @@ struct MainPopover: View {
         let integrationOrder = draftIntegrationOrder
         let itemOrder = draftItemOrder
         draggedItem = nil
+        previousDragY = nil
+        lastSwap = nil
         draftIntegrationOrder = nil
         draftItemOrder = [:]
         if reorderHoverCount > 0 {
@@ -557,7 +538,7 @@ private struct PopoverReorderGesture<G: Gesture>: ViewModifier {
 }
 
 /// Local reorder hit-testing for the menu-bar popover.
-private enum PopoverReorder {
+enum PopoverReorder {
     static let space = "popoverReorder"
     private static let separator = "\u{1e}"
 
@@ -574,6 +555,33 @@ private enum PopoverReorder {
         guard parts.count == 2 else { return nil }
         let scope = String(parts[0])
         return (String(parts[1]), scope.isEmpty ? nil : scope)
+    }
+
+    static func hitTarget(
+        at point: CGPoint, previousY: CGFloat? = nil, lastSwap: (id: String, y: CGFloat)? = nil,
+        dragging: String, scope: String?,
+        ids: [String], frames: [String: CGRect]
+    ) -> String? {
+        guard let from = ids.firstIndex(of: dragging) else { return nil }
+        for (frameID, frame) in frames {
+            guard frame.contains(point), let parsed = parse(frameID), parsed.scope == scope,
+                  parsed.id != dragging, let to = ids.firstIndex(of: parsed.id)
+            else { continue }
+            // After a swap, the target can move underneath a stationary pointer.
+            // Only reorder in the direction the pointer is actually moving.
+            if let previousY, (from < to ? point.y <= previousY : point.y >= previousY) {
+                continue
+            }
+            if let lastSwap, lastSwap.id == parsed.id, abs(point.y - lastSwap.y) < 12 {
+                continue
+            }
+            // A card can extend beyond the scroll viewport, making its midpoint unreachable.
+            if scope != nil, (from < to ? point.y < frame.midY : point.y > frame.midY) {
+                continue
+            }
+            return parsed.id
+        }
+        return nil
     }
 
     struct FrameKey: PreferenceKey {
