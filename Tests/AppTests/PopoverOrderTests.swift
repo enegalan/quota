@@ -52,6 +52,29 @@ struct PopoverOrderTests {
         ) == "second")
     }
 
+    @Test("A small reverse after continuing into a displaced card stays put until the threshold")
+    func smallReversalAfterContinuingIntoDisplacedCard() {
+        let frames = [PopoverReorder.frameID(id: "second", scope: nil): CGRect(x: 0, y: 0, width: 300, height: 600)]
+        let order = ["second", "first"]
+        let lastSwap: (id: String, y: CGFloat) = ("second", 220)
+        #expect(PopoverReorder.hitTarget(
+            at: CGPoint(x: 100, y: 250), previousY: 240, lastSwap: lastSwap,
+            dragging: "first", scope: nil, ids: order, frames: frames
+        ) == nil)
+        #expect(PopoverReorder.hitTarget(
+            at: CGPoint(x: 100, y: 245), previousY: 250, lastSwap: lastSwap,
+            dragging: "first", scope: nil, ids: order, frames: frames
+        ) == nil)
+        #expect(PopoverReorder.hitTarget(
+            at: CGPoint(x: 100, y: 210), previousY: 245, lastSwap: lastSwap,
+            dragging: "first", scope: nil, ids: order, frames: frames
+        ) == nil)
+        #expect(PopoverReorder.hitTarget(
+            at: CGPoint(x: 100, y: 205), previousY: 210, lastSwap: lastSwap,
+            dragging: "first", scope: nil, ids: order, frames: frames
+        ) == "second")
+    }
+
     @Test("Rows still require crossing the target midpoint")
     func rowMidpoint() {
         let frames = [PopoverReorder.frameID(id: "second", scope: "account"): CGRect(

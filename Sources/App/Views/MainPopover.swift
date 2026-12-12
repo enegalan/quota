@@ -646,6 +646,8 @@ private struct PopoverReorderGesture<G: Gesture>: ViewModifier {
 enum PopoverReorder {
     static let space = "popoverReorder"
     private static let separator = "\u{1e}"
+    /// Distance past `lastSwap.y` required before reversing that swap.
+    private static let reverseSwapThreshold: CGFloat = 12
 
     static func frameID(id: String, scope: String?) -> String {
         (scope ?? "") + separator + id
@@ -677,8 +679,15 @@ enum PopoverReorder {
             if let previousY, from < to ? point.y <= previousY : point.y >= previousY {
                 continue
             }
-            if let lastSwap, lastSwap.id == parsed.id, abs(point.y - lastSwap.y) < 12 {
-                continue
+            // Continuing into the displaced card moves away from lastSwap.y; a
+            // small reverse must still cross this side of the threshold.
+            if let lastSwap, lastSwap.id == parsed.id {
+                let crossed = from < to
+                    ? point.y >= lastSwap.y + reverseSwapThreshold
+                    : point.y <= lastSwap.y - reverseSwapThreshold
+                if !crossed {
+                    continue
+                }
             }
             // A card can extend beyond the scroll viewport, making its midpoint unreachable.
             if scope != nil, from < to ? point.y < frame.midY : point.y > frame.midY {
