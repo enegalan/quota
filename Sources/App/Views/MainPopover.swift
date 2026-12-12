@@ -117,7 +117,12 @@ struct MainPopover: View {
 
     private var activeScreen: CGRect {
         (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame
-            ?? CGRect(x: 0, y: 0, width: LayoutMetrics.popoverWidth, height: LayoutMetrics.popoverScrollFallbackScreenHeight)
+            ?? CGRect(
+                x: 0,
+                y: 0,
+                width: LayoutMetrics.popoverWidth,
+                height: LayoutMetrics.popoverScrollFallbackScreenHeight
+            )
     }
 
     /// One integration's limits and quotas.
