@@ -38,7 +38,10 @@ enum UsageClient {
             headers: headers(for: credential)
         )
         let usage = try UsageNormaliser.usageResult(from: payload, updatedAtDay: localDate)
-        let resets = try? resetClient.getJSON(ClaudeConstants.usageURL + "?cedar_ember=1", headers: headers(for: credential))
+        let resets = try? resetClient.getJSON(
+            ClaudeConstants.usageURL + "?cedar_ember=1",
+            headers: headers(for: credential)
+        )
         return UsageResult(quotas: usage.quotas, resetCredits: resets.flatMap(resetCredits(from:)))
     }
 
@@ -58,10 +61,17 @@ enum UsageClient {
         }
     }
 
-    static func redeemReset(credential: ClaudeCredential, request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
-        let profile = try resetClient.getJSON("https://api.anthropic.com/api/oauth/profile", headers: headers(for: credential))
+    static func redeemReset(
+        credential: ClaudeCredential,
+        request: ResetRedemptionRequest
+    ) throws -> ResetRedemptionResult {
+        let profile = try resetClient.getJSON(
+            "https://api.anthropic.com/api/oauth/profile",
+            headers: headers(for: credential)
+        )
         guard let organization = profile["organization"] as? [String: Any],
-              let id = organization["uuid"] as? String, UUID(uuidString: id) != nil else {
+              let id = organization["uuid"] as? String, UUID(uuidString: id) != nil
+        else {
             throw ProviderError(code: .invalidResponse)
         }
         let body = try JSONSerialization.data(withJSONObject: [

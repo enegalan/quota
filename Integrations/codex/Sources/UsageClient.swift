@@ -60,7 +60,10 @@ enum UsageClient {
         }
     }
 
-    static func redeemReset(credential: CodexCredential, request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
+    static func redeemReset(
+        credential: CodexCredential,
+        request: ResetRedemptionRequest
+    ) throws -> ResetRedemptionResult {
         let body = try JSONSerialization.data(withJSONObject: [
             "credit_id": request.creditID,
             "redeem_request_id": request.requestID,

@@ -11,7 +11,12 @@ struct UsageNormalisationTests {
     func availableResetCredits() throws {
         let credits = try #require(UsageClient.resetCredits(from: [
             "credits": [
-                ["id": "credit-1", "status": "available", "title": "Restablecimiento total (semanal + 5 h)", "expires_at": "2026-12-26T04:45:00Z"],
+                [
+                    "id": "credit-1",
+                    "status": "available",
+                    "title": "Restablecimiento total (semanal + 5 h)",
+                    "expires_at": "2026-12-26T04:45:00Z",
+                ],
                 ["status": "used", "title": "Used reset"],
                 ["status": "available"],
             ],

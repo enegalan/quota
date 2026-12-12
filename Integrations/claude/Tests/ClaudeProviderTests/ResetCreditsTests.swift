@@ -1,7 +1,7 @@
 import Testing
 @testable import QuotaPluginClaude
 
-@Suite struct ResetCreditsTests {
+struct ResetCreditsTests {
     @Test func distinguishesUnavailableFromEmpty() {
         #expect(UsageClient.resetCredits(from: [:]) == nil)
         #expect(UsageClient.resetCredits(from: ["cedar_ember": ["eligible": false, "grants": []]]) == nil)

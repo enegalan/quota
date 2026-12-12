@@ -40,6 +40,7 @@ public extension ProviderPluginHandler {
     func redeemReset(_ request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
         throw ProviderError(code: .pluginError, message: "Reset redemption is not supported.")
     }
+
     func disconnect() -> ConnectResult {
         ConnectResult(accountLabel: nil)
     }
