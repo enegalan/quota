@@ -226,7 +226,7 @@ struct MainPopover: View {
                                         .disabled(redeemingReset)
                                 }
                             }
-                            if let resetMessage {
+                            if let resetMessage, resetProviderID == group.integrationID {
                                 Caption(text: resetMessage)
                             }
                         }
