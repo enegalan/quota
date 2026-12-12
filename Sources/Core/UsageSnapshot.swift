@@ -1,5 +1,17 @@
 import Foundation
 
+public struct ResetCredit: Sendable, Hashable, Codable {
+    public let id: String?
+    public let title: String
+    public let expiresAt: Date?
+
+    public init(id: String? = nil, title: String, expiresAt: Date?) {
+        self.id = id
+        self.title = title
+        self.expiresAt = expiresAt
+    }
+}
+
 /// A normalised measurement of one provider at one moment in time.
 ///
 /// This is the only place actual usage is recorded. A `Quota` holds no usage
@@ -19,6 +31,7 @@ public struct UsageSnapshot: Sendable, Hashable, Codable, Identifiable {
     /// Empty for a reading stored before the integration said, and for one
     /// whose integration declared none. A missing key is the first of those.
     public let knownLimits: [KnownLimit]
+    public let resetCredits: [ResetCredit]?
 
     /// Distinguishes two readings of the same provider taken at different
     /// moments. Derived, not stored, because two snapshots of one provider in
@@ -33,7 +46,8 @@ public struct UsageSnapshot: Sendable, Hashable, Codable, Identifiable {
     public init(
         updatedAt: Date,
         buckets: [UsageBucket],
-        knownLimits: [KnownLimit] = []
+        knownLimits: [KnownLimit] = [],
+        resetCredits: [ResetCredit]? = nil
     ) throws {
         guard !buckets.isEmpty else {
             throw QuotaDomainError.emptyBuckets
@@ -49,6 +63,7 @@ public struct UsageSnapshot: Sendable, Hashable, Codable, Identifiable {
         self.updatedAt = updatedAt
         self.buckets = buckets
         self.knownLimits = knownLimits
+        self.resetCredits = resetCredits
     }
 
     /// The bucket a quota with no explicit bucket reference uses.
@@ -96,7 +111,8 @@ public struct UsageSnapshot: Sendable, Hashable, Codable, Identifiable {
         try self.init(
             updatedAt: container.decode(Date.self, forKey: .updatedAt),
             buckets: container.decode([UsageBucket].self, forKey: .buckets),
-            knownLimits: container.decodeIfPresent([KnownLimit].self, forKey: .knownLimits) ?? []
+            knownLimits: container.decodeIfPresent([KnownLimit].self, forKey: .knownLimits) ?? [],
+            resetCredits: container.decodeIfPresent([ResetCredit].self, forKey: .resetCredits)
         )
     }
 }

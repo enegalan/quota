@@ -32,7 +32,8 @@ struct ProtocolShapeTests {
         #expect(PluginMethod.connect.rawValue == "connect")
         #expect(PluginMethod.disconnect.rawValue == "disconnect")
         #expect(PluginMethod.fetchUsage.rawValue == "fetchUsage")
-        #expect(PluginMethod.allCases.count == 4)
+        #expect(PluginMethod.redeemReset.rawValue == "redeemReset")
+        #expect(PluginMethod.allCases.count == 5)
     }
 
     @Test("A method the host does not have cannot be encoded, so it cannot be sent")

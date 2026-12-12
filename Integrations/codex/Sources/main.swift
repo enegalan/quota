@@ -41,6 +41,11 @@ struct CodexProvider: ProviderPluginHandler {
         }
         return usage
     }
+
+    func redeemReset(_ request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
+        let resolved = try TokenResolver.resolve()
+        return try UsageClient.redeemReset(credential: resolved.value, request: request)
+    }
 }
 
 //  Credentials are read from Codex's own state on every refresh and never

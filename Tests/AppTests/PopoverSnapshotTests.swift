@@ -154,6 +154,17 @@ struct PopoverSnapshotTests {
         #expect(abs(CGFloat(image.width) - LayoutMetrics.popoverWidth) <= LayoutMetrics.snapshotWidthTolerance)
     }
 
+    @Test("The popover stays compact with one quota and caps the height with several")
+    func capsOverviewHeight() async throws {
+        let short = try await render(level: .onPace)
+        let model = try await MockUsageWorld.severalQuotaModel()
+        let tall = try render(MainPopover(model: model, launchFailure: nil))
+
+        #expect(short.height < tall.height)
+        // Allow 100 points for the heading, footer, spacing, and padding.
+        #expect(CGFloat(tall.height) <= LayoutMetrics.popoverScrollMaximumHeight + 100)
+    }
+
     @Test("The popover with several quotas renders the same picture every time")
     func severalQuotasAreStable() async throws {
         let difference = await Self.differenceRatio(

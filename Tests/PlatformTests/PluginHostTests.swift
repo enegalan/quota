@@ -100,6 +100,9 @@ struct PluginHostTests {
         #expect(usage.quotas.first?.usagePercentage == 12.5)
         #expect(usage.quotas.first?.bucketID == "models")
 
+        let reset = try await host.redeemReset(ResetRedemptionRequest(creditID: "credit", requestID: "request"))
+        #expect(reset == .reset)
+
         try await host.disconnect()
         await host.shutdown()
     }
