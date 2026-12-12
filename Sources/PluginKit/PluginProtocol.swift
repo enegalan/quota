@@ -384,10 +384,9 @@ public enum PluginResponsePayload: Codable, Sendable, Equatable {
 
     /// Writes the tag this payload carries, then the payload itself.
     ///
-    /// One `kind` write before the switch rather than one per case, so the three
-    /// arms cannot drift apart and produce two different tags for one wire
-    /// shape. The tag comes from `kind` rather than from a literal, which is what
-    /// keeps a renamed case from being encoded under its old name.
+    /// One `kind` write before the switch rather than one per case, so arms cannot
+    /// drift apart. The tag comes from `kind` rather than a literal, so a renamed
+    /// case cannot be encoded under its old name.
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(kind, forKey: .kind)

@@ -178,73 +178,7 @@ struct MainPopover: View {
                 )
             }
             if let credits = group.snapshot?.resetCredits {
-                VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
-                    HStack {
-                        Text("Usage limit resets · \(credits.count) available")
-                            .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
-                        Spacer()
-                        Button {
-                            showResetCredits.toggle()
-                        } label: {
-                            Label(
-                                showResetCredits ? "Hide" : "Show",
-                                systemImage: showResetCredits ? "chevron.up" : "chevron.down"
-                            )
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.green)
-                        .controlSize(.small)
-                    }
-                    if showResetCredits {
-                        ForEach(Array(credits.enumerated()), id: \.offset) { _, credit in
-                            HStack {
-                                VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
-                                    Text(credit.title)
-                                        .font(.system(size: LayoutMetrics.footnoteSize, weight: .medium))
-                                    if let expiry = credit.expiresAt {
-                                        Caption(
-                                            text: "Expires \(expiry.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "en_US"))))"
-                                        )
-                                    } else {
-                                        Caption(text: "Expiration unavailable")
-                                    }
-                                }
-                                Spacer()
-                                if let id = credit.id, !id.isEmpty {
-                                    Button("Use reset") {
-                                        resetMessage = nil
-                                        let expiry = credit.expiresAt.map { $0.formatted(Date.FormatStyle(
-                                            date: .abbreviated,
-                                            time: .shortened
-                                        ).locale(Locale(identifier: "en_US"))) } ?? "expiration unavailable"
-                                        resetSelection = "\(credit.title) · \(expiry)"
-                                        resetProviderID = group.integrationID
-                                        resetRequest = ResetRedemptionRequest(
-                                            creditID: id,
-                                            requestID: UUID().uuidString
-                                        )
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(.green)
-                                    .disabled(redeemingReset || resetRequest != nil)
-                                }
-                            }
-                        }
-                        if let request = resetRequest, resetProviderID == group.integrationID {
-                            Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
-                            HStack {
-                                Button("Yes") { Task { await redeemReset(request, providerID: group.integrationID) } }
-                                    .disabled(redeemingReset)
-                                Button("No") { resetRequest = nil }
-                                    .disabled(redeemingReset)
-                            }
-                        }
-                        if let resetMessage, resetProviderID == group.integrationID {
-                            Caption(text: resetMessage)
-                        }
-                    }
-                }
-                .padding(.vertical, LayoutMetrics.lineSpacing)
+                resetCreditsSection(credits, providerID: group.integrationID)
             }
             if let latest = group.latestPresentation {
                 Caption(
@@ -277,6 +211,82 @@ struct MainPopover: View {
                     value: [PopoverReorder.frameID(id: group.orderKey, scope: nil): geometry
                         .frame(in: .named(PopoverReorder.space))]
                 )
+            }
+        }
+    }
+
+    private func resetCreditsSection(_ credits: [ResetCredit], providerID: String) -> some View {
+        VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+            HStack {
+                Text("Usage limit resets · \(credits.count) available")
+                    .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
+                Spacer()
+                Button {
+                    showResetCredits.toggle()
+                } label: {
+                    Label(
+                        showResetCredits ? "Hide" : "Show",
+                        systemImage: showResetCredits ? "chevron.up" : "chevron.down"
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .controlSize(.small)
+            }
+            if showResetCredits {
+                ForEach(Array(credits.enumerated()), id: \.offset) { _, credit in
+                    resetCreditRow(credit, providerID: providerID)
+                }
+                if let request = resetRequest, resetProviderID == providerID {
+                    Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
+                    HStack {
+                        Button("Yes") { Task { await redeemReset(request, providerID: providerID) } }
+                            .disabled(redeemingReset)
+                        Button("No") { resetRequest = nil }
+                            .disabled(redeemingReset)
+                    }
+                }
+                if let resetMessage, resetProviderID == providerID {
+                    Caption(text: resetMessage)
+                }
+            }
+        }
+        .padding(.vertical, LayoutMetrics.lineSpacing)
+    }
+
+    private func resetCreditRow(_ credit: ResetCredit, providerID: String) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
+                Text(credit.title)
+                    .font(.system(size: LayoutMetrics.footnoteSize, weight: .medium))
+                if let expiry = credit.expiresAt {
+                    Caption(
+                        text: "Expires \(expiry.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "en_US"))))"
+                    )
+                } else {
+                    Caption(text: "Expiration unavailable")
+                }
+            }
+            Spacer()
+            if let id = credit.id, !id.isEmpty {
+                Button("Use reset") {
+                    resetMessage = nil
+                    let expiry = credit.expiresAt.map {
+                        $0.formatted(Date.FormatStyle(
+                            date: .abbreviated,
+                            time: .shortened
+                        ).locale(Locale(identifier: "en_US")))
+                    } ?? "expiration unavailable"
+                    resetSelection = "\(credit.title) · \(expiry)"
+                    resetProviderID = providerID
+                    resetRequest = ResetRedemptionRequest(
+                        creditID: id,
+                        requestID: UUID().uuidString
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.green)
+                .disabled(redeemingReset || resetRequest != nil)
             }
         }
     }

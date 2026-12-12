@@ -5,7 +5,7 @@ struct ResetCreditsTests {
     @Test func distinguishesUnavailableFromEmpty() {
         #expect(UsageClient.resetCredits(from: [:]) == nil)
         #expect(UsageClient.resetCredits(from: ["cedar_ember": ["eligible": false, "grants": []]]) == nil)
-        #expect(UsageClient.resetCredits(from: ["cedar_ember": ["eligible": true, "grants": []]]) == [])
+        #expect(UsageClient.resetCredits(from: ["cedar_ember": ["eligible": true, "grants": []]])?.isEmpty == true)
     }
 
     @Test func reportsActualGrantsAndDisablesPausedOnes() throws {
