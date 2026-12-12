@@ -119,7 +119,12 @@ struct MainPopover: View {
 
     private var activeScreen: CGRect {
         (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame
-            ?? CGRect(x: 0, y: 0, width: LayoutMetrics.popoverWidth, height: LayoutMetrics.popoverScrollFallbackScreenHeight)
+            ?? CGRect(
+                x: 0,
+                y: 0,
+                width: LayoutMetrics.popoverWidth,
+                height: LayoutMetrics.popoverScrollFallbackScreenHeight
+            )
     }
 
     /// One integration's limits and quotas.
@@ -130,73 +135,74 @@ struct MainPopover: View {
     ) -> some View {
         let rows = items(for: group)
         return VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
-                reorderable(HStack(spacing: LayoutMetrics.rowSpacing) {
-                    ProviderMark(providerID: group.integrationID, size: 20)
-                    Text(
-                        model.sections.all.first { $0.id == group.integrationID }?.displayName
-                            ?? group.integrationID
-                    )
-                    .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
-                    Spacer()
-                    Caption(text: group.accountLabel ?? QuotaPresentation.disconnectedAccountCaption)
-                        .lineLimit(1)
-                }, id: group.orderKey, ids: groups.map(\.orderKey), scope: nil, recordsFrame: false)
+            reorderable(HStack(spacing: LayoutMetrics.rowSpacing) {
+                ProviderMark(providerID: group.integrationID, size: 20)
+                Text(
+                    model.sections.all.first { $0.id == group.integrationID }?.displayName
+                        ?? group.integrationID
+                )
+                .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
+                Spacer()
+                Caption(text: group.accountLabel ?? QuotaPresentation.disconnectedAccountCaption)
+                    .lineLimit(1)
+            }, id: group.orderKey, ids: groups.map(\.orderKey), scope: nil, recordsFrame: false)
 
-                if rows.isEmpty {
-                    Caption(text: "No usage reading available.")
-                }
-                ForEach(rows) { item in
-                    let ids = rows.map(\.id)
-                    reorderable(
-                        VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
-                            switch item {
-                            case .bucket(let bucket):
-                                bucketRow(bucket)
-                                ForEach(group.quotas(for: bucket.id)) { presentation in
-                                    quotaDetails(presentation, in: group, nestedUnderLimit: true)
-                                }
-                            case .quota(let presentation):
-                                quotaDetails(presentation, in: group, nestedUnderLimit: false)
+            if rows.isEmpty {
+                Caption(text: "No usage reading available.")
+            }
+            ForEach(rows) { item in
+                let ids = rows.map(\.id)
+                reorderable(
+                    VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+                        switch item {
+                        case .bucket(let bucket):
+                            bucketRow(bucket)
+                            ForEach(group.quotas(for: bucket.id)) { presentation in
+                                quotaDetails(presentation, in: group, nestedUnderLimit: true)
                             }
-                        },
-                        id: item.id,
-                        ids: ids,
-                        scope: group.orderKey,
-                        prioritised: true
-                    )
-                }
-                if let latest = group.latestPresentation {
+                        case .quota(let presentation):
+                            quotaDetails(presentation, in: group, nestedUnderLimit: false)
+                        }
+                    },
+                    id: item.id,
+                    ids: ids,
+                    scope: group.orderKey,
+                    prioritised: true
+                )
+            }
+            if let latest = group.latestPresentation {
+                Caption(
+                    text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
+                    isWarning: latest.syncIsWarning(asOf: model.reference)
+                )
+            } else if let provider = group.unplanned {
+                if provider.failed {
                     Caption(
-                        text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
-                        isWarning: latest.syncIsWarning(asOf: model.reference)
+                        text: provider
+                            .snapshot == nil ? "Unable to refresh usage." :
+                            "Refresh failed. Showing the last available reading.",
+                        isWarning: true
                     )
-                } else if let provider = group.unplanned {
-                    if provider.failed {
-                        Caption(
-                            text: provider
-                                .snapshot == nil ? "Unable to refresh usage." :
-                                "Refresh failed. Showing the last available reading.",
-                            isWarning: true
-                        )
-                    } else if let snapshot = provider.snapshot {
-                        Caption(
-                            text: "Updated \(RelativeTime(calendar: model.userCalendar).describe(since: snapshot.updatedAt, now: model.reference))."
-                        )
-                    }
-                }
-            }
-            .padding(LayoutMetrics.inset)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(nsColor: .controlBackgroundColor))
-            .clipShape(RoundedRectangle(cornerRadius: LayoutMetrics.cardRadius))
-            .background {
-                GeometryReader { geometry in
-                    Color.clear.preference(
-                        key: PopoverReorder.FrameKey.self,
-                        value: [PopoverReorder.frameID(id: group.orderKey, scope: nil): geometry.frame(in: .named(PopoverReorder.space))]
+                } else if let snapshot = provider.snapshot {
+                    Caption(
+                        text: "Updated \(RelativeTime(calendar: model.userCalendar).describe(since: snapshot.updatedAt, now: model.reference))."
                     )
                 }
             }
+        }
+        .padding(LayoutMetrics.inset)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(nsColor: .controlBackgroundColor))
+        .clipShape(RoundedRectangle(cornerRadius: LayoutMetrics.cardRadius))
+        .background {
+            GeometryReader { geometry in
+                Color.clear.preference(
+                    key: PopoverReorder.FrameKey.self,
+                    value: [PopoverReorder.frameID(id: group.orderKey, scope: nil): geometry
+                        .frame(in: .named(PopoverReorder.space))]
+                )
+            }
+        }
     }
 
     /// A period limit's name, bar, and reset caption.
@@ -396,9 +402,9 @@ struct MainPopover: View {
                     previousDragY = drag.location.y
                     let order = liveOrder(ids: ids, scope: scope)
                     guard let target = PopoverReorder.hitTarget(
-                        at: drag.location, previousY: previousY, lastSwap: lastSwap,
-                        dragging: id, scope: scope, ids: order, frames: rowFrames
-                    ),
+                              at: drag.location, previousY: previousY, lastSwap: lastSwap,
+                              dragging: id, scope: scope, ids: order, frames: rowFrames
+                          ),
                           target != id
                     else { return }
                     draftMove(id, to: target, ids: order, scope: scope)
@@ -569,14 +575,14 @@ enum PopoverReorder {
             else { continue }
             // After a swap, the target can move underneath a stationary pointer.
             // Only reorder in the direction the pointer is actually moving.
-            if let previousY, (from < to ? point.y <= previousY : point.y >= previousY) {
+            if let previousY, from < to ? point.y <= previousY : point.y >= previousY {
                 continue
             }
             if let lastSwap, lastSwap.id == parsed.id, abs(point.y - lastSwap.y) < 12 {
                 continue
             }
             // A card can extend beyond the scroll viewport, making its midpoint unreachable.
-            if scope != nil, (from < to ? point.y < frame.midY : point.y > frame.midY) {
+            if scope != nil, from < to ? point.y < frame.midY : point.y > frame.midY {
                 continue
             }
             return parsed.id

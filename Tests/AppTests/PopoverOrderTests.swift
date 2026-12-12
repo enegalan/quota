@@ -1,5 +1,5 @@
-import Testing
 import Foundation
+import Testing
 @testable import App
 
 @Suite("Popover order")
@@ -54,7 +54,12 @@ struct PopoverOrderTests {
 
     @Test("Rows still require crossing the target midpoint")
     func rowMidpoint() {
-        let frames = [PopoverReorder.frameID(id: "second", scope: "account"): CGRect(x: 0, y: 100, width: 300, height: 100)]
+        let frames = [PopoverReorder.frameID(id: "second", scope: "account"): CGRect(
+            x: 0,
+            y: 100,
+            width: 300,
+            height: 100
+        )]
         #expect(PopoverReorder.hitTarget(
             at: CGPoint(x: 100, y: 110), dragging: "first", scope: "account",
             ids: ["first", "second"], frames: frames
