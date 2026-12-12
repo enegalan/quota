@@ -45,7 +45,7 @@ struct MainPopover: View {
             footer
         }
         .padding(LayoutMetrics.inset)
-        .frame(width: LayoutMetrics.popoverWidth)
+        .frame(width: min(LayoutMetrics.popoverWidth, max(1, activeScreen.width - 32)))
         .coordinateSpace(name: PopoverReorder.space)
         .onPreferenceChange(PopoverReorder.FrameKey.self) { rowFrames = $0 }
     }
@@ -75,7 +75,12 @@ struct MainPopover: View {
     }
 
     private var overview: some View {
-        VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+        let maximumHeight = min(
+            LayoutMetrics.popoverScrollMaximumHeight,
+            activeScreen.height * LayoutMetrics.popoverScrollScreenFraction
+        )
+
+        return VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
             HStack {
                 Text("Usage overview")
                     .font(.system(size: LayoutMetrics.bodySize + 3, weight: .bold))
@@ -84,22 +89,23 @@ struct MainPopover: View {
                     .font(.system(size: LayoutMetrics.footnoteSize))
                     .foregroundStyle(.secondary)
             }
-            if scrollsOverview {
+            ViewThatFits(in: .vertical) {
+                overviewCards.fixedSize(horizontal: false, vertical: true)
                 ScrollView {
-                    VStack(spacing: LayoutMetrics.rowSpacing) {
-                        ForEach(groups) { group in
-                            integrationCard(group)
-                        }
-                    }
+                    overviewCards
                 }
-                // Fixed height: in a MenuBarExtra, maxHeight lets ScrollView
-                // collapse to zero. Short content already skips this branch.
-                .frame(height: min(
-                    LayoutMetrics.popoverScrollMaximumHeight,
-                    (NSScreen.main?.visibleFrame.height ?? LayoutMetrics.popoverScrollFallbackScreenHeight)
-                        * LayoutMetrics.popoverScrollScreenFraction
-                ))
-            } else if let group = groups.first {
+                // MenuBarExtra measures its content before assigning the window height.
+                .frame(height: maximumHeight)
+            }
+            .frame(maxHeight: maximumHeight, alignment: .top)
+            // Use the same height proposal when the window measures and draws the cards.
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var overviewCards: some View {
+        VStack(spacing: LayoutMetrics.rowSpacing) {
+            ForEach(groups) { group in
                 integrationCard(group)
             }
         }
@@ -109,11 +115,9 @@ struct MainPopover: View {
         groups.count == 1 ? "1 integration" : "\(groups.count) integrations"
     }
 
-    /// One short card stays put. Several integrations, or several rows, scroll.
-    private var scrollsOverview: Bool {
-        guard groups.count == 1, let group = groups.first else { return true }
-        return items(for: group).count + group.presentations.count
-            > LayoutMetrics.popoverScrollRowThreshold
+    private var activeScreen: CGRect {
+        (NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main)?.visibleFrame
+            ?? CGRect(x: 0, y: 0, width: LayoutMetrics.popoverWidth, height: LayoutMetrics.popoverScrollFallbackScreenHeight)
     }
 
     /// One integration's limits and quotas.
@@ -523,7 +527,8 @@ struct MainPopover: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.regular)
-            .tint(.red)
+            // A deeper red than the system `.red`, which reads pale under white text.
+            .tint(Color(red: 0.8, green: 0.0, blue: 0.05))
             .foregroundStyle(.white)
         }
         .font(.system(size: LayoutMetrics.footnoteSize, weight: .medium))
