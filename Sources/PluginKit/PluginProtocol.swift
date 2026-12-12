@@ -19,6 +19,7 @@ public enum PluginMethod: String, Codable, Sendable, CaseIterable {
 
     /// Ask for current usage.
     case fetchUsage
+    case redeemReset
 }
 
 /// One message from a host to a plugin.
@@ -53,6 +54,7 @@ public enum PluginRequestPayload: Codable, Sendable, Equatable {
     case fetchUsage(FetchUsageRequest)
     case connect(ConnectRequest)
     case disconnect(DisconnectRequest)
+    case redeemReset(ResetRedemptionRequest)
 
     /// The `kind`/`value` keys, spelled out because the tags are part of the wire
     /// format and cannot be renamed without breaking every plugin.
@@ -77,6 +79,8 @@ public enum PluginRequestPayload: Codable, Sendable, Equatable {
             self = .connect(try container.decode(ConnectRequest.self, forKey: .value))
         case "disconnect":
             self = .disconnect(try container.decode(DisconnectRequest.self, forKey: .value))
+        case "redeemReset":
+            self = .redeemReset(try container.decode(ResetRedemptionRequest.self, forKey: .value))
         case let other:
             throw DecodingError.dataCorruptedError(
                 forKey: .kind, in: container,
@@ -102,8 +106,29 @@ public enum PluginRequestPayload: Codable, Sendable, Equatable {
         case .disconnect(let request):
             try container.encode("disconnect", forKey: .kind)
             try container.encode(request, forKey: .value)
+        case .redeemReset(let request):
+            try container.encode("redeemReset", forKey: .kind)
+            try container.encode(request, forKey: .value)
         }
     }
+}
+
+public struct ResetRedemptionRequest: Codable, Sendable, Equatable {
+    public let creditID: String
+    public let requestID: String
+
+    public init(creditID: String, requestID: String) {
+        self.creditID = creditID
+        self.requestID = requestID
+    }
+}
+
+public enum ResetRedemptionResult: String, Codable, Sendable {
+    case reset
+    case nothingToReset = "nothing_to_reset"
+    case noCredit = "no_credit"
+    case alreadyRedeemed = "already_redeemed"
+    case cooldown
 }
 
 /// Arguments for `fetchUsage`.
@@ -217,6 +242,7 @@ public enum PluginPayloadKind: String, Codable, Sendable {
     case describe
     case connect
     case usage
+    case redeemReset
 }
 
 /// The answer to `connect`.
@@ -283,16 +309,30 @@ public struct ProviderUsage: Codable, Sendable, Equatable {
 }
 
 /// The answer to `fetchUsage`.
+public struct ProviderResetCredit: Codable, Sendable, Equatable {
+    public let id: String?
+    public let title: String
+    public let expiresAt: String?
+
+    public init(id: String? = nil, title: String, expiresAt: String?) {
+        self.id = id
+        self.title = title
+        self.expiresAt = expiresAt
+    }
+}
+
 public struct UsageResult: Codable, Sendable, Equatable {
     public let quotas: [ProviderUsage]
 
     /// Whether the provider can also report past days, and so whether the host
     /// should ask again for yesterday.
     public let supportsHistorical: Bool
+    public let resetCredits: [ProviderResetCredit]?
 
-    public init(quotas: [ProviderUsage], supportsHistorical: Bool = false) {
+    public init(quotas: [ProviderUsage], supportsHistorical: Bool = false, resetCredits: [ProviderResetCredit]? = nil) {
         self.quotas = quotas
         self.supportsHistorical = supportsHistorical
+        self.resetCredits = resetCredits
     }
 }
 
@@ -311,6 +351,7 @@ public enum PluginResponsePayload: Codable, Sendable, Equatable {
     case describe(ProviderDescriptor)
     case connect(ConnectResult)
     case usage(UsageResult)
+    case redeemReset(ResetRedemptionResult)
 
     /// The tag this payload carries.
     public var kind: PluginPayloadKind {
@@ -318,6 +359,7 @@ public enum PluginResponsePayload: Codable, Sendable, Equatable {
         case .describe: .describe
         case .connect: .connect
         case .usage: .usage
+        case .redeemReset: .redeemReset
         }
     }
 
@@ -335,6 +377,8 @@ public enum PluginResponsePayload: Codable, Sendable, Equatable {
             self = .connect(try container.decode(ConnectResult.self, forKey: .value))
         case .usage:
             self = .usage(try container.decode(UsageResult.self, forKey: .value))
+        case .redeemReset:
+            self = .redeemReset(try container.decode(ResetRedemptionResult.self, forKey: .value))
         }
     }
 
@@ -351,6 +395,7 @@ public enum PluginResponsePayload: Codable, Sendable, Equatable {
         case .describe(let descriptor): try container.encode(descriptor, forKey: .value)
         case .connect(let result): try container.encode(result, forKey: .value)
         case .usage(let result): try container.encode(result, forKey: .value)
+        case .redeemReset(let result): try container.encode(result, forKey: .value)
         }
     }
 }

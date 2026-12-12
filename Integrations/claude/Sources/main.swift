@@ -41,6 +41,10 @@ struct ClaudeProvider: ProviderPluginHandler {
         }
         return usage
     }
+
+    func redeemReset(_ request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
+        try UsageClient.redeemReset(credential: TokenResolver.resolve().value, request: request)
+    }
 }
 
 //  Credentials are read from Claude Code's own state on every refresh and

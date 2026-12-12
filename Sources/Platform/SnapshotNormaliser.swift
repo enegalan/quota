@@ -52,6 +52,9 @@ public enum SnapshotNormaliser: Sendable {
                     menuBarLabel: limit.menuBarLabel,
                     shownWhenUnavailable: limit.shownWhenUnavailable
                 )
+            },
+            resetCredits: result.resetCredits?.map { credit in
+                ResetCredit(id: credit.id, title: credit.title, expiresAt: credit.expiresAt.flatMap(date))
             }
         )
     }

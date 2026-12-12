@@ -8,6 +8,18 @@ import PluginKit
 /// Kept out of `AppModel` so the model stays free of process-launch detail, and
 /// so the Keychain is the only place credentials are written.
 enum ProviderConnector {
+    static func redeemReset(request: ResetRedemptionRequest, providerID: ProviderID, environment: AppEnvironment) async throws -> ResetRedemptionResult {
+        let (host, _) = try await host(for: providerID, environment: environment)
+        _ = try await host.launch()
+        do {
+            let result = try await host.redeemReset(request)
+            await host.shutdown()
+            return result
+        } catch {
+            await host.shutdown()
+            throw error
+        }
+    }
     /// Signs in to a provider and reports the account it landed on.
     ///
     /// The plugin is launched, connected, and shut down around the one call,
