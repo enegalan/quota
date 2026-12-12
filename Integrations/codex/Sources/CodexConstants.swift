@@ -35,6 +35,7 @@ enum CodexConstants {
     /// `/status` shows, so a plugin that answers without it would have nothing
     /// true to say about a ChatGPT-backed session.
     static let usageURL = "https://chatgpt.com/backend-api/wham/usage"
+    static let resetCreditsURL = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits"
 
     /// The client the endpoint expects to be asked by.
     static let userAgent = "codex_cli_rs"

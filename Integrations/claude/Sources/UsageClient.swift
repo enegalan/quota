@@ -13,6 +13,11 @@ enum UsageClient {
         userAgent: ClaudeConstants.userAgent
     )
 
+    private static let resetClient = HTTPClient(
+        session: redirectRefusingSession,
+        userAgent: "claude-cli/2.1.316 (external, cli)"
+    )
+
     private static let redirectRefusingSession = URLSession(
         configuration: .ephemeral,
         delegate: RedirectRefusingDelegate.shared,
@@ -24,14 +29,56 @@ enum UsageClient {
         if let fixture = HTTPFixture.object(
             environmentVariable: ClaudeConstants.fixtureUsageEnvironment
         ) {
-            return try UsageNormaliser.usageResult(from: fixture, updatedAtDay: localDate)
+            let usage = try UsageNormaliser.usageResult(from: fixture, updatedAtDay: localDate)
+            return UsageResult(quotas: usage.quotas, resetCredits: resetCredits(from: fixture))
         }
 
         let payload = try client.getJSON(
             ClaudeConstants.usageURL,
             headers: headers(for: credential)
         )
-        return try UsageNormaliser.usageResult(from: payload, updatedAtDay: localDate)
+        let usage = try UsageNormaliser.usageResult(from: payload, updatedAtDay: localDate)
+        let resets = try? resetClient.getJSON(ClaudeConstants.usageURL + "?cedar_ember=1", headers: headers(for: credential))
+        return UsageResult(quotas: usage.quotas, resetCredits: resets.flatMap(resetCredits(from:)))
+    }
+
+    static func resetCredits(from payload: [String: Any]) -> [ProviderResetCredit]? {
+        guard let program = payload["cedar_ember"] as? [String: Any],
+              program["eligible"] as? Bool == true,
+              let grants = program["grants"] as? [[String: Any]] else { return nil }
+        return grants.flatMap { grant -> [ProviderResetCredit] in
+            guard let count = grant["resets_left"] as? Int, count > 0 else { return [] }
+            let usable = grant["usable_now"] as? Bool == true && grant["paused"] as? Bool != true
+            let credit = ProviderResetCredit(
+                id: usable ? grant["id"] as? String : nil,
+                title: grant["label"] as? String ?? "Limit reset",
+                expiresAt: grant["ends_at"] as? String
+            )
+            return Array(repeating: credit, count: min(count, 100))
+        }
+    }
+
+    static func redeemReset(credential: ClaudeCredential, request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
+        let profile = try resetClient.getJSON("https://api.anthropic.com/api/oauth/profile", headers: headers(for: credential))
+        guard let organization = profile["organization"] as? [String: Any],
+              let id = organization["uuid"] as? String, UUID(uuidString: id) != nil else {
+            throw ProviderError(code: .invalidResponse)
+        }
+        let body = try JSONSerialization.data(withJSONObject: [
+            "program": "cedar_ember", "grant_id": request.creditID, "request_id": request.requestID,
+        ])
+        let response = try resetClient.postJSON(
+            "https://api.anthropic.com/api/organizations/\(id)/reset_rate_limits",
+            headers: headers(for: credential), body: body
+        )
+        switch response["result"] as? String {
+        case "reset": return .reset
+        case "already_used": return .alreadyRedeemed
+        case "not_limited": return .nothingToReset
+        case "ineligible", "unavailable": return .noCredit
+        case "cooldown": return .cooldown
+        default: throw ProviderError(code: .invalidResponse)
+        }
     }
 
     /// The request as the endpoint expects it.

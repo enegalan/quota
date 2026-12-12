@@ -33,9 +33,13 @@ public protocol ProviderPluginHandler: Sendable {
     /// Current usage for the local day the host asked about. An empty result
     /// is a failure to the host: report `nothingToReport`, not no quotas.
     func fetchUsage(_ request: FetchUsageRequest) throws -> UsageResult
+    func redeemReset(_ request: ResetRedemptionRequest) throws -> ResetRedemptionResult
 }
 
 public extension ProviderPluginHandler {
+    func redeemReset(_ request: ResetRedemptionRequest) throws -> ResetRedemptionResult {
+        throw ProviderError(code: .pluginError, message: "Reset redemption is not supported.")
+    }
     func disconnect() -> ConnectResult {
         ConnectResult(accountLabel: nil)
     }
@@ -128,6 +132,11 @@ public struct ProviderPlugin {
                 ))
             }
             return answered { try .usage(handler.fetchUsage(payload)) }
+        case .redeemReset:
+            guard case .redeemReset(let payload) = request.payload else {
+                return .failure(ProviderError(code: .invalidResponse))
+            }
+            return answered { try .redeemReset(handler.redeemReset(payload)) }
         }
     }
 

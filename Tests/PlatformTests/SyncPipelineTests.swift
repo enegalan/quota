@@ -38,6 +38,20 @@ struct SnapshotNormaliserTests {
         #expect(snapshot.knownLimits.isEmpty)
     }
 
+    @Test("Reset credits keep their title and expiry in the saved snapshot")
+    func keepsResetCredits() throws {
+        let snapshot = try SnapshotNormaliser.snapshot(
+            from: UsageResult(
+                quotas: [usage(percentage: 42)],
+                resetCredits: [ProviderResetCredit(title: "Full reset", expiresAt: "2026-12-12T20:06:00Z")]
+            ),
+            recordedAt: recordedAt
+        )
+        let restored = try JSONDecoder().decode(UsageSnapshot.self, from: JSONEncoder().encode(snapshot))
+        #expect(restored.resetCredits?.first?.title == "Full reset")
+        #expect(restored.resetCredits?.first?.expiresAt == ISO8601DateFormatter().date(from: "2026-12-12T20:06:00Z"))
+    }
+
     @Test("Limits declared by the integration are kept with the reading")
     func keepsDeclaredLimits() throws {
         let snapshot = try SnapshotNormaliser.snapshot(

@@ -2,6 +2,7 @@
 import AppKit
 import Core
 import Platform
+import PluginKit
 import SwiftUI
 
 // swiftlint:disable type_body_length
@@ -27,6 +28,12 @@ struct MainPopover: View {
     /// child leaving from forcing the arrow while the pointer is still on the
     /// parent card.
     @State private var reorderHoverCount = 0
+    @State private var resetRequest: ResetRedemptionRequest?
+    @State private var resetProviderID: String?
+    @State private var resetSelection = ""
+    @State private var redeemingReset = false
+    @State private var resetMessage: String?
+    @AppStorage("popoverShowResetCredits") private var showResetCredits = true
     private let formatter = PercentageFormatter()
 
     var body: some View {
@@ -165,6 +172,67 @@ struct MainPopover: View {
                         prioritised: true
                     )
                 }
+                if let credits = group.snapshot?.resetCredits {
+                    VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+                        HStack {
+                            Text("Usage limit resets · \(credits.count) available")
+                                .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
+                            Spacer()
+                            Button {
+                                showResetCredits.toggle()
+                            } label: {
+                                Label(
+                                    showResetCredits ? "Hide" : "Show",
+                                    systemImage: showResetCredits ? "chevron.up" : "chevron.down"
+                                )
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.green)
+                            .controlSize(.small)
+                        }
+                        if showResetCredits {
+                            ForEach(Array(credits.enumerated()), id: \.offset) { _, credit in
+                                HStack {
+                                    VStack(alignment: .leading, spacing: LayoutMetrics.unit) {
+                                        Text(credit.title)
+                                            .font(.system(size: LayoutMetrics.footnoteSize, weight: .medium))
+                                        if let expiry = credit.expiresAt {
+                                            Caption(text: "Expires \(expiry.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "en_US"))))")
+                                        } else {
+                                            Caption(text: "Expiration unavailable")
+                                        }
+                                    }
+                                    Spacer()
+                                    if let id = credit.id, !id.isEmpty {
+                                        Button("Use reset") {
+                                            resetMessage = nil
+                                            let expiry = credit.expiresAt.map { $0.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Locale(identifier: "en_US"))) } ?? "expiration unavailable"
+                                            resetSelection = "\(credit.title) · \(expiry)"
+                                            resetProviderID = group.integrationID
+                                            resetRequest = ResetRedemptionRequest(creditID: id, requestID: UUID().uuidString)
+                                        }
+                                        .buttonStyle(.borderedProminent)
+                                        .tint(.green)
+                                        .disabled(redeemingReset || resetRequest != nil)
+                                    }
+                                }
+                            }
+                            if let request = resetRequest, resetProviderID == group.integrationID {
+                                Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
+                                HStack {
+                                    Button("Yes") { Task { await redeemReset(request, providerID: group.integrationID) } }
+                                        .disabled(redeemingReset)
+                                    Button("No") { resetRequest = nil }
+                                        .disabled(redeemingReset)
+                                }
+                            }
+                            if let resetMessage {
+                                Caption(text: resetMessage)
+                            }
+                        }
+                    }
+                    .padding(.vertical, LayoutMetrics.lineSpacing)
+                }
                 if let latest = group.latestPresentation {
                     Caption(
                         text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
@@ -197,6 +265,25 @@ struct MainPopover: View {
                     )
                 }
             }
+    }
+
+    private func redeemReset(_ request: ResetRedemptionRequest, providerID: String) async {
+        redeemingReset = true
+        defer { redeemingReset = false }
+        do {
+            let result = try await ProviderConnector.redeemReset(request: request, providerID: try ProviderID(providerID), environment: model.environment)
+            switch result {
+            case .reset: resetMessage = "Reset applied."
+            case .nothingToReset: resetMessage = "There is no usage to reset."
+            case .noCredit: resetMessage = "This reset is no longer available."
+            case .alreadyRedeemed: resetMessage = "This reset was already used."
+            case .cooldown: resetMessage = "This reset is temporarily unavailable. Try again later."
+            }
+            resetRequest = nil
+            await model.refreshAll()
+        } catch {
+            resetMessage = "Could not confirm the result. Refresh usage before retrying."
+        }
     }
 
     /// A period limit's name, bar, and reset caption.

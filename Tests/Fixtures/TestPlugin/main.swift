@@ -80,6 +80,8 @@ private func answer(_ request: PluginRequest) -> PluginResponse {
         .success(.connect(ConnectResult(accountLabel: "work")))
     case .disconnect:
         .success(.connect(ConnectResult()))
+    case .redeemReset:
+        .success(.redeemReset(.reset))
     case .fetchUsage:
         .success(.usage(UsageResult(quotas: [
             ProviderUsage(

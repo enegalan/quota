@@ -202,6 +202,15 @@ public actor PluginHost {
         }
     }
 
+    public func redeemReset(_ request: ResetRedemptionRequest) async throws -> ResetRedemptionResult {
+        let result = try await call(.redeemReset, payload: .redeemReset(request))
+        switch result {
+        case .success(.redeemReset(let result)): return result
+        case .success: throw ProviderError(code: .invalidResponse)
+        case .failure(let error): throw error
+        }
+    }
+
     /// Whether a plugin is running, for the manager to show before it is used.
     public func isRunning() -> Bool {
         handle?.isRunning ?? false
