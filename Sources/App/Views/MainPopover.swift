@@ -242,13 +242,7 @@ struct MainPopover: View {
                     resetCreditRow(credit, providerID: providerID)
                 }
                 if let request = resetRequest, resetProviderID == providerID {
-                    Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
-                    HStack {
-                        Button("Yes") { Task { await redeemReset(request, providerID: providerID) } }
-                            .disabled(redeemingReset)
-                        Button("No") { resetRequest = nil }
-                            .disabled(redeemingReset)
-                    }
+                    resetConfirmation(request, providerID: providerID)
                 }
                 if let resetMessage, resetProviderID == providerID {
                     Caption(text: resetMessage)
@@ -256,6 +250,19 @@ struct MainPopover: View {
             }
         }
         .padding(.vertical, LayoutMetrics.lineSpacing)
+    }
+
+    @ViewBuilder
+    private func resetConfirmation(_ request: ResetRedemptionRequest, providerID: String) -> some View {
+        Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
+        HStack {
+            Button("Yes") { Task { await redeemReset(request, providerID: providerID) } }
+                .tint(.green)
+            Button("No") { resetRequest = nil }
+                .tint(.red)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(redeemingReset)
     }
 
     private func resetCreditRow(_ credit: ResetCredit, providerID: String) -> some View {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The reset confirmation buttons are green for Yes and red for No.
+
 ### Fixed
 
 - Show/Hide on usage limit resets now affects only the integration that was clicked.
