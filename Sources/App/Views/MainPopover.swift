@@ -33,7 +33,8 @@ struct MainPopover: View {
     @State private var resetSelection = ""
     @State private var redeemingReset = false
     @State private var resetMessage: String?
-    @AppStorage("popoverShowResetCredits") private var showResetCredits = true
+    /// Comma-separated integration IDs whose reset credits are collapsed.
+    @AppStorage("popoverHiddenResetCredits") private var hiddenResetCredits = ""
     private let formatter = PercentageFormatter()
 
     var body: some View {
@@ -177,9 +178,7 @@ struct MainPopover: View {
                     prioritised: true
                 )
             }
-            if let credits = group.snapshot?.resetCredits {
-                resetCreditsSection(credits, providerID: group.integrationID)
-            }
+            resetCreditsArea(group.snapshot?.resetCredits ?? [], providerID: group.integrationID)
             if let latest = group.latestPresentation {
                 Caption(
                     text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
@@ -215,14 +214,35 @@ struct MainPopover: View {
         }
     }
 
+    @ViewBuilder
+    private func resetCreditsArea(_ credits: [ResetCredit], providerID: String) -> some View {
+        if !credits.isEmpty {
+            resetCreditsSection(credits, providerID: providerID)
+        } else {
+            // A pending confirmation must stay cancellable when the latest
+            // snapshot reports no credits, including after an unconfirmed
+            // redemption. The outcome of spending the last credit also
+            // outlives its section.
+            if let request = resetRequest, resetProviderID == providerID {
+                resetConfirmation(request, providerID: providerID)
+            }
+            if let resetMessage, resetProviderID == providerID {
+                Caption(text: resetMessage)
+            }
+        }
+    }
+
     private func resetCreditsSection(_ credits: [ResetCredit], providerID: String) -> some View {
-        VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+        let hidden = Set(hiddenResetCredits.split(separator: ",").map(String.init))
+        let showResetCredits = !hidden.contains(providerID)
+        return VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
             HStack {
                 Text("Usage limit resets · \(credits.count) available")
                     .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
                 Spacer()
                 Button {
-                    showResetCredits.toggle()
+                    hiddenResetCredits = hidden.symmetricDifference([providerID])
+                        .sorted().joined(separator: ",")
                 } label: {
                     Label(
                         showResetCredits ? "Hide" : "Show",
@@ -238,13 +258,7 @@ struct MainPopover: View {
                     resetCreditRow(credit, providerID: providerID)
                 }
                 if let request = resetRequest, resetProviderID == providerID {
-                    Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
-                    HStack {
-                        Button("Yes") { Task { await redeemReset(request, providerID: providerID) } }
-                            .disabled(redeemingReset)
-                        Button("No") { resetRequest = nil }
-                            .disabled(redeemingReset)
-                    }
+                    resetConfirmation(request, providerID: providerID)
                 }
                 if let resetMessage, resetProviderID == providerID {
                     Caption(text: resetMessage)
@@ -252,6 +266,19 @@ struct MainPopover: View {
             }
         }
         .padding(.vertical, LayoutMetrics.lineSpacing)
+    }
+
+    @ViewBuilder
+    private func resetConfirmation(_ request: ResetRedemptionRequest, providerID: String) -> some View {
+        Caption(text: "Are you sure you want to use \(resetSelection)? This consumes one credit.")
+        HStack {
+            Button("Yes") { Task { await redeemReset(request, providerID: providerID) } }
+                .tint(.green)
+            Button("No") { resetRequest = nil }
+                .tint(.red)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(redeemingReset)
     }
 
     private func resetCreditRow(_ credit: ResetCredit, providerID: String) -> some View {
