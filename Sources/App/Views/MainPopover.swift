@@ -178,9 +178,7 @@ struct MainPopover: View {
                     prioritised: true
                 )
             }
-            if let credits = group.snapshot?.resetCredits {
-                resetCreditsSection(credits, providerID: group.integrationID)
-            }
+            resetCreditsArea(group.snapshot?.resetCredits ?? [], providerID: group.integrationID)
             if let latest = group.latestPresentation {
                 Caption(
                     text: latest.syncCaption(asOf: model.reference, calendar: model.userCalendar),
@@ -213,6 +211,16 @@ struct MainPopover: View {
                         .frame(in: .named(PopoverReorder.space))]
                 )
             }
+        }
+    }
+
+    @ViewBuilder
+    private func resetCreditsArea(_ credits: [ResetCredit], providerID: String) -> some View {
+        if !credits.isEmpty {
+            resetCreditsSection(credits, providerID: providerID)
+        } else if let resetMessage, resetProviderID == providerID {
+            // The outcome of spending the last credit outlives its section.
+            Caption(text: resetMessage)
         }
     }
 

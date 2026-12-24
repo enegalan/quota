@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The reset confirmation buttons are green for Yes and red for No.
+- The usage limit resets section is hidden when no credits are available.
 
 ### Fixed
 
