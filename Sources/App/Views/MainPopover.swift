@@ -33,7 +33,8 @@ struct MainPopover: View {
     @State private var resetSelection = ""
     @State private var redeemingReset = false
     @State private var resetMessage: String?
-    @AppStorage("popoverShowResetCredits") private var showResetCredits = true
+    /// Comma-separated integration IDs whose reset credits are collapsed.
+    @AppStorage("popoverHiddenResetCredits") private var hiddenResetCredits = ""
     private let formatter = PercentageFormatter()
 
     var body: some View {
@@ -216,13 +217,16 @@ struct MainPopover: View {
     }
 
     private func resetCreditsSection(_ credits: [ResetCredit], providerID: String) -> some View {
-        VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+        let hidden = Set(hiddenResetCredits.split(separator: ",").map(String.init))
+        let showResetCredits = !hidden.contains(providerID)
+        return VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
             HStack {
                 Text("Usage limit resets · \(credits.count) available")
                     .font(.system(size: LayoutMetrics.bodySize, weight: .semibold))
                 Spacer()
                 Button {
-                    showResetCredits.toggle()
+                    hiddenResetCredits = hidden.symmetricDifference([providerID])
+                        .sorted().joined(separator: ",")
                 } label: {
                     Label(
                         showResetCredits ? "Hide" : "Show",
