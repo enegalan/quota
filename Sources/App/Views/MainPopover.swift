@@ -218,9 +218,17 @@ struct MainPopover: View {
     private func resetCreditsArea(_ credits: [ResetCredit], providerID: String) -> some View {
         if !credits.isEmpty {
             resetCreditsSection(credits, providerID: providerID)
-        } else if let resetMessage, resetProviderID == providerID {
-            // The outcome of spending the last credit outlives its section.
-            Caption(text: resetMessage)
+        } else {
+            // A pending confirmation must stay cancellable when the latest
+            // snapshot reports no credits, including after an unconfirmed
+            // redemption. The outcome of spending the last credit also
+            // outlives its section.
+            if let request = resetRequest, resetProviderID == providerID {
+                resetConfirmation(request, providerID: providerID)
+            }
+            if let resetMessage, resetProviderID == providerID {
+                Caption(text: resetMessage)
+            }
         }
     }
 
