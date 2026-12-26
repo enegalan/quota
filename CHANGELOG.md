@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.2] - 2026-12-26
+
 ### Added
 
 - Exclude specific days from a quota so holidays and days off receive none of the remaining allowance.
