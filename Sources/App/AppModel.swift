@@ -419,6 +419,20 @@ final class AppModel { // swiftlint:disable:this type_body_length
         }
     }
 
+    /// Replaces the days taken out of a quota's allocation and re-plans it.
+    func updateExcludedDates(quotaID: UUID, dates: Set<LocalDate>) async {
+        do {
+            guard let existing = try await environment.quotas.quota(id: quotaID) else {
+                return
+            }
+            let now = environment.now()
+            try await environment.quotas.save(existing.withExcludedDates(dates, updatedAt: now))
+            await runRefresh(trigger: .manual)
+        } catch {
+            report(error)
+        }
+    }
+
     /// Renames a quota without touching its readings, plan, or what it watches.
     ///
     /// Trimmed and refused when blank, for the same reason Create is: a quota
