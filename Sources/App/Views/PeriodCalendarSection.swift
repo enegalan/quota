@@ -1,0 +1,187 @@
+import AppKit
+import Core
+import SwiftUI
+
+/// Period calendar with month navigation, day selection, and excluded days.
+struct PeriodCalendarSection: View {
+    let presenter: CalendarPresenter
+    let calendar: Calendar
+    @Binding var selectedDate: LocalDate?
+    /// The plan's own verdict on itself, when it has one to give.
+    ///
+    /// A warning rather than a figure, and the only thing about the plan the grid
+    /// cannot say: every day can show its own share and a plan that does not add
+    /// up still looks like a month of perfectly ordinary days. It sits above the
+    /// grid because it is a statement about all of them.
+    var validation: AllocationValidation?
+    let quotaID: UUID
+    let excludedDates: Set<LocalDate>
+    let model: AppModel
+
+    @State private var selectedDates: Set<LocalDate> = []
+    @State private var selectionAnchor: LocalDate?
+    @State private var isSaving = false
+
+    var body: some View {
+        SectionCard("Calendar") {
+            VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
+                if let validation {
+                    AllocationValidationView(validation: validation)
+                }
+                MonthCalendarView(
+                    presenter: presenter,
+                    calendar: calendar,
+                    selected: selectedDate,
+                    selectedDates: selectedDates,
+                    onSelect: select,
+                    showsNavigation: true
+                )
+                selectionDetail
+                exclusionControls
+                excludedList
+            }
+        }
+        .onChange(of: selectedDate) { _, newValue in
+            syncSelection(from: newValue)
+        }
+    }
+
+    @ViewBuilder
+    private var selectionDetail: some View {
+        if selectedDates.count > 1 {
+            Caption(text: "\(selectedDates.count) days selected.")
+        } else if let selectedDate {
+            DateDetailView(
+                day: presenter.day(selectedDate),
+                calendar: calendar
+            )
+        } else {
+            Caption(text: "Select a day for planned and spent. Shift-click a range, ⌘-click to add days.")
+        }
+    }
+
+    @ViewBuilder
+    private var exclusionControls: some View {
+        if !selectionToToggle.isEmpty {
+            Button(exclusionTitle) {
+                Task { await toggleExclusion() }
+            }
+            .buttonStyle(.bordered)
+            .disabled(isSaving)
+        }
+    }
+
+    @ViewBuilder
+    private var excludedList: some View {
+        if !excludedDates.isEmpty {
+            VStack(alignment: .leading, spacing: LayoutMetrics.lineSpacing) {
+                Caption(text: "Excluded")
+                ForEach(excludedDates.sorted(), id: \.description) { date in
+                    HStack {
+                        Text(date.description)
+                            .font(.system(size: LayoutMetrics.footnoteSize))
+                        Spacer(minLength: 0)
+                        Button("Include") {
+                            Task { await include(date) }
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(isSaving)
+                    }
+                }
+            }
+        }
+    }
+
+    private var selectionToToggle: Set<LocalDate> {
+        if !selectedDates.isEmpty {
+            return selectedDates
+        }
+        if let selectedDate {
+            return [selectedDate]
+        }
+        return []
+    }
+
+    private var exclusionTitle: String {
+        let count = selectionToToggle.count
+        let allExcluded = selectionToToggle.allSatisfy { excludedDates.contains($0) }
+        if count == 1 {
+            return allExcluded ? "Include this day" : "Exclude this day"
+        }
+        return allExcluded ? "Include these days" : "Exclude these days"
+    }
+
+    private func select(_ date: LocalDate) {
+        let flags = NSEvent.modifierFlags
+        if flags.contains(.shift), let anchor = selectionAnchor ?? selectedDate {
+            selectedDates = Set(days(from: anchor, through: date))
+            selectedDate = date
+            return
+        }
+        if flags.contains(.command) {
+            if selectedDates.contains(date) {
+                selectedDates.remove(date)
+            } else {
+                selectedDates.insert(date)
+            }
+            selectedDate = selectedDates.contains(date) ? date : selectedDates.sorted().last
+            selectionAnchor = date
+            return
+        }
+        if selectedDate == date, selectedDates == [date] {
+            selectedDate = nil
+            selectedDates = []
+            selectionAnchor = nil
+            return
+        }
+        selectedDate = date
+        selectedDates = [date]
+        selectionAnchor = date
+    }
+
+    private func syncSelection(from date: LocalDate?) {
+        guard let date else {
+            if selectedDates.count <= 1 {
+                selectedDates = []
+                selectionAnchor = nil
+            }
+            return
+        }
+        if !selectedDates.contains(date) {
+            selectedDates = [date]
+            selectionAnchor = date
+        }
+    }
+
+    private func days(from first: LocalDate, through last: LocalDate) -> [LocalDate] {
+        let start = min(first, last)
+        let end = max(first, last)
+        guard let count = start.inclusiveDayCount(through: end, calendar: calendar), count > 0 else {
+            return presenter.availableDates.contains(start) ? [start] : []
+        }
+        return (0 ..< count).compactMap { start.adding(days: $0, calendar: calendar) }
+            .filter { presenter.availableDates.contains($0) }
+    }
+
+    private func toggleExclusion() async {
+        let selection = selectionToToggle
+        guard !selection.isEmpty else { return }
+        var next = excludedDates
+        if selection.allSatisfy({ excludedDates.contains($0) }) {
+            next.subtract(selection)
+        } else {
+            next.formUnion(selection)
+        }
+        isSaving = true
+        await model.updateExcludedDates(quotaID: quotaID, dates: next)
+        isSaving = false
+    }
+
+    private func include(_ date: LocalDate) async {
+        var next = excludedDates
+        next.remove(date)
+        isSaving = true
+        await model.updateExcludedDates(quotaID: quotaID, dates: next)
+        isSaving = false
+    }
+}

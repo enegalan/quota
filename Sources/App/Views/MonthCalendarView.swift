@@ -17,6 +17,7 @@ struct MonthCalendarView: View {
     let presenter: CalendarPresenter
     let calendar: Calendar
     var selected: LocalDate?
+    var selectedDates: Set<LocalDate> = []
     let onSelect: (LocalDate) -> Void
     var showsNavigation = false
     var showsLegend = true
@@ -30,6 +31,8 @@ struct MonthCalendarView: View {
             available: presenter.availableDates,
             today: LocalDate(date: presenter.referenceDate, calendar: calendar),
             selected: selected,
+            selectedDates: selectedDates,
+            excluded: presenter.excludedDates,
             showsNavigation: showsNavigation,
             monthRange: monthRange,
             showsLegend: showsLegend,
@@ -49,6 +52,9 @@ struct MonthCalendarView: View {
     /// says so by being greyed out.
     private func lines(for date: LocalDate) -> [String] {
         let day = presenter.day(date)
+        if day.isExcluded {
+            return []
+        }
         var lines: [String] = []
         if let planned = day.planned {
             lines.append(formatter.preciseString(planned))
@@ -78,6 +84,7 @@ struct MonthCalendarView: View {
     static let legend: [CalendarLegendItem] = [
         CalendarLegendItem(label: "Today", marker: .today),
         CalendarLegendItem(label: "Selected", marker: .selected),
+        CalendarLegendItem(label: "Excluded", marker: .excluded),
         CalendarLegendItem(label: "Outside period", marker: .outOfPeriod),
     ]
 }
@@ -103,6 +110,9 @@ struct DateDetailView: View {
             if day.kind == .outOfPeriod {
                 Caption(text: "Outside this quota's period.")
             } else {
+                if day.isExcluded {
+                    Caption(text: "Excluded from this quota's allowance.")
+                }
                 HStack(alignment: .top, spacing: LayoutMetrics.sectionSpacing) {
                     figure("Planned", day.planned)
                     figure("Used", day.actual)
