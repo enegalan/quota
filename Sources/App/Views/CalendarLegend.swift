@@ -30,8 +30,6 @@ struct CalendarLegendItem: Identifiable, Hashable {
         case selected
         /// A day outside the period.
         case outOfPeriod
-        /// A day taken out of the allocation.
-        case excluded
     }
 
     let label: String
@@ -82,13 +80,6 @@ struct CalendarLegend: View {
                 RoundedRectangle(cornerRadius: LayoutMetrics.lineSpacing)
                     .strokeBorder(Color.accentColor, lineWidth: marker == .selected ? 1 : 0)
             )
-            .overlay {
-                if marker == .excluded {
-                    Rectangle()
-                        .fill(Color.primary.opacity(LayoutMetrics.outOfPeriodOpacity))
-                        .frame(height: 1)
-                }
-            }
             .frame(width: LayoutMetrics.legendMarkSize, height: LayoutMetrics.legendMarkSize)
     }
 
@@ -108,7 +99,6 @@ struct CalendarLegend: View {
         case .today: Color.accentColor.opacity(LayoutMetrics.todayTintOpacity)
         case .selected: Color.clear
         case .outOfPeriod: Color.primary.opacity(LayoutMetrics.outOfPeriodOpacity)
-        case .excluded: Color.primary.opacity(LayoutMetrics.outOfPeriodOpacity)
         }
     }
 }

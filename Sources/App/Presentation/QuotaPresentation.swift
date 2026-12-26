@@ -84,8 +84,7 @@ struct QuotaPresentation: Identifiable, Hashable {
             bucketID: bucketID,
             calendar: calendar,
             reference: reference,
-            quotaPeriod: summary.quota.period,
-            excludedDates: summary.quota.excludedDates
+            quotaPeriod: summary.quota.period
         )
     }
 
@@ -108,8 +107,7 @@ struct QuotaPresentation: Identifiable, Hashable {
                 policy: summary.quota.policy,
                 period: period,
                 totalRemaining: UsageConstants.percentageScale,
-                asOf: period.start,
-                excludedDates: summary.quota.excludedDates
+                asOf: period.start
             ) {
                 for allocation in whole.allocations {
                     byDate[allocation.date] = allocation.percentage
