@@ -229,4 +229,45 @@ struct AllocationEngineTests {
         #expect(funded.count == 15)
         expectTotal(plan, 100)
     }
+
+    @Test("Excluding every weighted day retains the allowance")
+    func excludingEveryWeightedDayRetainsAllowance() throws {
+        // 25 September 2026 is a Friday. Leaving only the weekend with a
+        // weekdays-only policy must retain the allowance rather than throw.
+        let excluded = try Set([
+            LocalDate(iso: "2026-09-25"),
+            LocalDate(iso: "2026-09-28"),
+            LocalDate(iso: "2026-09-29"),
+            LocalDate(iso: "2026-09-30"),
+        ])
+        let plan = try engine.plan(
+            quotaID: UUID(),
+            policy: .weekly(weekdayWeights: .weekdaysOnly),
+            period: try quotaPeriod(from: "2026-09-01", to: "2026-09-30"),
+            totalRemaining: 40,
+            asOf: try quotaInstant(2026, 9, 25),
+            excludedDates: excluded
+        )
+        #expect(plan.allocations.isEmpty)
+        #expect(plan.validation == .noEligibleDays(retained: 40))
+    }
+
+    @Test("A calendar that repeats a month still plans without unique date keys")
+    func repeatingMonthStillPlans() throws {
+        var calendar = Calendar(identifier: .chinese)
+        calendar.timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .gmt
+        let start = try #require(calendar.date(from: DateComponents(year: 42, month: 6, day: 1)))
+        let endDay = try #require(calendar.date(from: DateComponents(year: 42, month: 7, day: 10)))
+        let end = try #require(calendar.date(byAdding: .day, value: 1, to: endDay))
+        let engine = AllocationEngine(calendar: calendar)
+        let plan = try engine.plan(
+            quotaID: UUID(),
+            policy: .even,
+            period: try QuotaPeriod(start: start, end: end),
+            totalRemaining: 100,
+            asOf: start
+        )
+        #expect(!plan.allocations.isEmpty)
+        expectTotal(plan, 100)
+    }
 }

@@ -156,11 +156,12 @@ struct PeriodCalendarSection: View {
     private func days(from first: LocalDate, through last: LocalDate) -> [LocalDate] {
         let start = min(first, last)
         let end = max(first, last)
+        let available = presenter.availableDates
         guard let count = start.inclusiveDayCount(through: end, calendar: calendar), count > 0 else {
-            return presenter.availableDates.contains(start) ? [start] : []
+            return available.contains(start) ? [start] : []
         }
         return (0 ..< count).compactMap { start.adding(days: $0, calendar: calendar) }
-            .filter { presenter.availableDates.contains($0) }
+            .filter { available.contains($0) }
     }
 
     private func toggleExclusion() async {

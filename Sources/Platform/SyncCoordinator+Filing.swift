@@ -25,6 +25,26 @@ extension SyncCoordinator {
         )
     }
 
+    /// Rebuilds the plan from the last stored reading, without asking the provider.
+    ///
+    /// An exclusion edit changes how the remaining allowance is split. That split
+    /// has to follow the edit even when the next provider read fails, because the
+    /// last reading is still the allowance the plan is dividing.
+    public func replanFromStoredReading(quotaID: UUID) async throws {
+        guard let quota = try await quotas.quota(id: quotaID),
+              let provider = try await providers.provider(quota.providerID),
+              let accountLabel = provider.authenticatedAccountLabel,
+              let record = try await latestReading(of: quota, accountLabel: accountLabel),
+              let bucket = record.snapshot.bucket(id: quota.bucketID)
+        else { return }
+        try await replan(
+            for: quota,
+            bucket: bucket,
+            at: now(),
+            accountLabel: accountLabel
+        )
+    }
+
     /// Recomputes the allocation plan from the reading just filed.
     ///
     /// Every successful snapshot, with nothing asked of the user:

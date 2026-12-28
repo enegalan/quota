@@ -427,6 +427,8 @@ final class AppModel { // swiftlint:disable:this type_body_length
             }
             let now = environment.now()
             try await environment.quotas.save(existing.withExcludedDates(dates, updatedAt: now))
+            try await environment.coordinator.replanFromStoredReading(quotaID: quotaID)
+            await load()
             await runRefresh(trigger: .manual)
         } catch {
             report(error)
