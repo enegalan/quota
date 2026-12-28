@@ -25,11 +25,9 @@ public struct AllocationEngine: Sendable {
         policy: AllocationPolicy,
         period: QuotaPeriod,
         totalRemaining: Double,
-        asOf reference: Date,
-        excludedDates: Set<LocalDate> = []
+        asOf reference: Date
     ) throws -> AllocationPlan {
-        let window = eligibleDays(in: period, asOf: reference)
-        let days = window.filter { !excludedDates.contains($0) }
+        let days = eligibleDays(in: period, asOf: reference)
 
         guard !days.isEmpty else {
             return try AllocationPlan(
@@ -47,12 +45,7 @@ public struct AllocationEngine: Sendable {
             days: days,
             totalRemaining: totalRemaining
         )
-        let funded = Dictionary(uniqueKeysWithValues: quantize(exact, totalRemaining: totalRemaining).map {
-            ($0.date, $0)
-        })
-        // Excluded days stay in the plan at zero so today's allowance and the
-        // calendar can name them, while the shares still sum to the allowance.
-        let allocations = window.map { funded[$0] ?? Allocation(date: $0, percentage: 0) }
+        let allocations = quantize(exact, totalRemaining: totalRemaining)
 
         return try AllocationPlan(
             quotaID: quotaID,

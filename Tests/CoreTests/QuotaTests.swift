@@ -64,52 +64,6 @@ struct QuotaTests {
         #expect(renamed.createdAt == quota.createdAt)
         #expect(renamed.updatedAt == updatedAt)
     }
-
-    @Test("A quota file written without excluded dates decodes as none excluded")
-    func missingExcludedDatesDecodeAsEmpty() throws {
-        let quota = try makeQuota(bucketID: "models")
-        var object = try #require(
-            JSONSerialization.jsonObject(with: JSONEncoder().encode(quota)) as? [String: Any]
-        )
-        object.removeValue(forKey: "excludedDates")
-        let data = try JSONSerialization.data(withJSONObject: object)
-        let decoded = try JSONDecoder().decode(Quota.self, from: data)
-        #expect(decoded.excludedDates.isEmpty)
-        #expect(decoded.id == quota.id)
-        #expect(decoded.policy == quota.policy)
-    }
-
-    @Test("Excluded dates round trip through Codable")
-    func excludedDatesRoundTrip() throws {
-        let excluded = try Set([LocalDate(iso: "2026-09-16"), LocalDate(iso: "2026-09-17")])
-        let quota = try Quota(
-            name: "Cursor",
-            providerID: ProviderID("mock"),
-            period: quotaPeriod(from: "2026-09-01", to: "2026-09-30"),
-            policy: .even,
-            excludedDates: excluded,
-            createdAt: quotaInstant(2026, 9, 1),
-            updatedAt: quotaInstant(2026, 9, 1)
-        )
-        let decoded = try JSONDecoder().decode(Quota.self, from: JSONEncoder().encode(quota))
-        #expect(decoded.excludedDates == excluded)
-    }
-
-    @Test("Renaming keeps excluded dates")
-    func withNamePreservesExcludedDates() throws {
-        let excluded = try Set([LocalDate(iso: "2026-09-16")])
-        let quota = try Quota(
-            name: "Cursor",
-            providerID: ProviderID("mock"),
-            period: quotaPeriod(from: "2026-09-01", to: "2026-09-30"),
-            policy: .even,
-            excludedDates: excluded,
-            createdAt: quotaInstant(2026, 9, 1),
-            updatedAt: quotaInstant(2026, 9, 1)
-        )
-        let renamed = quota.withName("Work", updatedAt: try quotaInstant(2026, 9, 2))
-        #expect(renamed.excludedDates == excluded)
-    }
 }
 
 @Suite("QuotaSummary")

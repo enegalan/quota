@@ -60,8 +60,7 @@ extension SyncCoordinator {
             policy: quota.policy,
             period: bucket.period,
             totalRemaining: remaining,
-            asOf: instant,
-            excludedDates: quota.excludedDates
+            asOf: instant
         )
         let dayStartShare = try await dayStartShare(
             for: quota,
@@ -108,8 +107,7 @@ extension SyncCoordinator {
             policy: quota.policy,
             period: bucket.period,
             totalRemaining: remaining,
-            asOf: max(dayStart, bucket.period.start),
-            excludedDates: quota.excludedDates
+            asOf: max(dayStart, bucket.period.start)
         )
         return plan.allocation(on: LocalDate(date: instant, calendar: calendar))?.percentage
     }
