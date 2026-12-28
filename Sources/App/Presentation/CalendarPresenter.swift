@@ -44,9 +44,6 @@ struct CalendarDay: Sendable, Hashable, Identifiable {
     let date: LocalDate
     let kind: Kind
 
-    /// Whether the user has taken this day out of the allocation.
-    let isExcluded: Bool
-
     /// The share of the allowance planned for this day.
     ///
     /// Zero for a day with nothing allocated to it, and nil only for a day
@@ -70,14 +67,12 @@ struct CalendarDay: Sendable, Hashable, Identifiable {
     init(
         date: LocalDate,
         kind: Kind,
-        isExcluded: Bool = false,
         planned: Double? = nil,
         actual: Double? = nil,
         remaining: Double? = nil
     ) {
         self.date = date
         self.kind = kind
-        self.isExcluded = isExcluded
         self.planned = planned
         self.actual = actual
         self.remaining = remaining
@@ -129,7 +124,6 @@ struct CalendarPresenter: Sendable {
     private let calendar: Calendar
     private let reference: Date
     private let quotaPeriod: QuotaPeriod?
-    let excludedDates: Set<LocalDate>
 
     init(
         plan: AllocationPlan?,
@@ -138,8 +132,7 @@ struct CalendarPresenter: Sendable {
         bucketID: String?,
         calendar: Calendar,
         reference: Date,
-        quotaPeriod: QuotaPeriod? = nil,
-        excludedDates: Set<LocalDate> = []
+        quotaPeriod: QuotaPeriod? = nil
     ) {
         self.plan = plan
         self.timeline = timeline
@@ -148,7 +141,6 @@ struct CalendarPresenter: Sendable {
         self.calendar = calendar
         self.reference = reference
         self.quotaPeriod = quotaPeriod
-        self.excludedDates = excludedDates
     }
 
     /// The instant every day in this presenter is classified against.
@@ -220,13 +212,11 @@ struct CalendarPresenter: Sendable {
         guard kind.isWithinPeriod else {
             return CalendarDay(date: date, kind: kind)
         }
-        let isExcluded = excludedDates.contains(date)
-        let planned = isExcluded || kind == .zeroAllocation ? 0 : allocation
+        let planned = kind == .zeroAllocation ? 0 : allocation
         let actual = actual(on: date)
         return CalendarDay(
             date: date,
             kind: kind,
-            isExcluded: isExcluded,
             // A day with nothing allocated to it is a day planned at zero. The
             // policy either gave it nothing or said nothing about it, and to
             // the reader those are the same claim: a day of the month with

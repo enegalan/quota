@@ -14,8 +14,6 @@ struct MonthGrid: View {
     let available: Set<LocalDate>
     var today: LocalDate?
     var selected: LocalDate?
-    var selectedDates: Set<LocalDate> = []
-    var excluded: Set<LocalDate> = []
     var showsNavigation = true
     var monthRange: MonthRange?
     var showsLegend = true
@@ -264,9 +262,8 @@ struct MonthGrid: View {
     /// information about where the period's edges fall.
     private func cell(_ day: MonthGridDay) -> some View {
         guard let date = day.date else { return AnyView(emptyCell) }
-        let isSelected = date == selected || selectedDates.contains(date)
+        let isSelected = date == selected
         let isToday = date == today
-        let isExcluded = excluded.contains(date)
         return AnyView(
             Button {
                 onSelect(date)
@@ -277,7 +274,6 @@ struct MonthGrid: View {
                             size: LayoutMetrics.footnoteSize,
                             weight: isToday || isSelected ? .semibold : .regular
                         ))
-                        .strikethrough(isExcluded)
                     ForEach(Array(day.lines.enumerated()), id: \.offset) { index, line in
                         Text(line)
                             .font(.system(size: LayoutMetrics.captionSize))
@@ -299,7 +295,7 @@ struct MonthGrid: View {
             .onHover { hovering in
                 hoveredDay = hovering ? date : nil
             }
-            .help(help(for: date, available: day.isAvailable, excluded: isExcluded))
+            .help(day.isAvailable ? date.description : "\(date.description) is outside the period")
             .accessibilityLabel(date.description)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
         )
@@ -311,23 +307,10 @@ struct MonthGrid: View {
         if !day.isAvailable {
             return Color.primary.opacity(LayoutMetrics.outOfPeriodOpacity)
         }
-        if let date = day.date, excluded.contains(date) {
-            return Color.primary.opacity(LayoutMetrics.outOfPeriodOpacity)
-        }
         if day.lines.isEmpty {
             return Color.primary.opacity(LayoutMetrics.emptyDayOpacity)
         }
         return Color.primary
-    }
-
-    private func help(for date: LocalDate, available: Bool, excluded: Bool) -> String {
-        if !available {
-            return "\(date.description) is outside the period"
-        }
-        if excluded {
-            return "\(date.description) is excluded"
-        }
-        return date.description
     }
 
     /// A cell with nothing in it, holding the month's shape.
