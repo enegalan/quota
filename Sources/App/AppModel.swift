@@ -427,7 +427,15 @@ final class AppModel { // swiftlint:disable:this type_body_length
             }
             let now = environment.now()
             try await environment.quotas.save(existing.withExcludedDates(dates, updatedAt: now))
-            try await environment.coordinator.replanFromStoredReading(quotaID: quotaID)
+            do {
+                try await environment.coordinator.replanFromStoredReading(quotaID: quotaID)
+            } catch {
+                // The save already landed. Reload so the calendar does not keep
+                // the previous exclusions and overwrite the stored edit.
+                await load()
+                report(error)
+                return
+            }
             await load()
             await runRefresh(trigger: .manual)
         } catch {

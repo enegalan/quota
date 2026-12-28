@@ -21,6 +21,9 @@ struct PeriodCalendarSection: View {
     @State private var selectedDates: Set<LocalDate> = []
     @State private var selectionAnchor: LocalDate?
     @State private var isSaving = false
+    /// True while the calendar itself is writing `selectedDate`, so a chart click
+    /// can still collapse a range without undoing Shift-click.
+    @State private var applyingCalendarSelection = false
 
     var body: some View {
         SectionCard("Calendar") {
@@ -42,7 +45,25 @@ struct PeriodCalendarSection: View {
             }
         }
         .onChange(of: selectedDate) { _, newValue in
-            syncSelection(from: newValue)
+            if applyingCalendarSelection {
+                applyingCalendarSelection = false
+                syncSelection(from: newValue)
+                return
+            }
+            guard let newValue else {
+                selectedDates = []
+                selectionAnchor = nil
+                return
+            }
+            selectedDates = [newValue]
+            selectionAnchor = newValue
+        }
+        .onChange(of: presenter.availableDates) { _, available in
+            selectedDates = selectedDates.intersection(available)
+            if let selectedDate, !available.contains(selectedDate) {
+                applyingCalendarSelection = true
+                self.selectedDate = nil
+            }
         }
     }
 
@@ -93,10 +114,12 @@ struct PeriodCalendarSection: View {
     }
 
     private var selectionToToggle: Set<LocalDate> {
-        if !selectedDates.isEmpty {
-            return selectedDates
+        let available = presenter.availableDates
+        let inPeriod = selectedDates.filter { available.contains($0) }
+        if !inPeriod.isEmpty {
+            return inPeriod
         }
-        if let selectedDate {
+        if let selectedDate, available.contains(selectedDate) {
             return [selectedDate]
         }
         return []
@@ -115,7 +138,7 @@ struct PeriodCalendarSection: View {
         let flags = NSEvent.modifierFlags
         if flags.contains(.shift), let anchor = selectionAnchor ?? selectedDate {
             selectedDates = Set(days(from: anchor, through: date))
-            selectedDate = date
+            commitCalendarSelection(date)
             return
         }
         if flags.contains(.command) {
@@ -124,19 +147,26 @@ struct PeriodCalendarSection: View {
             } else {
                 selectedDates.insert(date)
             }
-            selectedDate = selectedDates.contains(date) ? date : selectedDates.sorted().last
+            commitCalendarSelection(selectedDates.contains(date) ? date : selectedDates.sorted().last)
             selectionAnchor = date
             return
         }
         if selectedDate == date, selectedDates == [date] {
-            selectedDate = nil
+            commitCalendarSelection(nil)
             selectedDates = []
             selectionAnchor = nil
             return
         }
-        selectedDate = date
+        commitCalendarSelection(date)
         selectedDates = [date]
         selectionAnchor = date
+    }
+
+    private func commitCalendarSelection(_ date: LocalDate?) {
+        if selectedDate != date {
+            applyingCalendarSelection = true
+        }
+        selectedDate = date
     }
 
     private func syncSelection(from date: LocalDate?) {
