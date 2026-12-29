@@ -21,6 +21,7 @@ struct QuotaDetailView: View {
     let model: AppModel
 
     @State private var selectedDate: LocalDate?
+    @State private var selectedDates: Set<LocalDate> = []
     @State private var isConfirmingDelete = false
     @State private var repointBucketID: String?
     @State private var usageHistory = UsageHistoryPresentation(
@@ -44,12 +45,17 @@ struct QuotaDetailView: View {
                     showsTitle: false
                 )
             }
-            UsageHistorySection(history: usageHistory, selectedDate: $selectedDate)
+            UsageHistorySection(
+                history: usageHistory,
+                selectedDate: $selectedDate,
+                selectedDates: $selectedDates
+            )
             outlook
             PeriodCalendarSection(
                 presenter: calendar,
                 calendar: calendarGrid,
                 selectedDate: $selectedDate,
+                selectedDates: $selectedDates,
                 validation: presentation.summary.plan?.validation,
                 quotaID: presentation.id,
                 excludedDates: presentation.summary.quota.excludedDates,

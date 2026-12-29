@@ -7,6 +7,7 @@ struct PeriodCalendarSection: View {
     let presenter: CalendarPresenter
     let calendar: Calendar
     @Binding var selectedDate: LocalDate?
+    @Binding var selectedDates: Set<LocalDate>
     /// The plan's own verdict on itself, when it has one to give.
     ///
     /// A warning rather than a figure, and the only thing about the plan the grid
@@ -18,7 +19,6 @@ struct PeriodCalendarSection: View {
     let excludedDates: Set<LocalDate>
     let model: AppModel
 
-    @State private var selectedDates: Set<LocalDate> = []
     @State private var selectionAnchor: LocalDate?
     @State private var isSaving = false
     /// True while the calendar itself is writing `selectedDate`, so a chart click
@@ -58,8 +58,16 @@ struct PeriodCalendarSection: View {
             selectedDates = [newValue]
             selectionAnchor = newValue
         }
+        .onChange(of: selectedDates) { _, dates in
+            if dates.count <= 1 {
+                selectionAnchor = dates.sorted().first
+            }
+        }
         .onChange(of: presenter.availableDates) { _, available in
             selectedDates = selectedDates.intersection(available)
+            if let selectionAnchor, !available.contains(selectionAnchor) {
+                self.selectionAnchor = selectedDates.sorted().last
+            }
             if let selectedDate, !available.contains(selectedDate) {
                 applyingCalendarSelection = true
                 self.selectedDate = nil
@@ -147,8 +155,9 @@ struct PeriodCalendarSection: View {
             } else {
                 selectedDates.insert(date)
             }
-            commitCalendarSelection(selectedDates.contains(date) ? date : selectedDates.sorted().last)
-            selectionAnchor = date
+            let remaining = selectedDates.contains(date) ? date : selectedDates.sorted().last
+            commitCalendarSelection(remaining)
+            selectionAnchor = remaining
             return
         }
         if selectedDate == date, selectedDates == [date] {
