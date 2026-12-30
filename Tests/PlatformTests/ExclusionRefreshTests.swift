@@ -82,6 +82,32 @@ struct ExclusionRefreshTests {
         let funded = plan.allocations.filter { $0.percentage > 0 }
         #expect(!funded.isEmpty)
     }
+
+    @Test("A fallback replan does not move the saved allowance onto another period")
+    func fallbackKeepsAllowanceOnOriginalPeriod() async throws {
+        let now = Fixture.periodStart
+        let reading = try Fixture.snapshot(updatedAt: now)
+        let harness = try await Fixture.makeHarness(
+            fetcher: ScriptedProvider(always: .success(reading)),
+            now: now
+        )
+        _ = try await harness.coordinator.refresh(quotaID: harness.quota.id)
+        let before = try #require(await harness.plans.plan(quotaID: harness.quota.id))
+        let stored = try #require(await harness.quotas.quota(id: harness.quota.id))
+        let nextPeriod = try Fixture.period(now.addingTimeInterval(86400 * 40), days: 30)
+        try await harness.quotas.save(
+            stored
+                .withBucketID("gone", updatedAt: now)
+                .withPeriod(nextPeriod, updatedAt: now)
+        )
+
+        try await harness.coordinator.replanFromStoredReading(quotaID: harness.quota.id)
+
+        let after = try #require(await harness.plans.plan(quotaID: harness.quota.id))
+        #expect(after.period == before.period)
+        #expect(after.totalRemaining == before.totalRemaining)
+        #expect(after.allocations == before.allocations)
+    }
 }
 
 /// Holds a fetch open until the test has saved an exclusion.

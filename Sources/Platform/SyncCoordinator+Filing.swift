@@ -54,10 +54,14 @@ extension SyncCoordinator {
         guard let previous = try await plans.plan(quotaID: quota.id, accountLabel: accountLabel) else {
             return
         }
+        // A repoint can move the quota onto another window before that bucket
+        // has been read. The saved allowance belongs to the plan's period, so
+        // it must not be spread across a different one.
+        guard previous.period == quota.period else { return }
         let plan = try engine.plan(
             quotaID: quota.id,
             policy: quota.policy,
-            period: quota.period,
+            period: previous.period,
             totalRemaining: previous.totalRemaining,
             asOf: now(),
             excludedDates: quota.excludedDates
