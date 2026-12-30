@@ -33,16 +33,36 @@ extension SyncCoordinator {
     public func replanFromStoredReading(quotaID: UUID) async throws {
         guard let quota = try await quotas.quota(id: quotaID),
               let provider = try await providers.provider(quota.providerID),
-              let accountLabel = provider.authenticatedAccountLabel,
-              let record = try await latestReading(of: quota, accountLabel: accountLabel),
-              let bucket = record.snapshot.bucket(id: quota.bucketID)
+              let accountLabel = provider.authenticatedAccountLabel
         else { return }
-        try await replan(
-            for: quota,
-            bucket: bucket,
-            at: now(),
-            accountLabel: accountLabel
+
+        if let record = try await latestReading(of: quota, accountLabel: accountLabel),
+           let bucket = record.snapshot.bucket(id: quota.bucketID)
+        {
+            try await replan(
+                for: quota,
+                bucket: bucket,
+                at: now(),
+                accountLabel: accountLabel
+            )
+            return
+        }
+
+        // The watched bucket is gone, so the last plan is the allowance still
+        // on screen. Rebuild that plan with the new exclusions rather than
+        // leaving today's share in place.
+        guard let previous = try await plans.plan(quotaID: quota.id, accountLabel: accountLabel) else {
+            return
+        }
+        let plan = try engine.plan(
+            quotaID: quota.id,
+            policy: quota.policy,
+            period: quota.period,
+            totalRemaining: previous.totalRemaining,
+            asOf: now(),
+            excludedDates: quota.excludedDates
         )
+        try await plans.save(plan, accountLabel: accountLabel)
     }
 
     /// Recomputes the allocation plan from the reading just filed.

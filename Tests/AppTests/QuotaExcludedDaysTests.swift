@@ -21,9 +21,29 @@ struct QuotaExcludedDaysTests {
         let id = try #require(model.presentations.first?.id)
         let excluded = try LocalDate(year: 2026, month: 3, day: 20)
 
-        await model.updateExcludedDates(quotaID: id, dates: [excluded])
+        await model.excludeDates(quotaID: id, dates: [excluded])
 
         #expect(model.presentations.first?.summary.quota.excludedDates == [excluded])
+    }
+
+    @Test("A later exclusion keeps the days already stored")
+    func laterExclusionKeepsStoredDays() async throws {
+        let model = QuotaCreationFixture.model()
+        _ = await model.createQuota(
+            named: "Work",
+            providerID: QuotaCreationFixture.providerID,
+            bucketID: nil,
+            period: nil,
+            policy: .even
+        )
+        let id = try #require(model.presentations.first?.id)
+        let first = try LocalDate(year: 2026, month: 3, day: 20)
+        let second = try LocalDate(year: 2026, month: 3, day: 21)
+
+        await model.excludeDates(quotaID: id, dates: [first])
+        await model.excludeDates(quotaID: id, dates: [second])
+
+        #expect(model.presentations.first?.summary.quota.excludedDates == [first, second])
     }
 
     @Test("A failed refresh still rebuilds the plan after excluding today")
@@ -58,7 +78,7 @@ struct QuotaExcludedDaysTests {
         #expect((presentation.summary.todayAllowance?.suggested ?? 0) > 0)
 
         await fetcher.failSubsequentReads()
-        await model.updateExcludedDates(quotaID: presentation.id, dates: [today])
+        await model.excludeDates(quotaID: presentation.id, dates: [today])
 
         let updated = try #require(model.presentations.first)
         #expect(updated.summary.quota.excludedDates == [today])

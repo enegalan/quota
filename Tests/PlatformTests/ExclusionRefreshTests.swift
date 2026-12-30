@@ -57,6 +57,31 @@ struct ExclusionRefreshTests {
         let funded = plan.allocations.filter { $0.percentage > 0 }
         #expect(!funded.isEmpty)
     }
+
+    @Test("A missing watched bucket still rebuilds the plan from the stored allowance")
+    func missingBucketStillReplansExclusions() async throws {
+        let now = Fixture.periodStart
+        let reading = try Fixture.snapshot(updatedAt: now)
+        let harness = try await Fixture.makeHarness(
+            fetcher: ScriptedProvider(always: .success(reading)),
+            now: now
+        )
+        _ = try await harness.coordinator.refresh(quotaID: harness.quota.id)
+        let today = LocalDate(date: now, calendar: Fixture.calendar)
+        let stored = try #require(await harness.quotas.quota(id: harness.quota.id))
+        try await harness.quotas.save(
+            stored
+                .withBucketID("gone", updatedAt: now)
+                .withExcludedDates([today], updatedAt: now)
+        )
+
+        try await harness.coordinator.replanFromStoredReading(quotaID: harness.quota.id)
+
+        let plan = try #require(await harness.plans.plan(quotaID: harness.quota.id))
+        #expect(plan.allocation(on: today)?.percentage == 0)
+        let funded = plan.allocations.filter { $0.percentage > 0 }
+        #expect(!funded.isEmpty)
+    }
 }
 
 /// Holds a fetch open until the test has saved an exclusion.

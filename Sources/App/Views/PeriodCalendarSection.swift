@@ -206,22 +206,18 @@ struct PeriodCalendarSection: View {
     private func toggleExclusion() async {
         let selection = selectionToToggle
         guard !selection.isEmpty else { return }
-        var next = excludedDates
-        if selection.allSatisfy({ excludedDates.contains($0) }) {
-            next.subtract(selection)
-        } else {
-            next.formUnion(selection)
-        }
         isSaving = true
-        await model.updateExcludedDates(quotaID: quotaID, dates: next)
+        if selection.allSatisfy({ excludedDates.contains($0) }) {
+            await model.includeExcludedDates(quotaID: quotaID, dates: selection)
+        } else {
+            await model.excludeDates(quotaID: quotaID, dates: selection)
+        }
         isSaving = false
     }
 
     private func include(_ date: LocalDate) async {
-        var next = excludedDates
-        next.remove(date)
         isSaving = true
-        await model.updateExcludedDates(quotaID: quotaID, dates: next)
+        await model.includeExcludedDates(quotaID: quotaID, dates: [date])
         isSaving = false
     }
 }
