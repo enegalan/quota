@@ -25,11 +25,13 @@ public struct AllocationEngine: Sendable {
         policy: AllocationPolicy,
         period: QuotaPeriod,
         totalRemaining: Double,
-        asOf reference: Date
+        asOf reference: Date,
+        excludedDates: Set<LocalDate> = []
     ) throws -> AllocationPlan {
-        let days = eligibleDays(in: period, asOf: reference)
+        let window = eligibleDays(in: period, asOf: reference)
+        let days = window.filter { !excludedDates.contains($0) }
 
-        guard !days.isEmpty else {
+        guard !days.isEmpty, hasFundableWeight(policy: policy, days: days) else {
             return try AllocationPlan(
                 quotaID: quotaID,
                 generatedAt: reference,
@@ -45,7 +47,18 @@ public struct AllocationEngine: Sendable {
             days: days,
             totalRemaining: totalRemaining
         )
-        let allocations = quantize(exact, totalRemaining: totalRemaining)
+        // Walk the quantized shares in the same order as the unexcluded days.
+        // A dictionary keyed by `LocalDate` traps when a calendar repeats a
+        // month, because that type does not keep leap-month identity.
+        var funded = quantize(exact, totalRemaining: totalRemaining).makeIterator()
+        // Excluded days stay in the plan at zero so today's allowance and the
+        // calendar can name them, while the shares still sum to the allowance.
+        let allocations = window.map { day -> Allocation in
+            if excludedDates.contains(day) {
+                return Allocation(date: day, percentage: 0)
+            }
+            return Allocation(date: day, percentage: funded.next()?.percentage ?? 0)
+        }
 
         return try AllocationPlan(
             quotaID: quotaID,
@@ -75,6 +88,17 @@ public struct AllocationEngine: Sendable {
             return []
         }
         return (0 ..< days).compactMap { start.adding(days: $0, calendar: calendar) }
+    }
+
+    /// Whether a weekly policy still has weight on the days left to fund.
+    ///
+    /// Excluding every weekday can leave only zero-weight days. That is the
+    /// same outcome as having no days left: the allowance is retained rather
+    /// than divided by zero.
+    private func hasFundableWeight(policy: AllocationPolicy, days: [LocalDate]) -> Bool {
+        guard case .weekly(let weights) = policy else { return true }
+        let totalWeight = days.reduce(0) { $0 + weights.weight(for: $1, calendar: calendar) }
+        return totalWeight > WeekdayConstants.minimumWeight
     }
 }
 

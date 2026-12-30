@@ -419,6 +419,53 @@ final class AppModel { // swiftlint:disable:this type_body_length
         }
     }
 
+    /// Adds days to a quota's exclusions and re-plans it.
+    ///
+    /// The stored quota is the base, not the calendar's copy: a view recreated
+    /// before the last save has been reloaded would otherwise write a set that
+    /// drops the exclusion saved a moment earlier.
+    func excludeDates(quotaID: UUID, dates: Set<LocalDate>) async {
+        await updateExcludedDates(quotaID: quotaID) { $0.union(dates) }
+    }
+
+    /// Removes days from a quota's exclusions and re-plans it.
+    func includeExcludedDates(quotaID: UUID, dates: Set<LocalDate>) async {
+        await updateExcludedDates(quotaID: quotaID) { $0.subtracting(dates) }
+    }
+
+    /// Replaces the days taken out of a quota's allocation and re-plans it.
+    func updateExcludedDates(quotaID: UUID, dates: Set<LocalDate>) async {
+        await updateExcludedDates(quotaID: quotaID) { _ in dates }
+    }
+
+    private func updateExcludedDates(
+        quotaID: UUID,
+        transform: (Set<LocalDate>) -> Set<LocalDate>
+    ) async {
+        do {
+            guard let existing = try await environment.quotas.quota(id: quotaID) else {
+                return
+            }
+            let now = environment.now()
+            try await environment.quotas.save(
+                existing.withExcludedDates(transform(existing.excludedDates), updatedAt: now)
+            )
+            do {
+                try await environment.coordinator.replanFromStoredReading(quotaID: quotaID)
+            } catch {
+                // The save already landed. Reload so the calendar does not keep
+                // the previous exclusions and overwrite the stored edit.
+                await load()
+                report(error)
+                return
+            }
+            await load()
+            await runRefresh(trigger: .manual)
+        } catch {
+            report(error)
+        }
+    }
+
     /// Renames a quota without touching its readings, plan, or what it watches.
     ///
     /// Trimmed and refused when blank, for the same reason Create is: a quota

@@ -21,6 +21,7 @@ struct QuotaDetailView: View {
     let model: AppModel
 
     @State private var selectedDate: LocalDate?
+    @State private var selectedDates: Set<LocalDate> = []
     @State private var isConfirmingDelete = false
     @State private var repointBucketID: String?
     @State private var usageHistory = UsageHistoryPresentation(
@@ -44,13 +45,21 @@ struct QuotaDetailView: View {
                     showsTitle: false
                 )
             }
-            UsageHistorySection(history: usageHistory, selectedDate: $selectedDate)
+            UsageHistorySection(
+                history: usageHistory,
+                selectedDate: $selectedDate,
+                selectedDates: $selectedDates
+            )
             outlook
             PeriodCalendarSection(
                 presenter: calendar,
                 calendar: calendarGrid,
                 selectedDate: $selectedDate,
-                validation: presentation.summary.plan?.validation
+                selectedDates: $selectedDates,
+                validation: presentation.summary.plan?.validation,
+                quotaID: presentation.id,
+                excludedDates: presentation.summary.quota.excludedDates,
+                model: model
             )
             PolicySection(
                 presentation: presentation,
@@ -261,47 +270,6 @@ struct QuotaDetailView: View {
                 isConfirmingDelete = true
             }
             .buttonStyle(.bordered)
-        }
-    }
-}
-
-/// Period calendar with month navigation and a selected-day strip.
-struct PeriodCalendarSection: View {
-    let presenter: CalendarPresenter
-    let calendar: Calendar
-    @Binding var selectedDate: LocalDate?
-    /// The plan's own verdict on itself, when it has one to give.
-    ///
-    /// A warning rather than a figure, and the only thing about the plan the grid
-    /// cannot say: every day can show its own share and a plan that does not add
-    /// up still looks like a month of perfectly ordinary days. It sits above the
-    /// grid because it is a statement about all of them.
-    var validation: AllocationValidation?
-
-    var body: some View {
-        SectionCard("Calendar") {
-            VStack(alignment: .leading, spacing: LayoutMetrics.rowSpacing) {
-                if let validation {
-                    AllocationValidationView(validation: validation)
-                }
-                MonthCalendarView(
-                    presenter: presenter,
-                    calendar: calendar,
-                    selected: selectedDate,
-                    onSelect: { date in
-                        selectedDate = selectedDate == date ? nil : date
-                    },
-                    showsNavigation: true
-                )
-                if let selectedDate {
-                    DateDetailView(
-                        day: presenter.day(selectedDate),
-                        calendar: calendar
-                    )
-                } else {
-                    Caption(text: "Select a day for planned and spent. Click again to clear.")
-                }
-            }
         }
     }
 }

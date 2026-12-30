@@ -6,6 +6,7 @@ import SwiftUI
 struct UsageHistorySection: View {
     let history: UsageHistoryPresentation
     @Binding var selectedDate: LocalDate?
+    @Binding var selectedDates: Set<LocalDate>
 
     private let formatter = PercentageFormatter()
 
@@ -56,6 +57,7 @@ struct UsageHistorySection: View {
             HStack(alignment: .bottom, spacing: LayoutMetrics.usageHistoryBarSpacing) {
                 ForEach(history.bars) { bar in
                     Button {
+                        selectedDates = [bar.date]
                         selectedDate = bar.date
                     } label: {
                         column(for: bar)

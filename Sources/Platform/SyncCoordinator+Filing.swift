@@ -25,6 +25,50 @@ extension SyncCoordinator {
         )
     }
 
+    /// Rebuilds the plan from the last stored reading, without asking the provider.
+    ///
+    /// An exclusion edit changes how the remaining allowance is split. That split
+    /// has to follow the edit even when the next provider read fails, because the
+    /// last reading is still the allowance the plan is dividing.
+    public func replanFromStoredReading(quotaID: UUID) async throws {
+        guard let quota = try await quotas.quota(id: quotaID),
+              let provider = try await providers.provider(quota.providerID),
+              let accountLabel = provider.authenticatedAccountLabel
+        else { return }
+
+        if let record = try await latestReading(of: quota, accountLabel: accountLabel),
+           let bucket = record.snapshot.bucket(id: quota.bucketID)
+        {
+            try await replan(
+                for: quota,
+                bucket: bucket,
+                at: now(),
+                accountLabel: accountLabel
+            )
+            return
+        }
+
+        // The watched bucket is gone, so the last plan is the allowance still
+        // on screen. Rebuild that plan with the new exclusions rather than
+        // leaving today's share in place.
+        guard let previous = try await plans.plan(quotaID: quota.id, accountLabel: accountLabel) else {
+            return
+        }
+        // A repoint can move the quota onto another window before that bucket
+        // has been read. The saved allowance belongs to the plan's period, so
+        // it must not be spread across a different one.
+        guard previous.period == quota.period else { return }
+        let plan = try engine.plan(
+            quotaID: quota.id,
+            policy: quota.policy,
+            period: previous.period,
+            totalRemaining: previous.totalRemaining,
+            asOf: now(),
+            excludedDates: quota.excludedDates
+        )
+        try await plans.save(plan, accountLabel: accountLabel)
+    }
+
     /// Recomputes the allocation plan from the reading just filed.
     ///
     /// Every successful snapshot, with nothing asked of the user:
@@ -60,7 +104,8 @@ extension SyncCoordinator {
             policy: quota.policy,
             period: bucket.period,
             totalRemaining: remaining,
-            asOf: instant
+            asOf: instant,
+            excludedDates: quota.excludedDates
         )
         let dayStartShare = try await dayStartShare(
             for: quota,
@@ -107,7 +152,8 @@ extension SyncCoordinator {
             policy: quota.policy,
             period: bucket.period,
             totalRemaining: remaining,
-            asOf: max(dayStart, bucket.period.start)
+            asOf: max(dayStart, bucket.period.start),
+            excludedDates: quota.excludedDates
         )
         return plan.allocation(on: LocalDate(date: instant, calendar: calendar))?.percentage
     }

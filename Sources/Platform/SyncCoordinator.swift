@@ -294,15 +294,19 @@ public struct SyncCoordinator: Sendable {
             accountLabel: accountLabel
         )
 
+        // Reload before writing: a policy or exclusion saved while the provider
+        // was answering must survive this refresh, which loaded the quota before
+        // that save.
+        let stored = try await quotas.quota(id: quota.id) ?? quota
         let next = Self.quotaAfterReading(
-            quota,
+            stored,
             bucket: bucket,
             previous: previous,
             periodChanged: changed,
             at: snapshot.updatedAt
         )
         try await quotas.save(next)
-        try await recordSuccess(snapshot, for: quota, accountLabel: accountLabel)
+        try await recordSuccess(snapshot, for: stored, accountLabel: accountLabel)
         try await replan(for: next, bucket: bucket, at: snapshot.updatedAt, accountLabel: accountLabel)
         return changed
     }
